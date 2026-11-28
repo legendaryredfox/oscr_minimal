@@ -16,7 +16,7 @@ Baseado no **Open Source Cartridge Reader (OSCR)** de sanni e comunidade.
 - Firmware original: GPL v3. O firmware deste projeto continuará GPL v3.
 - Slots (símbolos e footprints) copiados do OSCR, com alterações descritas em `boards/_lib/README.md`.
 
-Adaptado por: <https://github.com/legendaryredfox/oscr_minimal>
+Adaptado por: <https://github.com/legendaryredfox/OSCR-Minimal>
 
 ## Diferenças em relação ao OSCR original
 
