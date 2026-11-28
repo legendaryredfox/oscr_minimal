@@ -1,46 +1,74 @@
 # oscr_minimal — SNES / NES / Famicom / Mega Drive / GBA cartridge dumper
 
-An **Arduino Mega 2560 (R3) shield** that reads ROMs and saves from game cartridges over USB, straight to the PC. No LCD, no SD card, one cartridge at a time. Derived from the [Open Source Cartridge Reader](https://github.com/sanni/cartreader) (OSCR) by sanni and community; hardware CC BY 4.0, software GPL v3.
+*Languages: [Português (pt-BR)](README.md) · **English** · [Русский](README.ru.md) · [中文](README.zh.md). The Portuguese version is the reference; most documents under `docs/` are in Portuguese only.*
 
-> **Status: experimental.** Twelve boards (KiCad projects and gerbers in `boards/`), a firmware fork of the OSCR with a serial protocol, a Python CLI, and a Kotlin CLI/GUI (pt-BR, en, ru, zh). **No board has been assembled and nothing has been tested with a real cartridge yet.** Only the PC-side tests and the hardware checks (ERC, DRC, netlist against the OSCR pin map) have run. CI has never run. Most documents are in Brazilian Portuguese; `README.md` is the main one.
+A shield for the **Arduino Mega 2560 (R3)** that reads ROMs and saves from game cartridges over USB, straight to the PC.
+No LCD, no SD card. One cartridge at a time.
+
+> **Status (2026-11-28):** 12 boards with KiCad projects and gerbers, firmware (an OSCR fork with a serial protocol), a Python CLI, and a Kotlin CLI and GUI (pt-BR, en, ru, zh). **One board has been assembled and tested with real cartridges:** the `16_bits` v1.0 read SNES with a CRC32 matching No-Intro and read and wrote rewritable Mega Drive cartridges (D233 to D247). The other 11 boards have not been ordered or assembled. See "What has been tested and what is missing".
+
+## Attribution
+
+Based on the **Open Source Cartridge Reader (OSCR)** by sanni and community.
+
+- Original hardware: <https://github.com/sanni/cartreader> (license **CC BY 4.0**).
+  Current upstream: <https://github.com/oscartreader>.
+- Original firmware: GPL v3. This project's firmware stays GPL v3.
+- Slots (symbols and footprints) copied from the OSCR, with the changes described in `boards/_lib/README.md`.
+
+Adapted by: <https://github.com/legendaryredfox/oscr_minimal>
 
 ## Differences from the original OSCR
 
-The firmware is the OSCR's and the boards keep its pinout; what changes is **where the interface lives** (on the computer, not on the device) and **the size of the hardware**.
+This project is not a reimplementation: the firmware is the OSCR's and the boards keep its pinout. What changes is **where the interface lives** (on the computer, not on the device) and **the size of the hardware**.
 
-- **Computer required.** No LCD, buttons, SD card or RTC. Control and files go over USB through a binary serial protocol (CRC32 frames, per-block ACK, 1,000,000 baud with fallback to 500,000 and 115,200). The firmware never stores a file; ROMs and saves stream straight to the PC.
-- **Hardware.** A 100 % through-hole shield on a plain **Arduino Mega 2560 R3**, hand-solderable, instead of the SMD HW5 board with its embedded Mega Pro module; several variants by system combination (`boards/README.md`).
-- **Same pinout as HW5.** Every slot signal goes to the same Mega pin, which is why the OSCR read cores run unchanged (`boards/<board>/docs/pinmap.md`).
-- **Voltage.** 5 V fixed on the SNES, NES, Famicom, Mega Drive and Master System slots; 3.3 V on the GBA and N64 slots (own regulator). Some recent board versions have an optional 3.3 V / 5 V selector with a jumper lock. 5 V is never switched off by software. The original has a 3V/5V switch and VSELECT.
-- **Firmware.** The new OSCR firmware copied to `firmware/oscr/`, cores selected in `user.ini` (SNES with its accessories, NES/Famicom, Mega Drive, Master System, N64, GB/GBC/GBA, the flash programmer, self-test), plus 19 other systems through an adapter on the SNES slot (Atari 2600/5200/7800/8-bit/Lynx/Jaguar, ColecoVision, Neo Geo Pocket, Vectrex and others; adapters not designed yet, `docs/planos/adaptadores.md`). The remaining upstream consoles (for example Commodore 64 and PC Engine) are not enabled. Own code lives in `firmware/oscr/src/dumper/` (protocol, `StreamFile` in place of the SD, command loop instead of menus, board profile, voltage and clock commands); patches to upstream are few and marked. Baud is 1,000,000 against upstream's 250,000.
-- **PC side.** Game identification (No-Intro, NES 2.0) happens on the PC instead of the CRDB on the SD; save backup before writing and read-back after; a Python CLI, a Kotlin CLI (same JSON contract for scripts) and a Kotlin GUI for Linux, macOS and Windows (pt-BR, en, ru, zh); firmware flashing from the program.
-- **Not a replacement.** The original has years of field use. This fork has almost no hardware validation: its first run (2026-11-21, a bare Mega with no shield or cartridge) found and fixed several problems, from a wrong baud rate to a firmware flash that hung, and **no real cartridge has been read yet**. For a standalone reader that needs no computer, use the original OSCR.
+| | Original OSCR | This project |
+|---|---|---|
+| **Use** | Standalone device: LCD, rotary button and SD card; the PC is optional | Computer only: control and files over USB. **No LCD, no buttons, no SD card, no RTC** |
+| **Where ROMs and saves go** | To files on the SD card | Straight to the PC through a binary serial protocol (CRC32 frames, ACK per block, 1,000,000 baud with fallback to 500,000 and 115,200); the firmware never stores a file |
+| **Board** | HW5: SMD board with an embedded Mega Pro module and every slot | A **100 % through-hole** shield on a plain **Arduino Mega 2560 R3**, hand-solderable; several variants by system combination (`boards/README.md`), from the minimal two-slot one to the complete one |
+| **Pinout** | HW5 | **Identical**: every signal of every slot goes to the same Mega pin, so the OSCR read cores run unchanged (`boards/<board>/docs/pinmap.md` holds the table cross-checked against the OSCR) |
+| **Slot voltage** | 3.3 V / 5 V switch and VSELECT | 5 V fixed on the SNES, NES, Famicom, Mega Drive and Master System slots; 3.3 V on the GBA and N64 slots (own regulator). Some recent board versions have an optional 3.3 V / 5 V selector with a jumper lock. 5 V is **not** switched off by software |
+| **Clock and CIC** | Si5351 and CIC depending on the board version | Si5351 module on a female header; SNES CIC on a PIC12F629 in a socket on the board itself (the RP2040 alternative is paused and open as *help wanted*, issue #27) |
+| **Menus and buttons** | Menus on the LCD | The protocol command loop (`firmware/oscr/src/dumper/`) calls the core functions directly, **with no menu**; fatal errors and button waits return to the loop instead of hanging |
+| **Game identification** | CRDB database on the SD | On the PC: No-Intro and NES 2.0 databases (CRC32, SHA-1), search and file name by game (`--db`, `--game`) |
+| **Write safety** | Through the menu | The PC backs up the save before writing, reads it back and compares afterwards, asks for confirmation and refuses sizes that do not fit the chip |
+| **Interface** | Screen and buttons | Python CLI, Kotlin CLI (same contract, JSON output for scripts and agents) and Kotlin GUI for Linux, macOS and Windows (pt-BR, en, ru, zh) |
+| **Flashing the firmware** | Upstream tools | `dumper firmware-flash` or the GUI card; with the board selected, the program checks the firmware, writes the board profile to EEPROM and, if support is missing, flashes the right image after asking for confirmation |
 
-Details: [`docs/referencia/fork-oscr.md`](docs/referencia/fork-oscr.md) and [`docs/referencia/funcoes-oscr.md`](docs/referencia/funcoes-oscr.md) (Portuguese).
+### Firmware: what comes from the OSCR and what is ours
 
-## Boards
+- **Base:** the new OSCR firmware (`vendor/oscr/firmware`), copied to `firmware/oscr/`. `user.ini` selects the cores: SNES (with Sufami Turbo, GPC, Satellaview and SF Memory), NES/Famicom, Mega Drive, Master System, N64, GB/GBC/GBA, the flash programmer and the self-test, plus 21 other systems through an adapter on the SNES slot (F-20: Atari 2600/5200/7800/8-bit/Lynx/Jaguar, ColecoVision, Neo Geo Pocket, Vectrex, Arcadia 2001, RCA Studio II, Tomy Pyuuta, Supervision, PV-1000, Bally Astrocade, Channel F, Odyssey 2, Pokémon Mini, V.Smile, MSX and TRS-80 Color Computer; adapters not designed yet, `docs/planos/adaptadores.md`) and, as systems of their own in the GB family, the GB Smart Card 32M and the GB Memory Module (D249, D250). The other upstream consoles (for example Commodore 64 and PC Engine) **are not enabled** (`docs/planos/pendencias.md`).
+- **Project rule:** call the OSCR function directly and write our own code only at the seams. Where we diverge, the reason is in `docs/decisoes.md`.
+- **Code that is only ours** (`firmware/oscr/src/dumper/`): the protocol and the session; `StreamFile`, a virtual file that sends the bytes over serial instead of the SD; the command loop; the board profile (`BOARD`, in EEPROM); the voltage command (`VOLT`); the Si5351 calibration (`CLOCK`, stored in EEPROM instead of the SD file `snes_clk.txt`); and `SELFTEST`.
+- **Patches to upstream:** few, marked with `OSCR_DUMPER` or "fork": the file and `sd` types in `Storage`, the muted text UI (`ClockedSerial.mute`), the error and `waitButton` handling in `ascii.cpp`, and `main.cpp` (our own loop instead of the menu).
+- **Baud:** 1,000,000, against upstream's 250,000, set by the `monitor_speed` of the `mega-embed` board in `user.ini`.
+- **Known limits of the serial stream:** reading is sequential only (no `seek`), and what a core reads back to verify a written save returns 0 bytes; so verification is up to the PC, which reads back after writing.
+- Full map and status: `docs/referencia/fork-oscr.md`. Every OSCR function and where it lives here: `docs/referencia/funcoes-oscr.md`.
 
-| Folder | Slots |
+### What this does **not** replace
+
+- The original OSCR has years of use with real cartridges. **This fork has little hardware validation:** a single board (`16_bits` v1.0), a few SNES and Mega Drive cartridges, Linux only. Every hardware step found and fixed problems, from a wrong baud rate and a firmware flash that hung (D196 to D199) to serial reception during flash writes (D245) and the `detect` false positive with an empty slot (D246). The OSCR cores are the usual ones, but what surrounds them (protocol, boards, call sequence) is new, and the other systems have never run on hardware.
+- If you want a standalone reader with no computer, use the original OSCR.
+- OSCR functions still missing here: `docs/referencia/funcoes-oscr.md`.
+
+## Contents
+
+| Folder | What it holds |
 |---|---|
-| `boards/16_and_8_bits/` | SNES, NES, Famicom, Mega Drive, GBA |
-| `boards/16_bits/` | SNES, Mega Drive |
-| `boards/megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `gb_gba/` | one system each (`famicom_nes`: both Famicom and NES; `gb_gba`: GBA, and GB/GBC through an adapter) |
-
-All slots are wired to the same Arduino pins as the OSCR HW5, so the OSCR cartridge code runs unchanged. 5 V on every slot except GBA (3.3 V). Fully through-hole except the GBA slot. Only the `16_bits` v1.0 has been ordered, by the maintainer.
-
-## SNES CIC
-
-The SNES boards use a **PIC12F629** (8-pin DIP, socketed). We are studying alternatives to the 8-pin CIC, e.g. an RP2040-Zero running the same program in an interpreter (`docs/planos/placa-v1.3-rp2040.md`); none of it is validated in hardware.
-
-## Build and test
-
-```
-cd host && python3 -m pytest -q                       # Python host
-make -C firmware/oscr/pc-tests test                   # firmware logic on the PC
-cd firmware/oscr && pio run -e SerialASCII            # firmware for the Mega 2560
-cd gui && ./gradlew :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin
-python3 tools/check_netlist.py --board <board>        # schematic vs boards/<board>/docs/pinmap.md
-```
+| `CLAUDE.md` | Design decisions and phases (also serves as instructions for coding assistants) |
+| `boards/` | **Hardware variants**, one folder each (index and status in `boards/README.md`). With KiCad project and gerbers: `16_and_8_bits/` (5 slots), `16_bits/` (SNES and Mega Drive) and the one- or two-system ones: `megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `megadrive_sms/` (Mega Drive and Master System), `8_bits/` (NES, Famicom and Master System), `gb_gba/`, `n64/`, `completa/` (seven slots) |
+| `boards/<board>/docs/pinmap.md` | **Source of truth** for each board: slot pin → Mega pin (the `16_and_8_bits` one is generated by `tools/gen_pinmap.py`; the others are subsets of it) |
+| `docs/decisoes.md` | Log of decisions, deviations and open items |
+| `boards/<board>/hardware-<version>/` (one folder per version), `fab/`, `docs/` | KiCad 10 project (`dumper.kicad_pro/_sch/_pcb`), gerbers and JLCPCB zip (`fab/PEDIDO.md` explains how to order) and each board's `bom.md`/`montagem.md` |
+| `boards/_lib/` | KiCad symbols and footprints shared by the variants |
+| `docs/referencia/uso.md` | **User guide**: use cases, per-system scenarios and troubleshooting |
+| `docs/referencia/protocolo.md`, `docs/referencia/cli.md`, `docs/referencia/fork-oscr.md`, `docs/referencia/funcoes-oscr.md`, `docs/referencia/limites.md` | Serial protocol, CLI guide, what the fork changes in the OSCR, inventory of OSCR functions and known limits |
+| `docs/planos/` | What has not been done yet: `pendencias.md` (ids and what is missing), `adaptadores.md` (F-20 adapters), `melhorias-megadrive.md`, `placa-v1.3-rp2040.md` |
+| `docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/` | SNES CIC on an RP2040-Zero instead of the PIC (paused, *help wanted* in issue #27; the boards use the PIC12F629) |
+| `firmware/`, `host/`, `gui/` | Shared by every variant |
+| `database/oscr/` | Game database (24,007 entries, CRC32) from the legacy OSCR, GPL v3, plus `json/` (databases from `oscr-databases`, 4.9 thousand new CRC32s; the source repository declares no license, D127); loaded automatically by the host and the GUI (D88, D127) |
+| `tools/` | Hardware scripts: `check_netlist.py` (`--board <board>`), `export_fab.sh`, `gen_pinmap.py`, `build_lib.py`, `fill_zones.py` and the per-board ones (`megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `gb_gba/`, `revisao/`); see `tools/README.md` |
 
 ## Adapters and reference repositories
 
@@ -60,14 +88,65 @@ The cartridge-reading code comes from the OSCR; what changes per system is the a
 
 **Game Gear and SG-1000** have no slot of their own on this project's boards: they use an adapter in the Mega Drive slot (Retron 3in1, Retrode, Raphnet). The adapters I found are commercial; **I found no open (KiCad) files** for them. If an open-source adapter shows up, add its link here.
 
-## Safety and legal
+**Adapter voltage (D138).** The slots are 5 V; common Mega Drive and Master System flashcarts need that (they regulate 3.3 V internally). The v1.1 Mega Drive, SMS, NES and Famicom boards have the **3.3 V / 5 V selector** (5 V by default, `--voltage 3v3` for 3.3 V, a warning when going from 3.3 V to 5 V) and the J1 "TRAVA 3,3 V" (3.3 V lock) jumper; every board has the optional F1 fuse (5×20 mm, 500 mA, in a clip holder, replaced without soldering). Game Gear adapter or 3.3 V cartridge: check the adapter voltage before powering up. Details: `docs/decisoes.md` D138.
 
-Use at your own risk. One cartridge at a time, USB unplugged when swapping. Writing a ROM erases the chip. The tool is meant for backing up cartridges you own; the repository ships no ROMs, BIOS or keys (`database/oscr/` holds only game names and CRC32s from the OSCR). Console and company names are trademarks of their owners, used only to state compatibility.
+## Warning
+
+- **Use at your own risk.** Hardware and software come with no warranty (CC BY 4.0 and GPL v3). Boards and firmware are experimental.
+- **One cartridge at a time.** The boards feed 5 V to the SNES, NES, Famicom, Mega Drive and Master System slots; the GBA and N64 slots are 3.3 V (own regulator), and the versions with a voltage selector can put the slot at 3.3 V. Unplug USB before swapping cartridges and **do not use a GB/GBA adapter** on a board without the GBA slot.
+- **Writing a ROM erases the chip**, and aborting midway leaves the chip half-written. Back up the save before writing and start with cartridges of no value (`docs/referencia/uso.md`, section 7).
+- **Legal use.** The tool is meant for backing up cartridges you own. This repository distributes no ROMs, BIOS or keys; `database/oscr/` only has the OSCR lists of names and CRC32s.
+- Nintendo, Super Nintendo, Famicom, Game Boy, Sega, Mega Drive and other names are trademarks of their owners, cited only to state what the project is compatible with. No affiliation with those companies or with the OSCR project.
+
+## What has been tested and what is missing
+
+Measured coverage (Python 90 %, Kotlin 91.7 % of lines, plain C++ on the PC) and what no test reaches: [`docs/referencia/cobertura-testes.md`](docs/referencia/cobertura-testes.md).
+
+**Tested on the PC (2026-11-28):** Python host (`cd host && python3 -m pytest -q`, 509 tests), firmware (`make -C firmware/oscr/pc-tests test`, 29 binaries for the protocol and pure rules; `pio run -e SerialASCII` builds, 81 % of flash and 69 % of RAM), Kotlin GUI and CLI (`cd gui && ./gradlew :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin`; the window opens on a virtual display, `tools/gui_smoke.sh`), the 12 boards in 22 versions (`python3 tools/check_all_boards.py`: ERC, DRC with no unconnected items, netlist against `pinmap.md`, silkscreen and SHA-256 of the zips; 0 errors in D191) and the adapter tables (`tools/check_adaptador_*.py`). The CI (`.github/workflows/ci.yml`) has never run.
+
+**On hardware, Linux only:**
+
+- Mega without shield (2026-11-21, D196 to D199): baud, firmware flashing from the GUI, self-test, board profile.
+- Assembled `16_bits` v1.0 (2026-11-27 and 28, D233 to D247): fit on the Mega and slot footprints checked; self-test with no findings; Si5351 present (the first module was faulty, the second works in the same header).
+  - **SNES:** Super Star Wars - Return of the Jedi read twice, CRC32 `4A5F30D8` matching No-Intro.
+  - **Mega Drive:** Rolling Thunder 2 and Metal Gear read (the dump runs in an emulator); rewritable cartridges of the md rewriter and KY Technology kinds (S29GL064N) **written**, ROM and save verified.
+  - Design flaw found: parts above the Mega's USB-B connector (K-5, D238); fixed on the `16_bits` v1.0 and the `famicom_nes`, still pending on the others.
+- Five PIC12F629 programmed and verified by read-back; none tested with an SA-1 cartridge (D214, D220; test request in issue #28).
+
+**Missing:** hardware tests of NES, Famicom, Master System, N64, GB/GBC/GBA and the adapter systems (*help wanted* issues #1 to #26 on GitHub; procedure in section 7 of `docs/referencia/uso.md` and in `docs/referencia/teste-de-bancada.md`); writing SNES SRAM; assembling the other boards and checking slot measurements, label side and standoffs against the real parts; reviewing the autorouter layouts by hand in KiCad; designing the F-20 adapters; serial at 1,000,000 baud on macOS and Windows; review of the ru and zh translations; dmg and msi. The only board ordered is the original `16_bits` v1.0; the next one will be the `famicom_nes` v1.0 (D251). Full list and what is missing from the OSCR: `docs/planos/pendencias.md` and `docs/referencia/funcoes-oscr.md`.
+
+## SNES CIC: alternatives to the 8-pin chip
+
+The SNES boards use the **PIC12F629** (DIP-8, socketed, programmed with the OSCR `snescic-lock-resync.hex`); it is only needed for SA-1 cartridges. It still has to be tested with a real SA-1 cartridge: if you have one, you can help through issue #28 (D255). The RP2040-Zero alternative, which runs the same program in an interpreter (`docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/`, D89), is **paused** and open as *help wanted* in issue #27 (D254); it has never run on hardware.
+
+## Verification
+
+```
+python3 tools/check_netlist.py --board <board>        # schematic netlist vs boards/<board>/docs/pinmap.md
+kicad-cli sch erc boards/<board>/hardware-<version>/dumper.kicad_sch                # ERC
+kicad-cli pcb drc --schematic-parity boards/<board>/hardware-<version>/dumper.kicad_pcb   # DRC
+python3 tools/check_all_boards.py                     # every board and version at once
+tools/export_fab.sh <board> <version>                 # gerbers, drill, BOM and zip in boards/<board>/fab/
+```
+
+## Recreating `vendor/` (not versioned)
+
+```
+mkdir -p vendor/oscr && cd vendor/oscr
+git clone --depth 1 https://github.com/sanni/cartreader legacy
+git clone --depth 1 https://github.com/oscartreader/oscr-firmware firmware
+```
+
+`tools/gen_pinmap.py` reads `vendor/oscr/legacy/` (pinout.ods, KiCad schematics, firmware).
 
 ## Contributing
 
-Hardware test reports are the most useful contribution: see `CONTRIBUTING.md` and the "Teste em hardware" issue template.
+See `CONTRIBUTING.md`. Hardware tests help the most: open an issue with the "Teste em hardware" (hardware test) template (board, cartridge, version, logs).
+
+## Requirements
+
+KiCad 10.0.8 (`kicad-cli`), Python 3.11+. To redo layouts: the KiCad MCP server (Python with `pcbnew`) and Freerouting; see `tools/README.md` and `docs/decisoes.md` (D92 to D101).
 
 ## License
 
-Hardware: CC BY 4.0. Software: GPL v3 or later. See `LICENSE.md`.
+Hardware: **CC BY 4.0**. Software: **GPL v3 or later**. Same licenses as the OSCR; see `LICENSE.md`.

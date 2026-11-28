@@ -1,11 +1,11 @@
 # oscr_minimal — dumper de cartuchos SNES / NES / Famicom / Mega Drive / GBA
 
-*English summary: [`README.en.md`](README.en.md).*
+*Idiomas: **Português (pt-BR)** · [English](README.en.md) · [Русский](README.ru.md) · [中文](README.zh.md). O português é a versão de referência.*
 
 Shield para **Arduino Mega 2560 (R3)** que lê ROMs e saves de cartuchos pela USB, direto para o PC.
 Sem LCD, sem cartão SD. Somente um cartucho por vez.
 
-> **Estado:** 12 placas com projeto KiCad e gerbers, firmware (fork do OSCR com protocolo serial), CLI Python, CLI e GUI em Kotlin (pt-BR, en, ru, zh). **Nenhuma placa foi montada e nada foi testado com cartucho real**: só os testes automáticos no PC, as verificações de hardware abaixo e, em 2026-11-21, a primeira execução num Mega sem shield (`docs/referencia/teste-de-bancada.md`) rodaram. Ver "O que foi testado e o que falta".
+> **Estado (2026-11-28):** 12 placas com projeto KiCad e gerbers, firmware (fork do OSCR com protocolo serial), CLI Python, CLI e GUI em Kotlin (pt-BR, en, ru, zh). **Uma placa foi montada e testada com cartuchos reais:** a `16_bits` v1.0 leu SNES com CRC32 igual ao No-Intro e leu e gravou cartuchos regraváveis de Mega Drive (D233 a D247). As outras 11 placas não foram encomendadas nem montadas. Ver "O que foi testado e o que falta".
 
 ## Atribuição
 
@@ -29,7 +29,7 @@ Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas 
 | **Placa** | HW5: placa SMD com o módulo Mega Pro embutido e todos os slots | Shield **100 % THT** sobre um **Arduino Mega 2560 R3** comum, soldável à mão; várias variantes por combinação de sistemas (`boards/README.md`), da mínima de dois slots à completa |
 | **Pinagem** | HW5 | **Idêntica**: cada sinal de cada slot vai para o mesmo pino do Mega, e por isso os núcleos de leitura do OSCR rodam sem alteração (`boards/<placa>/docs/pinmap.md` guarda a tabela cruzada com o OSCR) |
 | **Tensão dos slots** | Chave 3,3 V / 5 V e VSELECT | 5 V fixo nos slots SNES, NES, Famicom, Mega Drive e Master System; 3,3 V nos slots GBA e N64 (regulador próprio). Algumas versões recentes de placa têm seletor 3,3 V / 5 V opcional, com trava por jumper. O 5 V **não** é desligado por software |
-| **Relógio e CIC** | Si5351 e CIC conforme a versão da placa | Módulo Si5351 em header fêmea; CIC do SNES em PIC12F629 num soquete da própria placa (a alternativa com RP2040 está planejada e ainda não foi validada) |
+| **Relógio e CIC** | Si5351 e CIC conforme a versão da placa | Módulo Si5351 em header fêmea; CIC do SNES em PIC12F629 num soquete da própria placa (a alternativa com RP2040 está pausada e aberta como *help wanted*, issue #27) |
 | **Menus e botões** | Menus no LCD | O laço de comandos do protocolo (`firmware/oscr/src/dumper/`) chama as funções dos núcleos direto, **sem menu**; erros fatais e esperas por botão voltam ao laço em vez de travar |
 | **Identificação do jogo** | Banco CRDB no SD | No PC: bases No-Intro e NES 2.0 (CRC32, SHA-1), busca e nome do arquivo pelo jogo (`--db`, `--game`) |
 | **Segurança de gravação** | Pelo menu | O PC faz backup do save antes de gravar, relê e compara depois, pede confirmação e recusa tamanhos que não cabem no chip |
@@ -38,7 +38,7 @@ Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas 
 
 ### Firmware: o que é do OSCR e o que é daqui
 
-- **Base:** o firmware novo do OSCR (`vendor/oscr/firmware`), copiado para `firmware/oscr/`. Quem escolhe os núcleos é o `user.ini`: SNES (com Sufami Turbo, GPC, Satellaview e SF Memory), NES/Famicom, Mega Drive, Master System, N64, GB/GBC/GBA, programador de flash e o autoteste, mais 19 outros sistemas por adaptador no slot SNES (F-20: Atari 2600/5200/7800/8 bits/Lynx/Jaguar, ColecoVision, Neo Geo Pocket, Vectrex, Arcadia 2001, RCA Studio II, Tomy Pyuuta, Supervision, PV-1000, Bally Astrocade, Channel F, Odyssey 2, Pokémon Mini e V.Smile; adaptadores ainda não desenhados, `docs/planos/adaptadores.md`). Os outros consoles do upstream (por exemplo Commodore 64 e PC Engine) **não estão ligados** (`docs/planos/pendencias.md`).
+- **Base:** o firmware novo do OSCR (`vendor/oscr/firmware`), copiado para `firmware/oscr/`. Quem escolhe os núcleos é o `user.ini`: SNES (com Sufami Turbo, GPC, Satellaview e SF Memory), NES/Famicom, Mega Drive, Master System, N64, GB/GBC/GBA, programador de flash e o autoteste, mais 21 outros sistemas por adaptador no slot SNES (F-20: Atari 2600/5200/7800/8 bits/Lynx/Jaguar, ColecoVision, Neo Geo Pocket, Vectrex, Arcadia 2001, RCA Studio II, Tomy Pyuuta, Supervision, PV-1000, Bally Astrocade, Channel F, Odyssey 2, Pokémon Mini, V.Smile, MSX e TRS-80 Color Computer; adaptadores ainda não desenhados, `docs/planos/adaptadores.md`) e, como sistemas próprios da família GB, o GB Smart Card 32M e o GB Memory Module (D249, D250). Os outros consoles do upstream (por exemplo Commodore 64 e PC Engine) **não estão ligados** (`docs/planos/pendencias.md`).
 - **Regra do projeto:** chamar a função do OSCR direto e escrever código próprio só nas costuras. Onde divergimos, o motivo está em `docs/decisoes.md`.
 - **Código só daqui** (`firmware/oscr/src/dumper/`): o protocolo e a sessão; o `StreamFile`, arquivo virtual que no lugar do SD manda os bytes pela serial; o laço de comandos; o perfil da placa (`BOARD`, na EEPROM); o comando de tensão (`VOLT`); a calibração do Si5351 (`CLOCK`, guardada na EEPROM, no lugar do arquivo `snes_clk.txt` do SD); e o `SELFTEST`.
 - **Remendos no upstream:** poucos e marcados com `OSCR_DUMPER` ou "fork": o tipo do arquivo e do `sd` em `Storage`, a UI de texto muda (`ClockedSerial.mute`), os tratamentos de erro e de `waitButton` do `ascii.cpp` e o `main.cpp` (laço próprio no lugar do menu).
@@ -48,7 +48,7 @@ Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas 
 
 ### O que isto **não** substitui
 
-- O OSCR original tem anos de uso e de cartuchos reais. **Este fork quase não tem validação em hardware:** em 2026-11-21 rodou pela primeira vez, num Mega sem shield e sem cartucho, e essa primeira execução achou e corrigiu vários problemas, de baud errado a gravação de firmware que travava (D196 a D199). **Nenhuma leitura de cartucho real foi feita ainda.** Os núcleos do OSCR são os de sempre, mas o que está em volta (protocolo, placas, sequência de chamadas) é novo.
+- O OSCR original tem anos de uso e de cartuchos reais. **Este fork tem pouca validação em hardware:** uma placa só (`16_bits` v1.0), poucos cartuchos de SNES e de Mega Drive, e só no Linux. Cada etapa em hardware achou e corrigiu problemas, de baud errado e gravação de firmware que travava (D196 a D199) à recepção serial na gravação de flash (D245) e ao falso positivo do `detect` com o slot vazio (D246). Os núcleos do OSCR são os de sempre, mas o que está em volta (protocolo, placas, sequência de chamadas) é novo, e os outros sistemas nunca rodaram em hardware.
 - Quem quer um leitor autônomo, sem computador, deve usar o OSCR original.
 - Funções do OSCR que ainda faltam aqui: `docs/referencia/funcoes-oscr.md`.
 
@@ -57,7 +57,7 @@ Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas 
 | Pasta | O que tem |
 |---|---|
 | `CLAUDE.md` | Decisões de projeto e fases (também serve de instrução para assistentes de código) |
-| `boards/` | **Variantes de hardware**, uma pasta cada (índice e estado em `boards/README.md`). Com projeto KiCad e gerbers: `16_and_8_bits/` (5 slots), `16_bits/` (SNES e Mega Drive) e as de um sistema só ou de dois: `megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `8_bits/` (NES, Famicom e Master System), `gb_gba/`, `completa/` (sete slots) |
+| `boards/` | **Variantes de hardware**, uma pasta cada (índice e estado em `boards/README.md`). Com projeto KiCad e gerbers: `16_and_8_bits/` (5 slots), `16_bits/` (SNES e Mega Drive) e as de um sistema só ou de dois: `megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `megadrive_sms/` (Mega Drive e Master System), `8_bits/` (NES, Famicom e Master System), `gb_gba/`, `n64/`, `completa/` (sete slots) |
 | `boards/<placa>/docs/pinmap.md` | **Fonte da verdade** de cada placa: pino do slot → pino do Mega (o da `16_and_8_bits` é gerado por `tools/gen_pinmap.py`; os das outras são recortes dele) |
 | `docs/decisoes.md` | Log de decisões, desvios e pendências |
 | `boards/<placa>/hardware-<versão>/` (uma pasta por versão), `fab/`, `docs/` | Projeto KiCad 10 (`dumper.kicad_pro/_sch/_pcb`), gerbers e zip da JLCPCB (`fab/PEDIDO.md` diz como pedir) e `bom.md`/`montagem.md` de cada placa |
@@ -65,7 +65,7 @@ Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas 
 | `docs/referencia/uso.md` | **Guia de uso**: casos de uso, cenários por sistema e solução de problemas |
 | `docs/referencia/protocolo.md`, `docs/referencia/cli.md`, `docs/referencia/fork-oscr.md`, `docs/referencia/funcoes-oscr.md`, `docs/referencia/limites.md` | Protocolo serial, guia da CLI, o que o fork muda no OSCR, inventário das funções do OSCR e limites conhecidos |
 | `docs/planos/` | O que ainda não foi feito: `pendencias.md` (ids e o que falta), `adaptadores.md` (adaptadores da F-20), `melhorias-megadrive.md`, `placa-v1.3-rp2040.md` |
-| `docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/` | CIC do SNES com RP2040-Zero no lugar do PIC (ainda não validado; as placas atuais usam o PIC12F629) |
+| `docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/` | CIC do SNES com RP2040-Zero no lugar do PIC (pausado, *help wanted* na issue #27; as placas usam o PIC12F629) |
 | `firmware/`, `host/`, `gui/` | Comuns a todas as variantes |
 | `database/oscr/` | Base de jogos (24 007, CRC32) do OSCR legado, GPL v3, mais `json/` (bases do `oscr-databases`, 4,9 mil CRC32 novos; o repositório de origem não declara licença, D127); carregada sozinha pelo host e pela GUI (D88, D127) |
 | `tools/` | Scripts de hardware: `check_netlist.py` (`--board <placa>`), `export_fab.sh`, `gen_pinmap.py`, `build_lib.py`, `fill_zones.py` e os de cada placa (`megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `gb_gba/`, `revisao/`); ver `tools/README.md` |
@@ -102,15 +102,22 @@ O código de leitura dos cartuchos vem do OSCR; o que muda por sistema é o adap
 
 Cobertura medida (Python 90 %, Kotlin 91,7 % das linhas, C++ puro no PC) e o que nenhum teste alcança: [`docs/referencia/cobertura-testes.md`](docs/referencia/cobertura-testes.md).
 
-**Testado no PC (2026-11-27, D228):** host Python (`cd host && python3 -m pytest -q`, 478 testes), firmware (`make -C firmware/oscr/pc-tests test`, 26 binários de protocolo e regras puras; `pio run -e SerialASCII` compila, 77 % do flash), GUI e CLI Kotlin (`cd gui && ./gradlew :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin`; a janela abre em display virtual, `tools/gui_smoke.sh`), as 12 placas em 22 versões (`python3 tools/check_all_boards.py`: ERC, DRC sem ligação aberta, netlist contra o `pinmap.md`, silk e SHA-256 dos zips; 0 erros na D191) e as tabelas dos adaptadores (`tools/check_adaptador_*.py`). O CI (`.github/workflows/ci.yml`) nunca executou.
+**Testado no PC (2026-11-28):** host Python (`cd host && python3 -m pytest -q`, 509 testes), firmware (`make -C firmware/oscr/pc-tests test`, 29 binários de protocolo e regras puras; `pio run -e SerialASCII` compila, 81 % do flash e 69 % da RAM), GUI e CLI Kotlin (`cd gui && ./gradlew :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin`; a janela abre em display virtual, `tools/gui_smoke.sh`), as 12 placas em 22 versões (`python3 tools/check_all_boards.py`: ERC, DRC sem ligação aberta, netlist contra o `pinmap.md`, silk e SHA-256 dos zips; 0 erros na D191) e as tabelas dos adaptadores (`tools/check_adaptador_*.py`). O CI (`.github/workflows/ci.yml`) nunca executou.
 
-**Em hardware:** só um Mega sem shield, sem Si5351 e sem cartucho (2026-11-21, D196 a D199: baud, gravação do firmware pela GUI, autoteste, perfil da placa). Cinco PIC12F629 gravados e conferidos por leitura, nenhum testado num cartucho (D214, D220).
+**Em hardware, só no Linux:**
 
-**Falta:** montar uma placa e fazer o primeiro dump comparando o CRC32 com o No-Intro (roteiro na seção 7 de `docs/referencia/uso.md` e em `docs/referencia/teste-de-bancada.md`); conferir as medidas dos slots e do Si5351, o lado da etiqueta e os espaçadores com as peças reais; revisar à mão no KiCad os layouts do autoroteador; desenhar os adaptadores da F-20; serial a 1.000.000 baud em macOS e Windows; revisão das traduções ru e zh; dmg e msi. A única placa encomendada é a `16_bits` v1.0 original. Lista completa e o que falta do OSCR: `docs/planos/pendencias.md` e `docs/referencia/funcoes-oscr.md`.
+- Mega sem shield (2026-11-21, D196 a D199): baud, gravação do firmware pela GUI, autoteste, perfil da placa.
+- `16_bits` v1.0 montada (2026-11-27 e 28, D233 a D247): encaixe no Mega e footprints dos slots conferidos; autoteste sem achados; Si5351 presente (o primeiro módulo veio com defeito, o segundo funciona no mesmo header).
+  - **SNES:** Super Star Wars - Return of the Jedi lido duas vezes, CRC32 `4A5F30D8` igual ao No-Intro.
+  - **Mega Drive:** Rolling Thunder 2 e Metal Gear lidos (o dump roda no emulador); cartuchos regraváveis tipo md rewriter e KY Technology (S29GL064N) **gravados**, ROM e save conferidos.
+  - Achado de projeto: peças sobre o conector USB-B do Mega (K-5, D238); corrigido na `16_bits` v1.0 e na `famicom_nes`, falta nas outras.
+- Cinco PIC12F629 gravados e conferidos por leitura; nenhum testado num cartucho SA-1 (D214, D220; pedido de teste na issue #28).
+
+**Falta:** testar em hardware NES, Famicom, Master System, N64, GB/GBC/GBA e os sistemas por adaptador (issues *help wanted* #1 a #26 no GitHub; roteiro na seção 7 de `docs/referencia/uso.md` e em `docs/referencia/teste-de-bancada.md`); gravar SRAM do SNES; montar as outras placas e conferir as medidas dos slots, o lado da etiqueta e os espaçadores com as peças reais; revisar à mão no KiCad os layouts do autoroteador; desenhar os adaptadores da F-20; serial a 1.000.000 baud em macOS e Windows; revisão das traduções ru e zh; dmg e msi. A única placa encomendada é a `16_bits` v1.0 original; a próxima será a `famicom_nes` v1.0 (D251). Lista completa e o que falta do OSCR: `docs/planos/pendencias.md` e `docs/referencia/funcoes-oscr.md`.
 
 ## CIC do SNES: alternativas ao chip de 8 pinos
 
-As placas com SNES usam hoje o **PIC12F629** (DIP-8, em soquete, gravado com o `snescic-lock-resync.hex` do OSCR). Estamos **estudando alternativas ao CIC de 8 pinos**; a mais avançada é um RP2040-Zero que roda o mesmo programa num interpretador (`docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/`, D89). Nada disso foi validado em hardware, e o PIC continua sendo o caminho suportado.
+As placas com SNES usam o **PIC12F629** (DIP-8, em soquete, gravado com o `snescic-lock-resync.hex` do OSCR); ele só é necessário para cartuchos SA-1. Falta testá-lo com um cartucho SA-1 real: quem tiver um pode ajudar pela issue #28 (D255). A alternativa com RP2040-Zero, que roda o mesmo programa num interpretador (`docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/`, D89), está **pausada** e aberta como *help wanted* na issue #27 (D254); nunca rodou em hardware.
 
 ## Verificação
 

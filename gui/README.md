@@ -98,4 +98,4 @@ Mesmo contrato da CLI Kotlin. Testes: `cd host && python3 -m pytest -q`.
 
 Roteiro de teste em bancada: `docs/referencia/teste-de-bancada.md`. Guia de uso completo: `docs/referencia/uso.md`.
 
-Estado: o módulo `shared` e o `desktopApp` **compilam** e os testes passam. A janela **não foi executada** nem testada com a placa (sem hardware nem display aqui). O `jSerialComm` precisa ser conferido em 1.000.000 baud nos três sistemas (CH340 e ATmega16U2). No Linux o usuário precisa estar no grupo `dialout`; no Windows/macOS antigo o CH340 pede driver.
+Estado: o módulo `shared` e o `desktopApp` **compilam** e os testes passam; a janela abre em display virtual (`tools/gui_smoke.sh`). No Linux, a GUI gravou o firmware num Mega sem shield (D196 a D199); as leituras e gravações de cartucho na `16_bits` v1.0 (D244 a D247) foram feitas pela CLI. O diálogo de troca de firmware não tem teste automático. Falta conferir o `jSerialComm` a 1.000.000 baud no macOS e no Windows (CH340 e ATmega16U2). No Linux o usuário precisa estar no grupo `dialout`; no Windows/macOS antigo o CH340 pede driver.
