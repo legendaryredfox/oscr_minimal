@@ -241,10 +241,21 @@ def game_options(db: DB.Database, query: str) -> DB.Entry:
 def c64_game(query: str):
     """Commodore 64 (D258): o jogo da base do projeto (c64.json) pelo nome, para preencher --mapper e --prg."""
     from .. import c64db as C64DB
-    g, cands = C64DB.pick(query)
+    return _pick_game(C64DB.pick(query), query, "c64", lambda e: tr("c64.game_example", name=e.name, mapper=e.mapper, kb=e.kb))
+
+
+def msx_game(query: str):
+    """MSX (D260): o jogo da base do projeto (msx.json) pelo nome, para preencher --mapper, --prg e --ram."""
+    from .. import msxdb as MSXDB
+    return _pick_game(MSXDB.pick(query), query, "msx", lambda e: tr("msx.game_example", name=e.name, mapper=e.mapper, rom=e.rom_kb, ram=e.ram_kb))
+
+
+def _pick_game(picked, query: str, prefix: str, example):
+    """Resultado de `pick` das bases do projeto (c64db, msxdb) -> o jogo, ou `game_not_found` / `game_ambiguous` (saída 64)."""
+    g, cands = picked
     if g:
         return g
     if not cands:
-        raise CliError("game_not_found", tr("c64.game_not_found", query=query), EXIT_USAGE, tr("c64.game_not_found.hint"))
+        raise CliError("game_not_found", tr(f"{prefix}.game_not_found", query=query), EXIT_USAGE, tr(f"{prefix}.game_not_found.hint"))
     raise CliError("game_ambiguous", tr("game.ambiguous", n=len(cands), query=query), EXIT_USAGE,
-                   tr("game.ambiguous.hint", examples="; ".join(tr("c64.game_example", name=e.name, mapper=e.mapper, kb=e.kb) for e in cands[:5])))
+                   tr("game.ambiguous.hint", examples="; ".join(example(e) for e in cands[:5])))

@@ -184,6 +184,7 @@ def build_parser() -> argparse.ArgumentParser:
     for sp in (add("save-read", cmd_save_read, H("cmd_save_read"), out=True, auto=True), add("save-write", cmd_save_write, H("cmd_save_write"), inp=True)):
         sp.add_argument("--mapper", type=_int_auto, default=0, help=H("save_mapper"))
         sp.add_argument("--ram", type=int, default=0, help=H("save_ram"))
+        sp.add_argument("--game", help=H("save_game"))
         sp.add_argument("--type", choices=tuple(P.SNES_TYPES), help=H("snes_type"))
         sp.add_argument("--accessory", choices=tuple(P.SNES_ACCESSORIES), help=H("snes_accessory"))
         if sp.prog.endswith("save-write"):

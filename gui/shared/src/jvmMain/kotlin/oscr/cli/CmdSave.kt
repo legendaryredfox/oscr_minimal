@@ -22,7 +22,8 @@ internal fun n64SaveType(c: Conn, a: Args): Int {
     return g.saveType
 }
 
-internal fun cmdSaveRead(io: CliIo, a0: Args): Int {
+internal fun cmdSaveRead(io: CliIo, aIn: Args): Int {
+    val a0 = msxSaveGame(io, aIn)                                 // MSX: --game preenche --mapper e --ram (D260)
     val c = connect(io, a0)
     val a = if (a0.opts["system"] == "auto") resolveAuto(io, c, a0) else a0      // P5 (D160): só na leitura; gravar exige o sistema explícito
     val sys = system(a)
@@ -36,7 +37,8 @@ internal fun cmdSaveRead(io: CliIo, a0: Args): Int {
     return EXIT_OK
 }
 
-internal fun cmdSaveWrite(io: CliIo, a: Args): Int {
+internal fun cmdSaveWrite(io: CliIo, aIn: Args): Int {
+    val a = msxSaveGame(io, aIn)                                  // MSX: --game preenche --mapper e --ram (D260)
     val input = a.opts["input"] ?: throw CliError("usage", Msg.t("args.needs_input", "cmd" to "save-write"), EXIT_USAGE)
     val data = File(input).readBytes()
     val sys = system(a)

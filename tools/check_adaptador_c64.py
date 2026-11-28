@@ -93,6 +93,9 @@ def main() -> int:
     for p, want in ((5, "GND"), (36, "GND"), (27, "5V (fixo)"), (58, "5V (fixo)")):
         if pins.get(p, ("?", "?"))[0] != want:
             errs.append(f"pino {p} do slot SNES não é '{want}' no pinmap")
+    pm = (ROOT / "boards/16_and_8_bits/docs/pinmap.md").read_text(encoding="utf-8")
+    if "| Pull-up 1kΩ VCC→D7 (linha /IRQ do SNES) | D7 (PH4) |" not in pm:
+        errs.append("o pinmap não tem mais o pull-up de 1 kΩ do D7 (/IRQ do SNES), que faz o pull-up do /EXROM (D259)")
     for e in errs:
         print("ERRO", e)
     print("adaptador C64:", "divergências" if errs else f"ok ({len(rows)} linhas, {len(fixed)} fixos e {len(unused)} não conduzidos conferidos)")

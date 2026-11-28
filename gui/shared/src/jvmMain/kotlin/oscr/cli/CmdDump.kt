@@ -18,9 +18,15 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
     }
     val sys = system(a)
     val c64 = a.opts["game"] != null && sys == CartSystem.C64
-    val db = loadDb(a, required = a.opts["game"] != null && !c64)    // o C64 usa a base do projeto (c64.json), sempre embutida (D258)
+    val msx = a.opts["game"] != null && sys == CartSystem.MSX
+    val db = loadDb(a, required = a.opts["game"] != null && !c64 && !msx)    // C64 e MSX usam a base do projeto (c64.json, msx.json), sempre embutida (D258, D260)
     var mapper = a.int("mapper"); var prg = a.int("prg"); var chr = a.int("chr")
-    if (c64) {
+    if (msx) {
+        val g = msxGame(a.opts["game"]!!)
+        if (g.romKb == 0) throw CliError("usage", Msg.t("msx.game_no_rom", "name" to g.name), EXIT_USAGE)
+        if (mapper == 0) mapper = g.mapper; if (prg == 0) prg = g.romKb
+        if (!a.json) io.err(Msg.t("msx.game_base", "name" to g.name, "mapper" to g.mapper, "rom" to g.romKb, "ram" to g.ramKb, "source" to MsxDb.SOURCE))
+    } else if (c64) {
         val g = c64Game(a.opts["game"]!!)
         if (mapper == 0) mapper = g.mapper; if (prg == 0) prg = g.kb
         if (!a.json) {

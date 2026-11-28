@@ -1163,6 +1163,17 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                         }
                     }
                 }
+                OutlinedTextField(gameQuery, { gameQuery = it }, label = { Text(t(S.MSX_SEARCH)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (gameQuery.trim().length >= 2) {
+                    val found = remember(gameQuery) { MsxDb.search(MsxGames.all, gameQuery, 8) }
+                    if (found.isEmpty()) Text(t(S.GAME_NO_RESULTS), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
+                    found.forEach { g ->
+                        TextButton(onClick = {
+                            mapper = g.mapper.toString(); prgKb = g.romKb.toString(); ramKb = g.ramKb.toString()
+                            say(f(S.GAME_FILLED, g.name)); gameQuery = ""
+                        }) { Text("${g.name} — mapper ${g.mapper} (${Msx.mapper(g.mapper)?.name ?: "?"}), ROM ${g.romKb} KB" + (if (g.ramKb > 0) ", SRAM ${g.ramKb} KB" else "")) }
+                    }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(4) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
                     OutlinedTextField(ramKb, { ramKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.RAM_KB)) }, singleLine = true, modifier = Modifier.width(120.dp))

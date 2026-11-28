@@ -42,10 +42,31 @@ internal fun gameOptions(db: Database, query: String): DbEntry {
 }
 
 /** Commodore 64 (D258): o jogo da base do projeto (c64.json) pelo nome, para preencher --mapper e --prg. Igual a c64_game de host/oscr_host/cli/common.py. */
-internal fun c64Game(query: String): C64Game {
-    val (g, cands) = C64Db.pick(C64Games.all, query)
+internal fun c64Game(query: String): C64Game =
+    pickGame(C64Db.pick(C64Games.all, query), query, "c64") { Msg.t("c64.game_example", "name" to it.name, "mapper" to it.mapper, "kb" to it.kb) }
+
+/** MSX (D260): o jogo da base do projeto (msx.json) pelo nome, para preencher --mapper, --prg e --ram. Igual a msx_game de host/oscr_host/cli/common.py. */
+internal fun msxGame(query: String): MsxGame =
+    pickGame(MsxDb.pick(MsxGames.all, query), query, "msx") { Msg.t("msx.game_example", "name" to it.name, "mapper" to it.mapper, "rom" to it.romKb, "ram" to it.ramKb) }
+
+/** MSX (D260): --game em save-read e save-write preenche --mapper e --ram que ficaram em 0. Só no MSX. */
+internal fun msxSaveGame(io: CliIo, a: Args): Args {
+    val q = a.opts["game"] ?: return a
+    if (a.opts["system"] != "msx") throw CliError("usage", Msg.t("save.game_only_msx"), EXIT_USAGE)
+    val g = msxGame(q)
+    if (g.ramKb == 0) throw CliError("usage", Msg.t("msx.game_no_save", "name" to g.name), EXIT_USAGE)
+    var r = a
+    if (a.int("mapper") == 0) r = r.withOpt("mapper", g.mapper.toString())
+    if (a.int("ram") == 0) r = r.withOpt("ram", g.ramKb.toString())
+    if (!a.json) io.err(Msg.t("msx.game_base", "name" to g.name, "mapper" to g.mapper, "rom" to g.romKb, "ram" to g.ramKb, "source" to MsxDb.SOURCE))
+    return r
+}
+
+/** Resultado de `pick` das bases do projeto (C64, MSX) -> o jogo, ou `game_not_found` / `game_ambiguous` (saída 64). */
+private fun <T> pickGame(picked: Pair<T?, List<T>>, query: String, prefix: String, example: (T) -> String): T {
+    val (g, cands) = picked
     if (g != null) return g
-    if (cands.isEmpty()) throw CliError("game_not_found", Msg.t("c64.game_not_found", "query" to query), EXIT_USAGE, Msg.t("c64.game_not_found.hint"))
+    if (cands.isEmpty()) throw CliError("game_not_found", Msg.t("$prefix.game_not_found", "query" to query), EXIT_USAGE, Msg.t("$prefix.game_not_found.hint"))
     throw CliError("game_ambiguous", Msg.t("game.ambiguous", "n" to cands.size, "query" to query), EXIT_USAGE,
-        Msg.t("game.ambiguous.hint", "examples" to cands.take(5).joinToString("; ") { Msg.t("c64.game_example", "name" to it.name, "mapper" to it.mapper, "kb" to it.kb) }))
+        Msg.t("game.ambiguous.hint", "examples" to cands.take(5).joinToString("; ", transform = example)))
 }

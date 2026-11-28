@@ -60,3 +60,29 @@ class MsxTest {
         }
     }
 }
+
+/** Busca do jogo do MSX (D260): a base do projeto, as regras de tamanho e a escolha, iguais às de host/tests/test_msx.py. */
+class MsxGamesTest {
+    @Test fun baseInteira() = assertEquals(726, MsxGames.all.size)
+
+    @Test fun tamanhosPelasRegrasDoFirmware() {
+        val by = MsxGames.all.associateBy { it.name }
+        assertEquals(384, by.getValue("R-Type").romKb)
+        assertEquals(1024, by.getValue("Hal Note").romKb); assertEquals(16, by.getValue("Hal Note").ramKb)
+        assertEquals(0, by.getValue("PAC").romKb); assertEquals(8, by.getValue("PAC").ramKb)
+        for (g in MsxGames.all) {                                  // o que a base pede, o firmware aceita (Msx.kt, igual a MsxCore.h)
+            val m = Msx.mapper(g.mapper)!!
+            assertTrue((g.romKb == 0 && g.mapper == 11) || g.romKb in m.rom, "$g")
+            assertTrue(g.ramKb == 0 || g.ramKb in m.ram, "$g")
+        }
+    }
+
+    @Test fun buscaEEscolha() {
+        assertEquals(listOf("Hal Note"), MsxDb.search(MsxGames.all, "hal note").map { it.name })
+        assertEquals(5, MsxDb.pick(MsxGames.all, "HAL NOTE").first?.mapper)
+        val (none, empty) = MsxDb.pick(MsxGames.all, "zzzz-nao-existe"); assertNull(none); assertTrue(empty.isEmpty())
+        val (amb, cands) = MsxDb.pick(MsxGames.all, "a"); assertNull(amb); assertTrue(cands.size > 1)
+        assertEquals(16, oscr.cli.msxGame("Hal Note").ramKb)
+        for (l in Lang.entries) assertTrue(I18n.t(l, S.MSX_SEARCH).contains("msx.json"), "$l")
+    }
+}

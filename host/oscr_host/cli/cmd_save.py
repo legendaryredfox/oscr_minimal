@@ -37,7 +37,24 @@ def _stype_kw(args) -> dict:
     return {"snes_type": t} if t else {}
 
 
+def _msx_game(args) -> None:
+    """MSX (D260): --game preenche --mapper e --ram que ficaram em 0 pela base do projeto (msx.json). Só no MSX."""
+    if not getattr(args, "game", None):
+        return
+    if args.system != "msx":
+        raise CliError("usage", tr("save.game_only_msx"), EXIT_USAGE)
+    from .. import msxdb as MSXDB
+    g = common.msx_game(args.game)
+    if not g.ram_kb:
+        raise CliError("usage", tr("msx.game_no_save", name=g.name), EXIT_USAGE)
+    args.mapper = args.mapper or g.mapper
+    args.ram = args.ram or g.ram_kb
+    if not args.json:
+        print(tr("msx.game_base", name=g.name, mapper=g.mapper, rom=g.rom_kb, ram=g.ram_kb, source=MSXDB.SOURCE), file=sys.stderr)
+
+
 def cmd_save_read(args) -> int:
+    _msx_game(args)
     c, t, info = common.connect(args)
     if args.system == "auto":                             # P5 (D160): descobre o sistema só com leituras (só na leitura; gravar exige o sistema explícito)
         found = AUTO.autodetect(c, info.get("systems"))
@@ -64,6 +81,7 @@ def cmd_save_read(args) -> int:
 
 
 def cmd_save_write(args) -> int:
+    _msx_game(args)
     data = Path(args.input).read_bytes()
     sid = system_id(args.system)
     if getattr(args, "accessory", None):
