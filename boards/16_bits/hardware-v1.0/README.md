@@ -27,7 +27,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 ## Particularidades desta versão
 
-Antiga `rev2` (D97): alimentação em 0,8 mm, sem resistores série nem TVS nas linhas de controle, sem `/CART` no D50, sem C5, C6 e pontos de teste, sem furos M3 do Mega. A v1.0 original (trilhas de 0,3 mm) foi encomendada pelo usuário em 2026-11-06 e seus gerbers saíram do repositório (D110).
+Antiga `rev2` (D97): alimentação em 0,8 mm, sem resistores série nem TVS nas linhas de controle, sem `/CART` no D50, sem pontos de teste, sem furos M3 do Mega. **C5 e C6** (100 nF extras do slot Mega Drive, junto aos pinos A31 e A2, como na v1.2) entraram em 2026-11-28 (D252), com a placa roteada de novo; a placa encomendada não os tem (o gabarito `../docs/gabarito-v1.0-capacitores.*` põe os dois por baixo, nos pares A1+A2 e A31+A32). A v1.0 original (trilhas de 0,3 mm) foi encomendada pelo usuário em 2026-11-06 e seus gerbers saíram do repositório (D110).
 
 ## Lista de peças
 
@@ -35,7 +35,7 @@ Antiga `rev2` (D97): alimentação em 0,8 mm, sem resistores série nem TVS nas 
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 3 |
+| C2,C3,C4,C5,C6 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 5 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | FLG1,FLG2 | PWR_FLAG | `` | 2 |
 | MD1 | MD_Slot | `dumper:MD_Slot` | 1 |
@@ -57,6 +57,6 @@ tools/export_fab.sh 16_bits v1.0
 tools/render_board.sh 16_bits v1.0 v1.2 v1.3
 ```
 
-`tools/check_netlist.py` não se aplica à v1.0 da `16_bits`: o `pinmap.md` atual inclui C5, C6, D3 a D14 e TP2, que esta versão não tem.
+`tools/check_netlist.py` não se aplica à v1.0 da `16_bits`: o `pinmap.md` atual inclui `/CART`, D3 a D14 e TP2, que esta versão não tem.
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/). Comparação entre as versões: [`docs/versoes.md`](../docs/versoes.md).

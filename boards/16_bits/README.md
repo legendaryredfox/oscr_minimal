@@ -26,7 +26,7 @@ Detalhes, o que saiu e o que entrou em cada versão: [`docs/versoes.md`](docs/ve
 |---|---|---|
 | Slots | SNES, NES, Famicom, Mega Drive, GBA | SNES, Mega Drive |
 | Regulador 3,3 V (U3, C7, C8, C9) | sim | não |
-| Capacitores de 100 nF | C2 a C6, C9 | C2 (SNES), C3 (Mega Drive), C4 (PIC), C5 e C6 (extras do slot Mega Drive, v. 1.2) |
+| Capacitores de 100 nF | C2 a C6, C9 | C2 (SNES), C3 (Mega Drive), C4 (PIC), C5 e C6 (extras do slot Mega Drive; na v1.0 desde D252) |
 | Placa | 144 × 108 mm | 108 × 86 mm |
 | Furos | 4 M3 de canto, 6 do Mega, 2 M2 do Si5351 | 4 M3 de canto + 3 alinhados com o Mega (v. 1.2 final) |
 | Si5351 | header vertical, módulo ao lado | header horizontal, módulo sobre ele, sem furos |

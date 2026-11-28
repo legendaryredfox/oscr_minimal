@@ -9,7 +9,8 @@ Nenhuma versão tem botão de reset nem desligamento do 5V dos slots por softwar
 | Lista de peças (CSV) | — | `fab/bom-v1.2.csv` | `fab/bom-v1.3.csv` |
 | PNGs | `hardware-v1.0/render-cima.png`, `-baixo.png` | `hardware-v1.2/render-cima.png`, `-baixo.png` | `hardware-v1.3/render-cima.png`, `-baixo.png` (`render.png` = v1.3, de cima) |
 | Resistores série (0 Ω) nas 12 linhas de controle (R3 a R14) | não | **não** (retirados em D145) | sim |
-| `/CART` no D50, C5, C6, pontos de teste | não | sim | sim |
+| `/CART` no D50, pontos de teste | não | sim | sim |
+| C5 e C6 (100 nF extras do slot Mega Drive, junto a A31 e A2) | sim, acrescentados em 2026-11-28 (D252; a v1.0 encomendada não tem, ver o gabarito) | sim | sim |
 | Pull-up de `/VRES` (R15, DNP) | não | **não** (retirado em D146) | **não** (D140) |
 | TVS 5 V (DNP) nas 12 linhas de controle (D3 a D14) | não | **não** (D130) | **não** (D140) |
 | F1 (suporte de fusível 5×20 mm, D138) | sim, acrescentado em 2026-11-09 (D144; a v1.0 encomendada em 2026-11-06 não tem) | sim | sim |
