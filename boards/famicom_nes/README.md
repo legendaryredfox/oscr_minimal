@@ -8,7 +8,7 @@ Versão mínima de duas funções: um slot **Famicom** (60p, 2,54 mm) e um slot 
 
 **Si5351, sem PIC:** o NES usa o `CLK0` do Si5351 no pino 37; o Famicom não tem pino de clock. Sem PIC (CIC do SNES), sem R2 e sem regulador de 3,3 V.
 
-**Estado:** v1.1, 117,1 × 79,1 mm (alongada 5 mm à esquerda e com o slot NES 5 mm mais à esquerda, para dar folga ao U1, D124). ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm. **Revisar o layout no KiCad antes de encomendar.** Nada encomendado nem montado. Montagem: `docs/montagem.md`.
+**Estado:** v1.0 (117,1 × 89,1 mm) e v1.1 (117,1 × 109,1 mm); **a v1.0 é a que vai ser encomendada** (D251). Placa alongada 5 mm à esquerda e com o slot NES 5 mm mais à esquerda, para dar folga ao U1 (D124); R1 fora de cima do USB-B do Mega nas duas (K-5, D251). ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm. Footprints dos slots NES e Famicom idênticos aos do OSCR (D251). Nada encomendado nem montado. Montagem: `docs/montagem.md`.
 
 ## Diferenças em relação à `16_and_8_bits`
 

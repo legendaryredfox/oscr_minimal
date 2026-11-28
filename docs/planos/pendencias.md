@@ -28,7 +28,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | F-17 | GB/GBC: acessórios (Pelican, Mega Memory, GameShark, GB Memory, GB Smart), RTC do MBC3 | feito (D186, D188, D189, D192, D193) |
 | F-18 | GBA: 369-in-1; repro pelo slot GB | feito (D174, D175) |
 | F-19 | N64: flash repro, Gameshark, Xplorer 64 | feito (D176, D177) |
-| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 23 feitos (D201 a D230 e D248 a D250, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
+| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 23 feitos (D201 a D230 e D248 a D251, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
 | H-0, H-0b | Dispositivo falso na CLI Kotlin; `tools/gui_smoke.sh` | feito (D157, D161) |
 | H-1 | `save-convert` | feito (D163); qual operação cada emulador pede não foi conferido |
 | H-2, H-3 | Link do NESCartDB; baud de 500.000 no fallback | feito (D166) |
@@ -37,7 +37,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | H-6, H-7 | Instalador com as imagens do firmware e o avrdude; `.deb` e AppImage | feito em parte (D169): `.deb` gerado e nunca instalado; dmg e msi só com CI |
 | K-1, K-2, K-4 | `tools/check_all_boards.py`; ligações abertas; resumo das placas no `CLAUDE.md` | feito (D161) |
 | K-3 | Corrente do U3 com GBA e N64 | estimativa (D171, `docs/historico/pesquisas-2026-11.md#estimativa-corrente-u3`); medir na bancada |
-| K-5 | Área livre sobre o USB-B do Mega: R1.1 (LED) e, na `16_bits` e na `snes`, R2.1 (**+5V**) ficam sobre a carcaça do USB-B (GND); na `megadrive` e na `megadrive_sms`, C4.1 (5V) também. Eram 16 das 22 versões (D238). **Feito na `famicom_nes` v1.0 e v1.1** (R1 movido, D250) e a verificação já está no `tools/check_all_boards.py` (`tools/check_usb_mega.py`: erro nas placas livres, aviso nas de `K5_PENDENTE`). Faltam `16_bits`, `8_bits`, `famicom`, `megadrive`, `megadrive_sms`, `n64`, `nes`, `snes` | **pendente** (parcial) |
+| K-5 | Área livre sobre o USB-B do Mega: R1.1 (LED) e, na `16_bits` e na `snes`, R2.1 (**+5V**) ficam sobre a carcaça do USB-B (GND); na `megadrive` e na `megadrive_sms`, C4.1 (5V) também. Eram 16 das 22 versões (D238). **Feito na `famicom_nes` v1.0 e v1.1** (R1 movido, D251) e a verificação já está no `tools/check_all_boards.py` (`tools/check_usb_mega.py`: erro nas placas livres, aviso nas de `K5_PENDENTE`). Faltam `16_bits`, `8_bits`, `famicom`, `megadrive`, `megadrive_sms`, `n64`, `nes`, `snes` | **pendente** (parcial) |
 | D-1, D-2 | `continuacao.md` curto; registro da D159 | feito (D159, D161) |
 | D-3 | Diff do upstream `oscr-firmware` | feito (D168) |
 | D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | **pendente** (trabalho de rede e leitura longa) |

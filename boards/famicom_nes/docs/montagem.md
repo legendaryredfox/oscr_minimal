@@ -35,9 +35,9 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 
 ## 3. Ordem de solda (do mais baixo para o mais alto)
 
-1. **Resistor** R1 (deitado, como no silkscreen).
+1. **Resistor** R1 (deitado, na vertical entre C1 e D1, como no silkscreen; D251).
 2. **Capacitores cerâmicos de 100 nF**: C2 e C3.
-3. **LED (D1)**, respeitando a polaridade: o lado reto do LED é o cátodo e o quadrado do silkscreen marca o pino do cátodo (K, ligado ao resistor R1).
+3. **LED (D1)**, respeitando a polaridade: o lado reto do LED é o cátodo e o quadrado do silkscreen marca o pino do cátodo (K, ligado ao resistor R1); o `+` do silk marca o anodo (D251).
 4. **Capacitor eletrolítico de 470 µF (C1)**, respeitando a polaridade (o `+` está no silkscreen).
 5. **Header fêmea do Si5351 (U1)** (1x7), **na vertical**, ao lado do header duplo do Mega (borda direita da placa). O pino 1 (VIN, quadrado) fica em cima, sob o rótulo `Si5351`. **Ainda sem o módulo**, que fica em pé no header (sem furos de fixação nesta placa); confira que ele não encosta nos pinos do Mega nem no slot NES.
 
@@ -45,6 +45,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 > **Aviso do módulo Si5351 (P-13, C-15), antes de encaixar o módulo:** (1) a orientação importa: o pino VIN (quadrado) vai no pino 1 do header; **ligar ao contrário pode queimar o módulo**. (2) O header da placa tem 7 pinos (VIN, GND, SDA, SCL, 2, 1, 0); se o seu módulo tiver o pino "3V BAT" ou 8 pinos, não force: nada pode ligar nesse pino. (3) Módulos baratos variam: o da Adafruit tem regulador e conversor de nível no I²C; os genéricos podem não ter, e o Mega põe 5 V em SDA e SCL. Confira no esquema do seu módulo antes de encaixar; na dúvida, não encaixe. (Fonte: wiki do OSCR, `Build-Guide`; não conferido com o seu módulo.)
 
 6. **Slots NES1 e FC1.** Para cada um: solde os dois pinos das pontas, confira se o slot está reto e assentado, depois o resto. A direção da etiqueta está nas setas `v v ETIQUETA v v` do silk; ver a pendência abaixo.
+    - **Corte rente as pernas por baixo** (no máximo ~1 mm de sobra) de todo pino que fica sobre o Mega: os do slot NES (64 dos 72), R1, D1, C1, C2, o header do Si5351 (U1) e, na v1.1, C4, Q4, U2, Q5 e J1. Na `16_bits` v1.0 montada, as pernas do slot SNES encostaram em peças do Mega e o autoteste acusou curtos que sumiram com fita isolante (D239). Depois de cortar, **cole fita Kapton (ou isolante) sobre o Mega** na faixa embaixo do slot NES e em cima da carcaça metálica do USB-B (D238, D251).
 7. **Pinos macho longos (85 posições) por último, com o shield encaixado no Mega**, que serve de gabarito de alinhamento:
     - Corte as tiras: header 1x7 (potência), 2 x 1x8 (analógicos), 1x10, 1x8 e 1x8 (digitais) e 2x18 (cantos).
     - Encaixe o shield sobre o Mega com os pinos nos furos do Mega, solde 2 pinos das pontas de cada tira, confira se tudo ficou reto e solde o resto.
@@ -55,6 +56,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 - Pontes de solda entre pinos dos slots (NES com passo de 2,5 mm, Famicom com 2,54 mm).
 - Juntas frias (solda sem formar cone).
 - Polaridade: C1 e D1.
+- Pernas cortadas rente e fita isolante no lugar (passo 6): com o shield encaixado, nada do lado de baixo pode tocar o Mega.
 
 ## 5. Testes antes de ligar (multímetro, sem energia e sem módulos)
 

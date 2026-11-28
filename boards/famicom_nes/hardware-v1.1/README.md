@@ -14,7 +14,7 @@ Versão **v1.1** da placa [`famicom_nes`](../README.md): shield 100% THT para Ar
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
-| Estado | Nada montado nem testado com cartucho; revisar o layout no KiCad antes de encomendar |
+| Estado | Nada encomendado, montado nem testado com cartucho (a encomenda é a v1.0, D251); footprints dos slots idênticos aos do OSCR; R1 fora de cima do USB-B do Mega (K-5) |
 
 ## Troca de cartucho
 
