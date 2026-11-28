@@ -25,7 +25,7 @@ def test_id_e_extensao():
 
 def test_saiu_dos_planejados():
     assert "gbsmart" not in {k for k, _ in PLANNED}
-    assert "gbmem" in {k for k, _ in PLANNED}       # o GB Memory vem no incremento seguinte
+    assert "gbmem" not in {k for k, _ in PLANNED}   # o GB Memory saiu na D250
 
 
 def test_opcoes_e_cli():

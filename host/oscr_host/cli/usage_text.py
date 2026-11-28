@@ -22,6 +22,7 @@ commands:
   save-read    read the save                   (-s SYSTEM [-o FILE])
   save-write   write the save                  (-s SYSTEM -i FILE --yes)
   ram-test     SNES: test the SRAM (backs up the save, overwrites it with 0x0F and 0xF0, restores it)  (--yes)
+  gbmem-erase  GB Memory Module: ERASE the 1 MB flash and check it is blank (backs up the ROM first)  (--yes)
   flash-id     generic flash programmer: read the chip ID (--bus 8|plcc32|16|eprom --flash-kb N [--flash-type T])
   flash-read   generic flash programmer: read the whole chip to a file (-o FILE)
   flash-blank  generic flash programmer: check that the chip is blank (reads the chip and checks on the PC)
@@ -103,6 +104,7 @@ comandos:
   save-read    lê o save                       (-s SISTEMA [-o ARQ])
   save-write   grava o save                    (-s SISTEMA -i ARQ --yes)
   ram-test     SNES: testa a SRAM (guarda o save, sobrescreve com 0x0F e 0xF0, restaura)  (--yes)
+  gbmem-erase  GB Memory Module: APAGA a flash de 1 MB e confere o branco (guarda a ROM antes)  (--yes)
   flash-id     programador de flash genérico: lê o ID do chip (--bus 8|plcc32|16|eprom --flash-kb N [--flash-type T])
   flash-read   programador de flash genérico: lê o chip inteiro para um arquivo (-o ARQ)
   flash-blank  programador de flash genérico: confere se o chip está em branco (lê o chip e confere no PC)
@@ -184,6 +186,7 @@ _RU = """использование: dumper [опции] <команда> [оп�
   save-read    прочитать сохранение            (-s СИСТЕМА [-o ФАЙЛ])
   save-write   записать сохранение             (-s СИСТЕМА -i ФАЙЛ --yes)
   ram-test     SNES: тест SRAM (сохраняет копию, перезаписывает 0x0F и 0xF0, восстанавливает)  (--yes)
+  gbmem-erase  GB Memory Module: СТИРАЕТ флеш 1 МБ и проверяет пустоту (сначала копия ROM)  (--yes)
   flash-id     универсальный программатор flash: прочитать ID микросхемы (--bus 8|plcc32|16|eprom --flash-kb N [--flash-type T])
   flash-read   универсальный программатор flash: прочитать всю микросхему в файл (-o ФАЙЛ)
   flash-blank  универсальный программатор flash: проверить, что микросхема пуста (читает микросхему и проверяет на ПК)
@@ -265,6 +268,7 @@ _ZH = """用法：dumper [选项] <命令> [选项]
   save-read    读取存档                        (-s 系统 [-o 文件])
   save-write   写入存档                        (-s 系统 -i 文件 --yes)
   ram-test     SNES：测试 SRAM（备份存档，用 0x0F 和 0xF0 覆盖，再恢复）  (--yes)
+  gbmem-erase  GB Memory Module：擦除 1 MB 闪存并检查为空（先备份 ROM）  (--yes)
   flash-id     通用 flash 编程器：读取芯片 ID（--bus 8|plcc32|16|eprom --flash-kb N [--flash-type T]）
   flash-read   通用 flash 编程器：把整片芯片读入文件（-o 文件）
   flash-blank  通用 flash 编程器：检查芯片是否为空白（读取芯片并在电脑上检查）

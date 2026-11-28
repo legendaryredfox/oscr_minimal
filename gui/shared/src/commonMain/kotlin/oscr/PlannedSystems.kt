@@ -18,5 +18,4 @@ val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
     PlannedSystem("supercan", "Super A'can"),
     PlannedSystem("ti99", "TI-99/4A"),
     PlannedSystem("ws", "WonderSwan"),
-    PlannedSystem("gbmem", "Game Boy Memory"),
 )

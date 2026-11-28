@@ -28,7 +28,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | F-17 | GB/GBC: acessórios (Pelican, Mega Memory, GameShark, GB Memory, GB Smart), RTC do MBC3 | feito (D186, D188, D189, D192, D193) |
 | F-18 | GBA: 369-in-1; repro pelo slot GB | feito (D174, D175) |
 | F-19 | N64: flash repro, Gameshark, Xplorer 64 | feito (D176, D177) |
-| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 22 feitos (D201 a D230, D248 e D249, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
+| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 23 feitos (D201 a D230 e D248 a D250, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
 | H-0, H-0b | Dispositivo falso na CLI Kotlin; `tools/gui_smoke.sh` | feito (D157, D161) |
 | H-1 | `save-convert` | feito (D163); qual operação cada emulador pede não foi conferido |
 | H-2, H-3 | Link do NESCartDB; baud de 500.000 no fallback | feito (D166) |
@@ -37,7 +37,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | H-6, H-7 | Instalador com as imagens do firmware e o avrdude; `.deb` e AppImage | feito em parte (D169): `.deb` gerado e nunca instalado; dmg e msi só com CI |
 | K-1, K-2, K-4 | `tools/check_all_boards.py`; ligações abertas; resumo das placas no `CLAUDE.md` | feito (D161) |
 | K-3 | Corrente do U3 com GBA e N64 | estimativa (D171, `docs/historico/pesquisas-2026-11.md#estimativa-corrente-u3`); medir na bancada |
-| K-5 | Área livre sobre o USB-B do Mega: R1.1 (LED) e, na `16_bits` e na `snes`, R2.1 (**+5V**) ficam sobre a carcaça do USB-B (GND); na `megadrive` e na `megadrive_sms`, C4.1 (5V) também. 16 das 22 versões; só `16_and_8_bits`, `completa` e `gb_gba` estão livres (D238). Mover as peças e pôr no `tools/check_all_boards.py` a verificação da área | **pendente** |
+| K-5 | Área livre sobre o USB-B do Mega: R1.1 (LED) e, na `16_bits` e na `snes`, R2.1 (**+5V**) ficam sobre a carcaça do USB-B (GND); na `megadrive` e na `megadrive_sms`, C4.1 (5V) também. Eram 16 das 22 versões (D238). **Feito na `famicom_nes` v1.0 e v1.1** (R1 movido, D250) e a verificação já está no `tools/check_all_boards.py` (`tools/check_usb_mega.py`: erro nas placas livres, aviso nas de `K5_PENDENTE`). Faltam `16_bits`, `8_bits`, `famicom`, `megadrive`, `megadrive_sms`, `n64`, `nes`, `snes` | **pendente** (parcial) |
 | D-1, D-2 | `continuacao.md` curto; registro da D159 | feito (D159, D161) |
 | D-3 | Diff do upstream `oscr-firmware` | feito (D168) |
 | D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | **pendente** (trabalho de rede e leitura longa) |
@@ -47,7 +47,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 
 ## O que falta sem placa
 
-- **F-20, sistemas restantes (17):** Casio Loopy, Commodore 64, VIC-20, Capcom CPS3, Intellivision, Leapster (3,3 V), Little Jammer, Little Jammer Pro (3,3 V), Virtual Boy, PC Engine / TurboGrafx-16, Pocket Challenge W, Satellaview e SF Memory como sistemas próprios (os cartuchos já são lidos pelo SNES, F-11), Super A'can, TI-99/4A, WonderSwan e Game Boy Memory (já lido e gravado pelo GB, F-17). Lista idêntica em `host/oscr_host/planned.py` e `PlannedSystems.kt` (`test_planned.py`). A máscara `systems()` do firmware tem 64 bits desde a D232: o próximo id é 34, e cabem até o 63.
+- **F-20, sistemas restantes (16):** Casio Loopy, Commodore 64, VIC-20, Capcom CPS3, Intellivision, Leapster (3,3 V), Little Jammer, Little Jammer Pro (3,3 V), Virtual Boy, PC Engine / TurboGrafx-16, Pocket Challenge W, Satellaview e SF Memory como sistemas próprios (os cartuchos já são lidos pelo SNES, F-11), Super A'can, TI-99/4A, WonderSwan. Lista idêntica em `host/oscr_host/planned.py` e `PlannedSystems.kt` (`test_planned.py`). A máscara `systems()` do firmware tem 64 bits desde a D232: o próximo id é 35, e cabem até o 63.
 - **MSX (D230), resto:** busca do jogo por nome na GUI e na CLI pela base `database/oscr/json/msx.json` (traz mapper, índice do tamanho e da SRAM, sem CRC32), como o NES faz com a base dele; /IORQ, /M1 e /RFSH do adaptador (pull-up?).
 - **F-16, resto:** dois chips no mesmo cartucho e detectar o limite de 2 MiB pelo padrão de leitura (resto do MD-13).
 - **D-4** (acima).

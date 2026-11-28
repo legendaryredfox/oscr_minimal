@@ -9,6 +9,7 @@ from .. import database as DB
 from .. import autodetect as AUTO
 from .. import gba369 as G369
 from .. import gba_db as GBADB
+from .. import gbmem as GBM
 from .. import n64 as N64
 from .. import protocol as P
 from ..client import TimeoutError_
@@ -57,9 +58,12 @@ def cmd_dump(args) -> int:
             raise
     elif not args.output:                                 # sem -o: nome do arquivo pelo título do cartucho
         try:
-            title = c.detect(sid, 0, 0, common.snes_type_code(args)).get("name", "")
+            title = c.detect(sid, args.mapper if sid in (33, 34) else 0, 0, common.snes_type_code(args)).get("name", "")   # GB Smart: o título do jogo pedido
         except (P.DeviceError, P.ProtocolError, TimeoutError_):
             title = ""
+    if getattr(args, "split", False) and not (sid == GBM.SID and args.mapper == GBM.MAPPER_ROM):
+        t.close()
+        raise CliError("usage", tr("gbmem.split_only"), EXIT_USAGE)
     if getattr(args, "raw", False) and sid not in DB.NES_SYSTEMS:
         t.close()
         raise CliError("usage", tr("dump.raw_only_nes"), EXIT_USAGE)
@@ -115,6 +119,9 @@ def cmd_dump(args) -> int:
             notes.append(tr("gba.save_hint", tag=tag, label=tr("gba.label.eeprom") if code == 2 else label, code=code, more=more))
         else:
             notes.append(tr("gba.save_none"))
+    if sid == GBM.SID:                                    # D250: lista de jogos, branco e mapeamento, no PC (formato do FlashGBX)
+        ext = ".map" if args.mapper == GBM.MAPPER_MAP else ".gb"
+        _gbmem_notes(args, res.data, ext, safe_name(title, f"rom_{args.system}"), extra, notes)
     if getattr(args, "raw", False):
         return _save_nes_raw(args, res, safe_name(title, f"rom_{args.system}"), extra, notes)
     return save_result(args, res, ext, safe_name(title, f"rom_{args.system}"), extra, notes)
@@ -178,3 +185,41 @@ def _twice_mismatch(args, res, res2, ext: str, default: str) -> None:
     raise CliError("mismatch", tr("dump.mismatch", diff=diff, first=f"{first:#x}", crc1=f"{res.crc32:08X}", crc2=f"{res2.crc32:08X}"), EXIT_ERROR,
                    hint=tr("dump.mismatch.hint"),
                    files=[str(f1), str(f2)], diff_bytes=diff, first_diff=first)
+
+
+def _gbmem_notes(args, data: bytes, ext: str, default: str, extra: dict, notes: list) -> None:
+    """GB Memory Module (D250): o que o OSCR não fazia, a partir da leitura: a ROM em branco, os jogos do menu (e, com --split, um arquivo por jogo)
+    ou o conteúdo do mapeamento escondido."""
+    if args.mapper == GBM.MAPPER_MAP:
+        m = GBM.parse_map(data)
+        extra["gbmem_map"] = m
+        if m and m.get("blank"):
+            notes.append(tr("gbmem.map_blank"))
+        elif m:
+            notes.append(tr("gbmem.map_line", n=m["num_games"], title=m["title"], stamp=m["timestamp"], kiosk=m["kiosk_id"], writes=m["write_count"]))
+        return
+    blank = GBM.is_blank(data)
+    extra["blank"] = blank
+    if blank:
+        notes.append(tr("gbmem.blank"))
+        extra["games"] = []
+        return
+    games = GBM.parse_menu(data)
+    extra["menu"] = GBM.menu_kind(data)
+    extra["games"] = [g.to_dict() for g in games]
+    if extra["menu"] is None and games:
+        notes.append(tr("gbmem.single", title=games[0].title, size=games[0].size))
+    else:
+        notes.append(tr("gbmem.games", menu=extra["menu"], n=len(games)))
+    base = out_path(args, ext, default)
+    files = []
+    for g in games:
+        if extra["menu"] is not None:
+            notes.append(tr("gbmem.game_line", i=g.index, title=g.title, size=g.size, off=g.offset, crc=g.crc32, cut="" if g.complete else tr("gbmem.cut")))
+        if getattr(args, "split", False) and g.complete:
+            p = base.with_name(f"{base.stem}_{g.index}_{safe_name(g.title, 'jogo')}{'.gbc' if g.cgb else '.gb'}")
+            p.write_bytes(GBM.extract(data, g))
+            files.append(str(p))
+            notes.append(tr("gbmem.split_file", path=p))
+    if files:
+        extra["split_files"] = files

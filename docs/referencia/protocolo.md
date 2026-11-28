@@ -107,6 +107,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 31 | MSX (adaptador de 50 pinos no slot SNES, 5 V; ROM e SRAM; F-20, D230). Último id dos 32 bits; os ids 32 a 63 vão em `sistemas_ext` (D232) | `.rom` |
 | 32 | TRS-80 Color Computer (adaptador de 40 pinos no slot SNES, 5 V; F-20, D248). Primeiro id de `sistemas_ext` | `.ccc` |
 | 33 | GB Smart Card 32M, o Game Menu do OSCR (slot GBA com o adaptador GB, como o Game Boy; F-20, D249) | `.gb` |
+| 34 | NPower GB Memory Module, o menu do OSCR (slot GBA com o adaptador GB; F-20, D250) | `.gb` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -182,6 +183,16 @@ Usa o núcleo `GameBoySmart.cpp` do OSCR e o do Game Boy, na ordem do **Game Men
 - Gravar a flash continua no Game Boy: `WRITE_ROM` com o chip `gb-smart` (D189).
 
 **Correção no núcleo (D249):** o `cartOn` do OSCR voltava `gameMenuStartBank` para 2, e o `getGames` chama o `cartOn` a cada página: a segunda página do menu mostrava de novo os seis primeiros jogos. A volta ao banco 2 passou para o começo do `gameMenu`, como no `setup_GBSmart` do OSCR antigo (`GBS.ino`). O `getGames` também não para no fim da lista (depois do último jogo ele lê um banco apagado e devolve uma entrada com tamanho `$FF`): a costura trata a primeira entrada com código de tamanho acima de 8 como o fim. Regras puras em `include/dumper/GbSmartCore.h` (`pc-tests/test_gbs.cpp`); a lista no PC em `host/oscr_host/gbsmart.py` e `GbSmart.kt`.
+
+### Opções para NPower GB Memory Module (D250)
+
+Usa o núcleo `GameBoyMem.cpp` do OSCR, o menu "GB Memory Module". `mapper` escolhe o chip: **0** = a flash de 1 MB ("Read Flash", `readROM`: banco 1 inteiro e bancos 2 a 63), **1** = o mapeamento escondido de 128 bytes ("Read mapping", `readMapping`); outro valor dá `E_ARGUMENTO` (no `DETECT`, `status` 2). `prg_kb` e `chr_kb` são ignorados.
+
+- `DETECT`: o "Read Flash ID" do OSCR (`readFlashID`). `status` 0 = o módulo respondeu e o ID é `C289` (Macronix), 4 = o módulo respondeu com outro ID, 1 = o registrador do módulo não respondeu (o `cartOn` do OSCR desiste: slot vazio ou outro cartucho). `name` = `GBMEM` e o ID em hexa; `rom_size` = 1048576 (`mapper` 0) ou 128 (`mapper` 1); sem save.
+- `DUMP_ROM`: a flash ou o mapeamento, pela mesma leitura do `DUMP_ROM` do Game Boy com `mapper` 4 e 5 (D186). `READ_SAVE` e `WRITE_SAVE`: `E_SEM_SAVE` (o OSCR não lê a SRAM do módulo).
+- `ERASE` com `chip` 0: o "Erase Flash" do OSCR seguido do "Blankcheck", com as esperas limitadas do `rom-write --chip gb-memory` (`GbFlash.cpp`, D189; desiste em 80 s). Responde no fim; erro se a flash não ficou em branco. Outro `chip`: `E_ARGUMENTO`.
+- Gravar a flash e o mapeamento continua no Game Boy: `WRITE_ROM` com o chip `gb-memory` ou `gb-memory-map` (D189).
+- No PC: a lista de jogos do menu, a extração de cada jogo e a leitura do mapeamento (`host/oscr_host/gbmem.py`, `GbMem.kt`), no formato do `GBMemory.py` do FlashGBX (entradas do menu em `0x1C000`, deslocamento e tamanho em blocos de 128 KB). Regras puras do firmware em `include/dumper/GbMemCore.h` (`pc-tests/test_gbmem.cpp`).
 
 ### Opções para MSX (D230)
 

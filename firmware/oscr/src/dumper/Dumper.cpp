@@ -83,6 +83,7 @@
 # include "dumper/MsxCore.h"
 # include "dumper/TrsCore.h"
 # include "dumper/GbSmartCore.h"
+# include "dumper/GbMemCore.h"
 # include "dumper/SvCore.h"
 # include "dumper/AtariCore.h"
 # include "dumper/N64Core.h"
@@ -1413,8 +1414,8 @@ namespace OSCR::Dumper
       // bit1: Si5351 achado no boot ou no último `ClockGen::initialize()` (D247; `exists()`, sem I²C: o `initialize()` pararia as saídas de teste do CLOCK);
       // bit3: o firmware aceita WRITE_ROM (flash repro); bit4: programador de flash genérico (sistema 7, ERASE)
       uint8_t flags() override { return (OSCR::ClockGen::exists() ? 2 : 0) | 8 | 16; }
-      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_FLASH); }
-      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_GBSMART || system == oscr::SYS_FLASH; }
+      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_GBMEM) | (1ULL << oscr::SYS_FLASH); }
+      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_GBSMART || system == oscr::SYS_GBMEM || system == oscr::SYS_FLASH; }
       bool streams() override { return true; }
 
       // GBA: o campo `mapper` do protocolo é o tipo de save (numeração do OSCR); valores acima de 6 são recusados.
@@ -1802,6 +1803,21 @@ namespace OSCR::Dumper
           return;
         }
 
+        if (system == oscr::SYS_GBMEM)
+        {
+          // GB Memory Module (D250): o "Read Flash ID" do menu do OSCR. Sem o módulo o `cartOn` do OSCR desiste por `fatalError` (o `runCore` volta false).
+          if (!oscr::gbmem::validMapper(optMapper)) { out.status = 2; return; }
+          OSCR::Cores::Flash::flashid = 0;
+          bool ran = runCore([] { OSCR::Cores::GameBoyMem::readFlashID(); }, true);
+          uint16_t id = OSCR::Cores::Flash::flashid;
+          out.status = oscr::gbmem::classify(ran, id);
+          if (out.status == oscr::gbmem::kNoCart) return;
+          oscr::gbmem::name(id, out.name);
+          out.rom_size = oscr::gbmem::bytesFor(optMapper);
+          out.save_size = 0; out.save_type = 0;
+          return;
+        }
+
         if (system == oscr::SYS_GBSMART)
         {
           bool whole = optMapper == oscr::gbs::kWhole;
@@ -1885,10 +1901,13 @@ namespace OSCR::Dumper
         }
 
         bool gbsWhole = system == oscr::SYS_GBSMART && optMapper == oscr::gbs::kWhole;
-        if (gbsWhole && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // a flash inteira não tem save: o save é de um jogo
-        if ((system == oscr::SYS_GB && kind == oscr::KIND_ROM && optMapper != 0) || gbsWhole)   // acessórios do Game Boy (F-17, D186) e a flash do GB Smart (D249): sem cabeçalho de jogo
+        bool gbMem = system == oscr::SYS_GBMEM;
+        if ((gbsWhole || gbMem) && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // a flash inteira não tem save (o do GB Smart é de um jogo); o GB Memory não tem SRAM lida pelo OSCR
+        if (gbMem && !oscr::gbmem::validMapper(optMapper)) { err = oscr::E_ARGUMENTO; return false; }
+        if ((system == oscr::SYS_GB && kind == oscr::KIND_ROM && optMapper != 0) || gbsWhole || gbMem)   // acessórios do Game Boy (F-17, D186), a flash do GB Smart (D249) e o GB Memory (D250): sem cabeçalho de jogo
         {
-          uint16_t acc = gbsWhole ? uint16_t(OSCR::Dumper::GbAcc::kGbSmart) : optMapper;
+          uint16_t acc = gbsWhole ? uint16_t(OSCR::Dumper::GbAcc::kGbSmart)
+                       : gbMem ? uint16_t(optMapper == oscr::gbmem::kMap ? OSCR::Dumper::GbAcc::kGbMemoryMap : OSCR::Dumper::GbAcc::kGbMemory) : optMapper;
           if (!OSCR::Dumper::GbAcc::valid(acc)) { err = oscr::E_ARGUMENTO; return false; }
           countingSink.inner = &sink; countingSink.bytes = 0;
           activeSink = &countingSink;
@@ -2049,7 +2068,7 @@ namespace OSCR::Dumper
           err = gbRtcNone ? oscr::E_SEM_SAVE : oscr::E_CARTUCHO_IO;
           return ok && !gbRtcNone;
         }
-        if (system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80) { err = oscr::E_SEM_SAVE; return false; }
+        if (system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_GBMEM) { err = oscr::E_SEM_SAVE; return false; }
         if (!prepare(system, true, err)) return false;
 
         uint8_t saveType = OSCR::Cores::saveType;
@@ -2307,6 +2326,15 @@ namespace OSCR::Dumper
           uint8_t pattern = uint8_t(optMapper);
           bool ran = runCore([pattern] { OSCR::Cores::SNES::eraseSRAM(pattern); OSCR::Cores::SNES::cartOff(); });
           if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
+          return true;
+        }
+        if (system == oscr::SYS_GBMEM)
+        {
+          // GB Memory Module (D250): o "Erase Flash" do menu do OSCR seguido do "Blankcheck", com as esperas limitadas do `rom-write --chip gb-memory` (GbFlash.cpp, D189).
+          if (optMapper != oscr::gbmem::kRom) { err = oscr::E_ARGUMENTO; return false; }
+          uint16_t rc = oscr::E_FLASH;
+          bool ran = runCore([&rc] { rc = GbFlash::prepare(GbFlash::kGbMemory, oscr::gbmem::kRomBytes); OSCR::Cores::GameBoyMem::cartOff(); });
+          if (rc != 0 || !ran) { err = rc ? rc : oscr::E_CARTUCHO_IO; return false; }
           return true;
         }
         if (system != oscr::SYS_FLASH) { err = oscr::E_COMANDO; return false; }

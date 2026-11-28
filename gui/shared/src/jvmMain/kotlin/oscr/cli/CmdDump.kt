@@ -26,6 +26,7 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
         if (!a.json) io.err(Msg.t("dump.game_base", "name" to g.name, "mapper" to o.mapper, "prg" to o.prgKb, "chr" to o.chrKb, "source" to g.source))
     }
     val raw = "raw" in a.flags
+    if ("split" in a.flags && !(sys == CartSystem.GBMEM && mapper == GbMem.MAPPER_ROM)) throw CliError("usage", Msg.t("gbmem.split_only"), EXIT_USAGE)
     if (raw && sys != CartSystem.NES && sys != CartSystem.FAMICOM) throw CliError("usage", Msg.t("dump.raw_only_nes"), EXIT_USAGE)
     val acc = a.opts["accessory"]
     if (acc != null) snesTypeCode(a)                              // valida (só no SNES, ROM só do Sufami Turbo) antes de falar com o cartucho
@@ -41,7 +42,7 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
     var title = ""
     if (sys == CartSystem.N64) {                      // o tamanho vem da base (CRC1 do cabeçalho) ou de --prg (em MB); D158
         try { val r = n64Size(c, a, prg); prg = r.first; title = r.second } catch (e: CliError) { c.transport.close(); throw e }
-    } else if (a.opts["output"] == null) title = try { c.client.detect(sys, 0, 0, stype).name } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) "" else throw e }
+    } else if (a.opts["output"] == null) title = try { c.client.detect(sys, if (sys == CartSystem.GBSMART || sys == CartSystem.GBMEM) mapper else 0, 0, stype).name } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) "" else throw e }
     val twice = "twice" in a.flags
     var res2: DumpResult? = null
     val est = if (a.opts["progress"] == "none") 0L else c.client.estimateSize(sys, false, mapper, prg, chr, if (sys == CartSystem.N64) prg.toLong() shl 20 else 0L)   // progresso: tamanho do DETECT (D199)
@@ -78,8 +79,13 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
         if (m != null) { title = m.entry.name; notes += Msg.t(if (m.others > 0) "dump.game_more" else "dump.game", "name" to m.entry.name, "source" to m.entry.source, "how" to m.how.text, "others" to m.others) }
         else notes += Msg.t("dump.game_missing", "n" to db.size)
     }
+    var ext2 = ext
+    if (sys == CartSystem.GBMEM) {                              // D250: lista de jogos, branco e mapeamento, no PC (formato do FlashGBX)
+        ext2 = if (mapper == GbMem.MAPPER_MAP) ".map" else ".gb"
+        gbMemNotes(a, res.data, ext2, safeName(title, "rom_${sys.name.lowercase()}"), mapper, extra, notes)
+    }
     if (raw) saveNesRaw(io, a, res, safeName(title, "rom_${sys.name.lowercase()}"), extra, notes)
-    else saveResult(io, a, res, ext, safeName(title, "rom_${sys.name.lowercase()}"), extra, notes)
+    else saveResult(io, a, res, ext2, safeName(title, "rom_${sys.name.lowercase()}"), extra, notes)
     return EXIT_OK
 }
 
@@ -127,4 +133,34 @@ internal fun twiceMismatch(a: Args, r1: DumpResult, r2: DumpResult, ext: String,
     throw CliError("mismatch", Msg.t("dump.mismatch", "diff" to diff, "first" to "0x${first.toString(16)}", "crc1" to r1.crcHex, "crc2" to r2.crcHex), EXIT_ERROR,
         hint = Msg.t("dump.mismatch.hint"),
         extra = linkedMapOf("files" to listOf(f1.path, f2.path), "diff_bytes" to diff, "first_diff" to first))
+}
+
+/** GB Memory Module (D250): a ROM em branco, os jogos do menu (com --split, um arquivo por jogo) ou o mapeamento escondido. Igual a _gbmem_notes em cmd_dump.py. */
+internal fun gbMemNotes(a: Args, data: ByteArray, ext: String, default: String, mapper: Int, extra: MutableMap<String, Any?>, notes: MutableList<String>) {
+    if (mapper == GbMem.MAPPER_MAP) {
+        val m = GbMem.parseMap(data)
+        extra["gbmem_map"] = m
+        if (m != null && m["blank"] == true) notes += Msg.t("gbmem.map_blank")
+        else if (m != null) notes += Msg.t("gbmem.map_line", "n" to m["num_games"], "title" to m["title"], "stamp" to m["timestamp"], "kiosk" to m["kiosk_id"], "writes" to m["write_count"])
+        return
+    }
+    val blank = GbMem.isBlank(data)
+    extra["blank"] = blank
+    if (blank) { notes += Msg.t("gbmem.blank"); extra["games"] = emptyList<Any>(); return }
+    val games = GbMem.parseMenu(data)
+    val menu = GbMem.menuKind(data)
+    extra["menu"] = menu
+    extra["games"] = games.map { Json.obj("index" to it.index, "title" to it.title, "game_code" to it.gameCode, "offset" to it.offset, "size" to it.size, "crc32" to it.crc32, "cgb" to it.cgb, "complete" to it.complete) }
+    if (menu == null && games.isNotEmpty()) notes += Msg.t("gbmem.single", "title" to games[0].title, "size" to games[0].size)
+    else notes += Msg.t("gbmem.games", "menu" to menu, "n" to games.size)
+    val base = outPath(a, ext, default)
+    val files = mutableListOf<String>()
+    for (g in games) {
+        if (menu != null) notes += Msg.t("gbmem.game_line", "i" to g.index, "title" to g.title, "size" to g.size, "off" to g.offset, "crc" to g.crc32, "cut" to if (g.complete) "" else Msg.t("gbmem.cut"))
+        if ("split" in a.flags && g.complete) {
+            val f = java.io.File(base.absoluteFile.parentFile, "${base.nameWithoutExtension}_${g.index}_${safeName(g.title, "jogo")}${if (g.cgb) ".gbc" else ".gb"}")
+            f.writeBytes(GbMem.extract(data, g)); files += f.path; notes += Msg.t("gbmem.split_file", "path" to f.path)
+        }
+    }
+    if (files.isNotEmpty()) extra["split_files"] = files
 }

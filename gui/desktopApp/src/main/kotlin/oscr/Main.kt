@@ -118,6 +118,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     var showAdvanced by remember { mutableStateOf(false) }
     var firstRun by remember { mutableStateOf(!Prefs.firstRunDone) }
     var mapper by remember { mutableStateOf("0") }
+    var gbmAskErase by remember { mutableStateOf(false) }                         // confirmação do Apagar flash do GB Memory (D250)
     var gbsGames by remember { mutableStateOf<List<GbSmart.Game>>(emptyList()) }   // jogos do GB Smart do último Detectar (D249)
     var clkMeasured by remember { mutableStateOf("") }
     var clkTarget by remember { mutableStateOf("4000000") }
@@ -686,7 +687,17 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                 else if (h != null) "${t(S.GBA_SAVE_IN_ROM)}: ${h.tag}, ${h.label} → ${t(S.GBA_SAVE_TYPE)}: ${h.type}" else t(S.GBA_SAVE_NONE)
                 say(m); extra += m
             }
-            val ext = if (accSufami) Proto.snesAccExt(Proto.SNES_ACCESSORIES.entries.first { it.value == snesTypeSel }.key) else if ((system == CartSystem.GB || system == CartSystem.GBSMART && mapN != GbSmart.WHOLE) && res.data.size > 0x143 && (res.data[0x143].toInt() and 0x80) != 0) ".gbc" else system.ext
+            val ext = if (accSufami) Proto.snesAccExt(Proto.SNES_ACCESSORIES.entries.first { it.value == snesTypeSel }.key) else if ((system == CartSystem.GB || system == CartSystem.GBSMART && mapN != GbSmart.WHOLE) && res.data.size > 0x143 && (res.data[0x143].toInt() and 0x80) != 0) ".gbc" else if (system == CartSystem.GBMEM && mapN == GbMem.MAPPER_MAP) ".map" else system.ext
+            if (system == CartSystem.GBMEM && mapN == GbMem.MAPPER_MAP) {      // D250: o mapeamento escondido
+                GbMem.parseMap(res.data)?.let { m -> val s = if (m["blank"] == true) t(S.GBM_BLANK) else f(S.GBM_MAP_INFO, m["num_games"] ?: 0, m["title"] ?: "", m["timestamp"] ?: "", m["kiosk_id"] ?: ""); say(s); extra += s }
+            } else if (system == CartSystem.GBMEM) {                          // D250: os jogos do menu, no PC
+                if (GbMem.isBlank(res.data)) { val s = t(S.GBM_BLANK); say(s); extra += s }
+                else {
+                    val games = GbMem.parseMenu(res.data)
+                    val s = f(S.GBM_GAMES, GbMem.menuKind(res.data) ?: "-", games.size); say(s); extra += s
+                    games.forEach { g -> val l = "${g.index}: ${g.title} — ${g.size} ${t(S.BYTES)} @0x${g.offset.toString(16).uppercase()}, CRC32 ${g.crc32}"; say(l); extra += l }
+                }
+            }
             val game = db?.identify(system, res.data)
             if (db != null) {
                 val m = if (game != null) "${t(S.GAME_LABEL)}: ${game.entry.name} (${game.entry.source})" else t(S.GAME_NOT_FOUND)
@@ -809,6 +820,21 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                 fun hex(x: Int) = (x.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')
                 say(if (v.ok) f(S.ROM_VERIFY_OK, v.readBytes, hex(v.readCrc)) else t(S.ERR_PREFIX) + ": " + f(S.ROM_VERIFY_BAD, v.firstDiff ?: 0, hex(v.readCrc), hex(v.expectedCrc)))
             } else say(t(S.ROM_VERIFY_HINT))
+        }
+    }
+
+    /** GB Memory Module (D250): o "Erase Flash" do OSCR. Lê e guarda a ROM antes; o firmware apaga e confere o branco. */
+    fun actGbmErase() {
+        val c = client ?: return
+        if (system != CartSystem.GBMEM) return
+        run(S.STAGE_ERASING) {
+            val saved = withContext(Dispatchers.IO) { c.dumpRom(system, 0, GbMem.MAPPER_ROM, 0, 0, ticker()) }
+            val dir = File(System.getProperty("user.home"), "oscr_backups").also { it.mkdirs() }
+            val bf = File(dir, "gbmem_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.gb")
+            bf.writeBytes(saved.data)
+            say("${t(S.BACKUP_SAVED)}: $bf — CRC32 ${saved.crcHex}")
+            withContext(Dispatchers.IO) { c.erase(system, GbMem.MAPPER_ROM, 0, 0, 150_000) }
+            say(t(S.GBM_ERASED))
         }
     }
 
@@ -1060,6 +1086,16 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             if (stub == null && system == CartSystem.POKEMINI) Callout(t(S.POKEMINI_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.VSMILE) Callout(t(S.VSMILE_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.TRS80) Callout(t(S.TRS80_HINT), Tone.INFO)
+            if (stub == null && system == CartSystem.GBMEM) {
+                Callout(t(S.GBMEM_HINT), Tone.INFO)
+                LabeledField(t(S.GBM_WHAT)) {
+                    ComboBox(value = t(if (mapN == GbMem.MAPPER_MAP) S.GBM_MAP else S.GBM_ROM), modifier = Modifier.fillMaxWidth()) { close ->
+                        DropdownMenuItem(text = { Text(t(S.GBM_ROM)) }, onClick = { close(); mapper = "0" })
+                        DropdownMenuItem(text = { Text(t(S.GBM_MAP)) }, onClick = { close(); mapper = "1" })
+                    }
+                }
+                OutlinedButton(enabled = connected && !busy, onClick = { gbmAskErase = true }, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(t(S.GBM_ERASE)) }
+            }
             if (stub == null && system == CartSystem.GBSMART) {
                 Callout(t(S.GBSMART_HINT), Tone.INFO)
                 LabeledField(t(S.GBS_GAME)) {
@@ -1403,6 +1439,16 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             text = { Text(f(S.CONFIRM_ROM_BODY, req.file.name, "PRG ${req.image.prgKb} KB, CHR ${req.image.chrKb} KB", req.chip.label) + (req.limitWarn?.let { "\n\n$it" } ?: "")) },
             confirmButton = { Button(onClick = { romReq = null; actRomWriteConfirmed(req) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t(S.WRITE_ROM)) } },
             dismissButton = { OutlinedButton(onClick = { romReq = null }) { Text(t(S.CANCEL)) } },
+        )
+    }
+
+    if (gbmAskErase) {
+        AlertDialog(
+            onDismissRequest = { gbmAskErase = false },
+            title = { Text(t(S.CONFIRM_ROM_TITLE)) },
+            text = { Text(t(S.GBM_CONFIRM_ERASE)) },
+            confirmButton = { Button(onClick = { gbmAskErase = false; actGbmErase() }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t(S.GBM_ERASE)) } },
+            dismissButton = { OutlinedButton(onClick = { gbmAskErase = false }) { Text(t(S.CANCEL)) } },
         )
     }
 
