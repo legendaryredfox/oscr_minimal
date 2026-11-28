@@ -108,6 +108,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 32 | TRS-80 Color Computer (adaptador de 40 pinos no slot SNES, 5 V; F-20, D248). Primeiro id de `sistemas_ext` | `.ccc` |
 | 33 | GB Smart Card 32M, o Game Menu do OSCR (slot GBA com o adaptador GB, como o Game Boy; F-20, D249) | `.gb` |
 | 34 | NPower GB Memory Module, o menu do OSCR (slot GBA com o adaptador GB; F-20, D250) | `.gb` |
+| 35 | Commodore VIC-20 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D256) | `.bin` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -171,6 +172,16 @@ Usa o núcleo `ChannelF.cpp` do OSCR, só leitura de ROM, pelo protocolo ROMC do
 ### Opções para TRS-80 Color Computer (D248)
 
 Usa o núcleo `TRS80.cpp` do OSCR, só leitura de ROM. A costura chama o `readROM` do OSCR com `romSize` = índice da tabela `romSizes` (o `readROM` pulsa o `/RESET`, lê a partir de `$C000` com o `/CTS` e, nos tamanhos grandes, troca de banco); única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. Sem `mapper`. `prg_kb` é o **tamanho da ROM em KB** e vale sempre: 2, 4, 8, 10, 16, 32 (Mind-Roll: o segundo chip de 16 KB pelo `/SCS`, lido em `$8000`), 64 ou 128 (Predator e RoboCop: bancos de 16 KB trocados por escrita em `$FF40`); outro valor dá `ERRO 0x0004`. O cartucho não informa o tamanho. `DETECT` lê 32 bytes de `$C000` com o `readData` do núcleo: `status` 1 se todos forem iguais a `$00` ou `$FF` (slot vazio), senão 0; `name` = `TRS80`; `rom_size` é o tamanho que o `prg_kb` do `DETECT` daria (0 sem tamanho válido). O fork não confere assinatura. `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. O sinal E do cartucho (PH1 no núcleo) não chega ao slot SNES: o adaptador o prende em nível alto (`docs/planos/adaptadores.md#adaptador-trs80`). Regras puras em `include/dumper/TrsCore.h`, testadas em `pc-tests/test_trs.cpp`.
+
+### Opções para Commodore VIC-20 (D256)
+
+Usa o núcleo `VIC20.cpp` do OSCR, só leitura de ROM. A costura liga o cartucho (`cartOn`; o `readROM` do núcleo não liga, no OSCR quem liga é o menu) e chama o `readROM` do OSCR com `vic20map` = `mapper` e `romSize` = índice da tabela `VIC20SIZE`; única mudança no núcleo: o `matchCRC` sob `#if !OSCR_DUMPER`. O cartucho não informa nem onde fica nem o tamanho, então tudo vem do PC:
+
+- `mapper` = índice da tabela `VIC20MAP` do núcleo: 0 = `$2000`, 1 = `$2000` + `$4000`, 2 = `$2000` + `$A000`, 3 = `$4000` + `$6000` (jogos de aventura), 4 = `$6000`, 5 = `$6000` + `$A000` (o padrão de 16 KB), 6 = `$7000`, 7 = `$A000` (o padrão de 8 KB), 8 = `$B000`; outro valor dá `ERRO 0x0004` (no `DETECT`, `status` 2).
+- `prg_kb` = KB do primeiro bloco e `chr_kb` = KB do segundo (0 nos mapas de um bloco só). Blocos `$2000`, `$4000` e `$6000`: 4 ou 8; `$7000`: 4; `$A000`: 2, 4 ou 8; `$B000`: 2 ou 4. Com dois blocos só valem as combinações da tabela do núcleo (4+4, 4+8, 8+4, 8+8). Outra combinação dá `ERRO 0x0004` no `DUMP_ROM`.
+- O arquivo traz o primeiro bloco e, logo depois, o segundo: o núcleo cria dois "arquivos" seguidos (`ROM0` e `ROM1`) e no fluxo serial eles saem concatenados. Para separar, corte em `prg_kb` × 1024 bytes.
+- `DETECT` baixa o `/BLK` do primeiro bloco do mapa, lê 32 bytes do início dele com o `readData` do núcleo e sobe o `/BLK`: `status` 1 se todos forem iguais a `$00` ou `$FF` (slot vazio), senão 0; `name` = `VIC20`, ou `VIC20 A0CBM` quando o bloco é o `$A000` e traz a assinatura de partida automática; `rom_size` é o tamanho que o `mapper`, o `prg_kb` e o `chr_kb` do `DETECT` dariam (0 sem combinação válida).
+- `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/Vic20Core.h`, testadas em `pc-tests/test_vic20.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-vic20`.
 
 ### Opções para GB Smart Card 32M (D249)
 

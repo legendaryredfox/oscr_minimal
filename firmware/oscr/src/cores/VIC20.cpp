@@ -334,7 +334,9 @@ namespace OSCR::Cores::VIC20
       OSCR::UI::print(FS(OSCR::Strings::Symbol::Space));
 
       // Compare CRC32 to database and rename ROM if found
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD (o ponteiro do banco é nulo); o PC confere o CRC32 (D256)
       OSCR::Databases::Standard::matchCRC();
+# endif /* !OSCR_DUMPER */
     }
 
     cartOff();

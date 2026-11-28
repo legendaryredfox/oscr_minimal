@@ -134,6 +134,9 @@ object Rules {
         return if (kb in m.ram) null else Problem(S.V_MSX_RAM)
     }
 
+    /** VIC-20 (D256): mapa do núcleo e KB de cada bloco (o segundo é 0 nos mapas de um bloco só). */
+    fun vic20(map: Int, kb1: Int, kb2: Int): Problem? = if (map !in Vic20.MAPS.indices) Problem(S.V_UNSUPPORTED_MAPPER, map) else if (Vic20.valid(map, kb1, kb2)) null else Problem(S.V_VIC20_SIZE)
+
     fun atari8(slot: Int, kb: Int): Problem? = if (Atari.a8Kb(slot, kb) != 0) null else Problem(S.V_A8_SIZE)
 
     /** Leitura do GBA 369-in-1 (F-18, D174): bloco (0 a 63) e tamanho em MB, as mesmas regras do firmware (Gba369.kt). */

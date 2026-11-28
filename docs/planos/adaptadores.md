@@ -27,6 +27,7 @@ Regras que valem para todos:
 - [Adaptador do V.Smile para o slot SNES (F-20, D228)](#adaptador-vsmile)
 - [Adaptador do MSX para o slot SNES (F-20, D230)](#adaptador-msx)
 - [Adaptador do TRS-80 Color Computer para o slot SNES (F-20, D248)](#adaptador-trs80)
+- [Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)](#adaptador-vic20)
 
 <a id="adaptador-coleco"></a>
 
@@ -1042,3 +1043,50 @@ Pinos fixos do conector: +5V no 9 (slot 27 e 58, 5 V fixo), GND no 33 e no 34 (s
 - **Pinos que o núcleo não conduz:** NC (1 e 2), /HALT (3), /NMI (4), Q (7), /CART (8), SND (35) e /SLENB (40). Os cartuchos ligam /CART ao Q (partida automática no console); sem o Q nada muda na leitura. Se algum cartucho depender do Q para o decodificador, o adaptador tem que prendê-lo no nível certo. **PENDENTE**, depende do cartucho.
 - **Tamanho:** o cartucho não informa. A maioria tem de 2 a 16 KB; 32 KB é o Mind-Roll, 64 KB o Predator e 128 KB o RoboCop. Ler a mais repete a ROM (espelho) e o CRC32 não bate com a base.
 - A sondagem do firmware (32 bytes de `$C000` com o `readData` do núcleo) só separa slot vazio de cartucho: a ROM do CoCo não tem assinatura fixa.
+
+<a id="adaptador-vic20"></a>
+
+## Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)
+
+O núcleo `VIC20.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço sai por PF (A0 a A7) e PK0 a PK5 (A8 a A13; o VIC-20 só usa 14 bits); os dados D0 a D7 entram por PC, em ordem normal. Cada bloco de 8 KB do mapa de memória tem o seu seletor, e o `readROM` do núcleo baixa só o do bloco que está lendo: **/BLK1** (PH3, `$2000-$3FFF`), **/BLK2** (PH4, `$4000-$5FFF`), **/BLK3** (PH5, `$6000-$7FFF`) e **/BLK5** (PH6, `$A000-$BFFF`). O `readData` do núcleo põe o endereço, espera 5 NOP e lê PC. `/RESET` do slot (PH0), PH1, `TIME` (PJ0), PL (A16 a A23) e PA ficam altos e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de borda de 44 posições, passo de 3,96 mm, duas faces: 1 a 22 na frente, A a Z atrás, sem G, I, O e Q).
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 44P 3.96mm pitch connector" no começo de `firmware/oscr/src/cores/VIC20.cpp` (duas colunas: frente com números, trás com letras) e a lista "CONTROL PINS" logo abaixo. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_vic20.py` confere o quadro, a lista de controles, o `readData` do núcleo e o pinmap. O OSCR publicou um adaptador (`Commodore.VIC-20.Adapter.zip`, link em `docs/historico/pesquisa-comunidade.md`); ainda não foi baixado para cruzar com esta tabela.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (44P) |
+|---|---|---|---|
+| A0 | 17 | PF0 | B |
+| A1 | 16 | PF1 | C |
+| A2 | 15 | PF2 | D |
+| A3 | 14 | PF3 | E |
+| A4 | 13 | PF4 | F |
+| A5 | 12 | PF5 | H |
+| A6 | 11 | PF6 | J |
+| A7 | 10 | PF7 | K |
+| A8 | 9 | PK0 | L |
+| A9 | 8 | PK1 | M |
+| A10 | 7 | PK2 | N |
+| A11 | 6 | PK3 | P |
+| A12 | 37 | PK4 | R |
+| A13 | 38 | PK5 | S |
+| D0 | 19 | PC0 | 2 |
+| D1 | 20 | PC1 | 3 |
+| D2 | 21 | PC2 | 4 |
+| D3 | 22 | PC3 | 5 |
+| D4 | 50 | PC4 | 6 |
+| D5 | 51 | PC5 | 7 |
+| D6 | 52 | PC6 | 8 |
+| D7 | 53 | PC7 | 9 |
+| /BLK1 | 49 | PH3 | 10 |
+| /BLK2 | 18 | PH4 | 11 |
+| /BLK3 | 54 | PH5 | 12 |
+| /BLK5 | 23 | PH6 | 13 |
+
+Pinos fixos do conector: +5V no 21 (slot 27 e 58, 5 V fixo), GND no 1, no 22, no A e no Z (slot 5 e 36).
+
+### Pontos a conferir com o cartucho na mão
+
+- **Pinos que o núcleo não conduz:** /RAM1, /RAM2 e /RAM3 (14 a 16), VR/W (17), CR/W (18), IRQ (19), NC (20 e Y), IO2 (T), IO3 (U), PHI2 (V), /NMI (W) e /RESET (X). Cartucho só de ROM não precisa deles. Se algum cartucho tiver lógica ligada ao CR/W ou ao PHI2 (RAM de expansão, por exemplo), o adaptador tem que prender o CR/W em nível alto (leitura). **PENDENTE**, depende do cartucho.
+- **Mapa e tamanho:** o cartucho não informa. O padrão de 8 KB é `$A000` (mapa 7) e o de 16 KB é `$6000` + `$A000` (mapa 5); os outros mapas e tamanhos estão na lista do `docs/referencia/protocolo.md`. Mapa errado lê um bloco vazio (o `DETECT` mostra `status` 1).
+- A sondagem do firmware (32 bytes do primeiro bloco, com o `/BLK` dele baixo) só separa slot vazio de cartucho; a assinatura "A0CBM" em `$A004` (partida automática) aparece no `name`, mas não é obrigatória.

@@ -34,6 +34,7 @@
 # include "cores/VSmile.h"
 # include "cores/MSX.h"
 # include "cores/TRS80.h"
+# include "cores/VIC20.h"
 # include "cores/Supervision.h"
 # include "cores/Atari2600.h"
 # include "cores/Atari5200.h"
@@ -82,6 +83,7 @@
 # include "dumper/VsmCore.h"
 # include "dumper/MsxCore.h"
 # include "dumper/TrsCore.h"
+# include "dumper/Vic20Core.h"
 # include "dumper/GbSmartCore.h"
 # include "dumper/GbMemCore.h"
 # include "dumper/SvCore.h"
@@ -116,6 +118,7 @@ namespace OSCR::Cores::Atari8 { extern uint8_t romSize; extern bool atari8right;
 namespace OSCR::Cores::Odyssey2 { extern uint8_t ody2mapper; extern uint8_t ody2size; }
 // `msxmapper` (0 a 14) fica no .cpp do núcleo MSX, sem declaração no cabeçalho: o `readROM`, o `readRAM` e o `writeRAM` do OSCR leem o campo (D230).
 namespace OSCR::Cores::MSX { extern uint8_t msxmapper; }
+namespace OSCR::Cores::VIC20 { extern uint8_t vic20map; }
 namespace OSCR::Cores::AtariJaguar { extern uint8_t romSize; extern uint16_t tempDataLO; extern uint16_t tempDataHI; extern int eepSize; extern uint32_t flaSize; extern uint16_t flashID; }
 
 namespace OSCR::Dumper
@@ -454,6 +457,7 @@ namespace OSCR::Dumper
     namespace VS = OSCR::Cores::VSmile;
     namespace MX = OSCR::Cores::MSX;
     namespace TR = OSCR::Cores::TRS80;
+    namespace VC = OSCR::Cores::VIC20;
     namespace SV = OSCR::Cores::Supervision;
     namespace A2 = OSCR::Cores::Atari2600;
     namespace A5 = OSCR::Cores::Atari5200;
@@ -981,6 +985,34 @@ namespace OSCR::Dumper
       TR::cartOff();
       return oscr::trs::classify(sample, sizeof sample);
     }
+    /**
+     * Commodore VIC-20 (F-20, D256): a leitura chama o `readROM` do OSCR com `vic20map` = índice da tabela `VIC20MAP` e `romSize` = índice da `VIC20SIZE`
+     * (um ou dois blocos; no fluxo serial os dois "arquivos" do núcleo saem concatenados, primeiro bloco antes); única mudança no núcleo: o `matchCRC` sob `#if !OSCR_DUMPER`.
+     * O cartucho não tem assinatura obrigatória: a sondagem baixa o /BLK do primeiro bloco do mapa (o mesmo bit de PORTH que o `readROM` usa), lê 32 bytes com o
+     * `readData` do OSCR e sobe o /BLK; só separa slot vazio de slot com dados, e marca "A0CBM" (partida automática) quando o bloco é o $A000.
+     */
+    uint8_t vicProbe(uint16_t map, bool & autostart)
+    {
+      uint8_t sample[32];
+      uint16_t base = oscr::vic20::probeBase(map);
+      uint8_t bit = oscr::vic20::blockBit(oscr::vic20::mapCode(uint8_t(map)) >> 4);
+      VC::cartOn();
+      PORTH &= ~(1 << bit);
+      for (uint8_t i = 0; i < sizeof sample; i++) sample[i] = VC::readData(base + i);
+      PORTH |= (1 << bit);
+      VC::cartOff();
+      autostart = base == 0xA000 && oscr::vic20::autostart(sample, sizeof sample);
+      return oscr::vic20::classify(sample, sizeof sample);
+    }
+    void vicRead(uint16_t map, uint16_t kb1, uint16_t kb2)
+    {
+      OSCR::Cores::fromCRDB = false;
+      VC::vic20map = uint8_t(map);                                      // índice da tabela `VIC20MAP` do núcleo
+      OSCR::Cores::romSize = oscr::vic20::sizeIndex(map, kb1, kb2);     // índice da tabela `VIC20SIZE` do núcleo
+      VC::cartOn();                                                     // o `readROM` do núcleo não liga o cartucho (no OSCR quem liga é o menu do sistema)
+      VC::readROM();                                                    // lê um ou dois blocos, abre/fecha os "arquivos" e desliga o cartucho
+    }
+
     void trsRead(uint16_t kb)
     {
       OSCR::Cores::fromCRDB = false;
@@ -1414,8 +1446,8 @@ namespace OSCR::Dumper
       // bit1: Si5351 achado no boot ou no último `ClockGen::initialize()` (D247; `exists()`, sem I²C: o `initialize()` pararia as saídas de teste do CLOCK);
       // bit3: o firmware aceita WRITE_ROM (flash repro); bit4: programador de flash genérico (sistema 7, ERASE)
       uint8_t flags() override { return (OSCR::ClockGen::exists() ? 2 : 0) | 8 | 16; }
-      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_GBMEM) | (1ULL << oscr::SYS_FLASH); }
-      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_GBSMART || system == oscr::SYS_GBMEM || system == oscr::SYS_FLASH; }
+      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_VIC20) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_GBMEM) | (1ULL << oscr::SYS_FLASH); }
+      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_GBSMART || system == oscr::SYS_GBMEM || system == oscr::SYS_FLASH; }
       bool streams() override { return true; }
 
       // GBA: o campo `mapper` do protocolo é o tipo de save (numeração do OSCR); valores acima de 6 são recusados.
@@ -1655,6 +1687,21 @@ namespace OSCR::Dumper
           out.rom_size = oscr::msx::romBytes(optMapper, optPrgKb);      // o cartucho não diz mapper nem tamanho: o DETECT leva os dois (0 sem combinação válida)
           out.save_size = oscr::msx::ramBytes(optMapper, optPrgKb);     // o mesmo campo é o KB do save quando o PC estima a leitura do save
           out.save_type = 0;
+          return;
+        }
+
+        if (system == oscr::SYS_VIC20)
+        {
+          if (optMapper >= oscr::vic20::kMapCount) { out.status = 2; return; }   // o mapa sempre vem do PC (o cartucho não diz onde fica)
+          uint8_t st = oscr::vic20::kNoCart; bool autostart = false;
+          uint16_t map = optMapper;
+          bool ran = runCore([&st, &autostart, map] { st = vicProbe(map, autostart); });
+          if (!ran) { out.status = 1; return; }
+          out.status = st;
+          if (st == oscr::vic20::kNoCart) return;
+          strlcpy_P(out.name, autostart ? PSTR("VIC20 A0CBM") : PSTR("VIC20"), sizeof(out.name));
+          out.rom_size = oscr::vic20::fileBytes(optMapper, optPrgKb, optChrKb);   // 0 sem combinação válida de mapa e tamanhos
+          out.save_size = 0; out.save_type = 0;
           return;
         }
 
@@ -1918,7 +1965,7 @@ namespace OSCR::Dumper
           return ok && countingSink.bytes > 0;
         }
         if (system == oscr::SYS_MD && kind == oscr::KIND_ROM && optMapper != 0 && !OSCR::Dumper::MdBank::sizeValid(optMapper, optPrgKb)) { err = oscr::E_ARGUMENTO; return false; }   // mapper 1, 2 ou 3 e tamanho em KB (D181, D183)
-        if ((system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80) && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // cartucho de ColecoVision não tem save
+        if ((system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20) && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // cartucho de ColecoVision não tem save
         if (!prepare(system, kind == oscr::KIND_SAVE, err)) return false;
 
         uint8_t saveType = OSCR::Cores::saveType;
@@ -1937,10 +1984,10 @@ namespace OSCR::Dumper
         bool r369 = system == oscr::SYS_GBA && kind == oscr::KIND_ROM && oscr::gba369::isRead(optMapper);
         uint16_t m369 = optMapper, mb369 = optPrgKb;
         uint16_t m64 = optMapper;
-        uint16_t colvKb = optPrgKb, a26Id = optMapper;
+        uint16_t colvKb = optPrgKb, a26Id = optMapper, vicKb2 = optChrKb;
         uint32_t ngpBytes = OSCR::Cores::cartSize;                    // `prepare` já leu o chip e aplicou o tamanho do PC
         uint16_t a5romsize = optPrgKb;
-        bool ok = runCore([system, kind, saveType, r369, m369, mb369, m64, colvKb, a26Id, a5romsize, ngpBytes]
+        bool ok = runCore([system, kind, saveType, r369, m369, mb369, m64, colvKb, a26Id, a5romsize, ngpBytes, vicKb2]
         {
           if (system == oscr::SYS_COLV) { colvRead(colvKb); return; }
           if (system == oscr::SYS_VEC) { vecRead(colvKb); return; }
@@ -1955,6 +2002,7 @@ namespace OSCR::Dumper
           if (system == oscr::SYS_POKE) { pkmRead(); return; }
           if (system == oscr::SYS_VSMILE) { vsmRead(colvKb); return; }
           if (system == oscr::SYS_TRS80) { trsRead(colvKb); return; }
+          if (system == oscr::SYS_VIC20) { vicRead(a26Id, colvKb, vicKb2); return; }
           if (system == oscr::SYS_MSX) { if (kind == oscr::KIND_SAVE) msxReadSave(a26Id, colvKb); else msxRead(a26Id, colvKb); return; }
           if (system == oscr::SYS_A26) { a26Read(a26Id); return; }
           if (system == oscr::SYS_A52) { a52Read(a26Id, a5romsize); return; }
@@ -2068,7 +2116,7 @@ namespace OSCR::Dumper
           err = gbRtcNone ? oscr::E_SEM_SAVE : oscr::E_CARTUCHO_IO;
           return ok && !gbRtcNone;
         }
-        if (system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_GBMEM) { err = oscr::E_SEM_SAVE; return false; }
+        if (system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_GBMEM) { err = oscr::E_SEM_SAVE; return false; }
         if (!prepare(system, true, err)) return false;
 
         uint8_t saveType = OSCR::Cores::saveType;
@@ -2580,6 +2628,16 @@ namespace OSCR::Dumper
           bool ran = runCore([&st, &header] { st = msxProbe(header); });
           if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
           if (st == oscr::msx::kNoCart) { err = oscr::E_SEM_CARTUCHO; return false; }
+          return true;
+        }
+        if (system == oscr::SYS_VIC20)
+        {
+          if (oscr::vic20::sizeIndex(optMapper, optPrgKb, optChrKb) == oscr::vic20::kBadIndex) { err = oscr::E_ARGUMENTO; return false; }   // mapa e KB de cada bloco, sempre do PC
+          uint8_t st = oscr::vic20::kNoCart; bool autostart = false;
+          uint16_t map = optMapper;
+          bool ran = runCore([&st, &autostart, map] { st = vicProbe(map, autostart); });
+          if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
+          if (st == oscr::vic20::kNoCart) { err = oscr::E_SEM_CARTUCHO; return false; }
           return true;
         }
         if (system == oscr::SYS_TRS80)

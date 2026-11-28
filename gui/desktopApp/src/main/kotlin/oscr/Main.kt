@@ -216,6 +216,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.A8BIT -> Rules.atari8(mapN, prgN)
         system == CartSystem.ODYSSEY2 -> Rules.odyssey2(mapN, prgN)
         system == CartSystem.MSX -> Rules.msx(mapN, prgN)
+        system == CartSystem.VIC20 -> Rules.vic20(mapN, prgN, chrN)
         system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
@@ -1086,6 +1087,21 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             if (stub == null && system == CartSystem.POKEMINI) Callout(t(S.POKEMINI_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.VSMILE) Callout(t(S.VSMILE_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.TRS80) Callout(t(S.TRS80_HINT), Tone.INFO)
+            if (stub == null && system == CartSystem.VIC20) {
+                Callout(t(S.VIC20_HINT), Tone.INFO)
+                LabeledField(t(S.VIC20_MAP)) {
+                    ComboBox(value = Vic20.label(mapN), modifier = Modifier.fillMaxWidth()) { close ->
+                        Vic20.MAPS.indices.forEach { i ->
+                            DropdownMenuItem(text = { Text(Vic20.label(i)) }, onClick = { close(); mapper = i.toString(); if (!Vic20.twoBlocks(i)) chrKb = "0" })
+                        }
+                    }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.PRG_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(140.dp))
+                    if (Vic20.twoBlocks(mapN)) OutlinedTextField(chrKb, { chrKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.CHR_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(140.dp))
+                }
+                problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
+            }
             if (stub == null && system == CartSystem.GBMEM) {
                 Callout(t(S.GBMEM_HINT), Tone.INFO)
                 LabeledField(t(S.GBM_WHAT)) {
