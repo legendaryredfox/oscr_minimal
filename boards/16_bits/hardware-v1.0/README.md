@@ -27,7 +27,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 ## Particularidades desta versão
 
-Antiga `rev2` (D97): alimentação em 0,8 mm, sem resistores série nem TVS nas linhas de controle, sem `/CART` no D50, sem pontos de teste, sem furos M3 do Mega. **C5 e C6** (100 nF extras do slot Mega Drive, junto aos pinos A31 e A2, como na v1.2) entraram em 2026-11-28 (D252), com a placa roteada de novo; a placa encomendada não os tem (o gabarito `../docs/gabarito-v1.0-capacitores.*` põe os dois por baixo, nos pares A1+A2 e A31+A32). A v1.0 original (trilhas de 0,3 mm) foi encomendada pelo usuário em 2026-11-06 e seus gerbers saíram do repositório (D110).
+Antiga `rev2` (D97): alimentação em 0,8 mm, sem resistores série nem TVS nas linhas de controle, sem `/CART` no D50, sem pontos de teste, sem furos M3 do Mega. **C5 e C6** (100 nF extras do slot Mega Drive, junto aos pinos A31 e A2, como na v1.2) entraram em 2026-11-28 (D252), e R1 e R2 saíram de cima do USB-B do Mega (K-5, D253: subiram para junto do C1), com a placa roteada de novo; a placa encomendada não tem nada disso (o gabarito `../docs/gabarito-v1.0-capacitores.*` põe os dois por baixo, nos pares A1+A2 e A31+A32). A v1.0 original (trilhas de 0,3 mm) foi encomendada pelo usuário em 2026-11-06 e seus gerbers saíram do repositório (D110).
 
 ## Lista de peças
 

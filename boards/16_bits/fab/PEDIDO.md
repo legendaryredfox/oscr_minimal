@@ -91,7 +91,7 @@ Lista completa e observações: `../docs/bom.md`. Resumo:
 
 ## v1.0 (`dumper-v1.0`, a antiga `rev2`)
 
-O `dumper-v1.0-jlcpcb.zip` é a v1.0 revisada em D97 e **substitui a v1.0 original** (a que foi encomendada, com todas as trilhas de alimentação em 0,3 mm; D110 tirou os gerbers dela do repositório, o histórico do git os guarda). É a **mesma v1.0, sem `/CART` e sem pontos de teste**, com duas correções (D97): trilhas do `+5V` alargadas até 0,8 mm onde cabe e conexão sólida nos pads de GND que davam `starved_thermal`. Em 2026-11-28 (D252) ganhou **C5 e C6** (100 nF extras do slot Mega Drive, junto a A31 e A2, como na v1.2) e foi roteada de novo do zero pelo Freerouting (0 ligações abertas; trilhas de alimentação em 0,8 mm onde cabe, 16 segmentos ficam em 0,3 mm entre pads; 72 vias de costura de GND); silk com data 2026-11-28 e "+" no C1 e no D1. Contorno igual (108,1 × 86,1 mm); 329 furos de pad metalizados (4 a mais, de C5 e C6) mais as vias, 4 não metalizados. **Roteamento por autoroteador: revisar no KiCad antes de encomendar.** SHA-256: `e8bcb3fad46495bccfdf664f0376975e0ade0e37e9f019faf94848e5780c0b1c`. Fontes em `../hardware-v1.0/`, gerbers em `gerbers-v1.0/`.
+O `dumper-v1.0-jlcpcb.zip` é a v1.0 revisada em D97 e **substitui a v1.0 original** (a que foi encomendada, com todas as trilhas de alimentação em 0,3 mm; D110 tirou os gerbers dela do repositório, o histórico do git os guarda). É a **mesma v1.0, sem `/CART` e sem pontos de teste**, com duas correções (D97): trilhas do `+5V` alargadas até 0,8 mm onde cabe e conexão sólida nos pads de GND que davam `starved_thermal`. Em 2026-11-28 (D252) ganhou **C5 e C6** (100 nF extras do slot Mega Drive, junto a A31 e A2, como na v1.2) e, na D253, R1 e R2 saíram de cima do USB-B do Mega (K-5: subiram para junto do C1); roteada de novo do zero pelo Freerouting (0 ligações abertas; trilhas de alimentação em 0,8 mm onde cabe, 13 segmentos ficam em 0,3 mm entre pads; 71 vias de costura de GND); silk com data 2026-11-28 e "+" no C1 e no D1. Contorno igual (108,1 × 86,1 mm); 329 furos de pad metalizados (4 a mais, de C5 e C6) mais as vias, 4 não metalizados. **Roteamento por autoroteador: revisar no KiCad antes de encomendar.** SHA-256: `bb6429a1a3adc26ce66977211fe9fd9b1c3ecb6e96ca5c9ab3c9e0765bce2753`. Fontes em `../hardware-v1.0/`, gerbers em `gerbers-v1.0/`.
 
 DRC: 0 erros, 0 ligações abertas, só avisos de biblioteca e de paridade (PWR_FLAG, nomes `{slash}` das redes sem ligação, campo Description). `check_netlist --board 16_bits` só reclama dos itens da v. 1.2 (`/CART`, TP1 a TP6), que a v1.0 não tem. Exportar de novo: `HWDIR=hardware-v1.0 GDIR=gerbers-v1.0 tools/export_fab.sh 16_bits v1.0`.
 
@@ -101,6 +101,6 @@ As versões abaixo foram **refeitas** com o PTC F1 (opcional; sem ele, fio ou po
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `e8bcb3fad46495bccfdf664f0376975e0ade0e37e9f019faf94848e5780c0b1c` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `bb6429a1a3adc26ce66977211fe9fd9b1c3ecb6e96ca5c9ab3c9e0765bce2753` |
 | v1.2 | `dumper-v1.2-jlcpcb.zip` | 108,1 × 96,1 mm | `866f1e4f2b7c81a02590a1cc7f2e8ef2be19ad0334b8fde78089aef78fbc0f06` |
 | v1.3 | `dumper-v1.3-jlcpcb.zip` | 108,1 × 126,1 mm | `cd290e2e8782435375a3b5cf0f042b050189363f49933d18b50da2194c684134` |
