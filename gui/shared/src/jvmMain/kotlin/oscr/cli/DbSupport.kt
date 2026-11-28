@@ -40,3 +40,12 @@ internal fun gameOptions(db: Database, query: String): DbEntry {
         Msg.t("game.ambiguous.hint", "examples" to uniq.values.take(5).joinToString("; ") { Msg.t("game.example", "name" to it.name, "mapper" to it.mapper, "prg" to it.prgKb, "chr" to it.chrKb) }))
     return uniq.values.first()
 }
+
+/** Commodore 64 (D258): o jogo da base do projeto (c64.json) pelo nome, para preencher --mapper e --prg. Igual a c64_game de host/oscr_host/cli/common.py. */
+internal fun c64Game(query: String): C64Game {
+    val (g, cands) = C64Db.pick(C64Games.all, query)
+    if (g != null) return g
+    if (cands.isEmpty()) throw CliError("game_not_found", Msg.t("c64.game_not_found", "query" to query), EXIT_USAGE, Msg.t("c64.game_not_found.hint"))
+    throw CliError("game_ambiguous", Msg.t("game.ambiguous", "n" to cands.size, "query" to query), EXIT_USAGE,
+        Msg.t("game.ambiguous.hint", "examples" to cands.take(5).joinToString("; ") { Msg.t("c64.game_example", "name" to it.name, "mapper" to it.mapper, "kb" to it.kb) }))
+}

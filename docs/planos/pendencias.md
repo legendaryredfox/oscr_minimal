@@ -49,7 +49,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 
 - **F-20, sistemas restantes (14):** Casio Loopy, Capcom CPS3, Intellivision, Leapster (3,3 V), Little Jammer, Little Jammer Pro (3,3 V), Virtual Boy, PC Engine / TurboGrafx-16, Pocket Challenge W, Satellaview e SF Memory como sistemas próprios (os cartuchos já são lidos pelo SNES, F-11), Super A'can, TI-99/4A, WonderSwan. Lista idêntica em `host/oscr_host/planned.py` e `PlannedSystems.kt` (`test_planned.py`). A máscara `systems()` do firmware tem 64 bits desde a D232: o próximo id é 37, e cabem até o 63.
 - **MSX (D230), resto:** busca do jogo por nome na GUI e na CLI pela base `database/oscr/json/msx.json` (traz mapper, índice do tamanho e da SRAM, sem CRC32), como o NES faz com a base dele; /IORQ, /M1 e /RFSH do adaptador (pull-up?).
-- **Commodore 64 (D257), resto:** busca do jogo por nome pela base `database/oscr/json/c64.json` (mapper, índice do tamanho e CRC32), como no MSX; valor do pull-up do /GAME e do /EXROM no adaptador.
+- **Commodore 64 (D257), resto:** valor do pull-up do /GAME e do /EXROM no adaptador (a busca do jogo pelo nome foi feita na D258).
 - **F-16, resto:** dois chips no mesmo cartucho e detectar o limite de 2 MiB pelo padrão de leitura (resto do MD-13).
 - **D-4** (acima).
 - Teste automático do diálogo de troca de firmware da GUI; dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).

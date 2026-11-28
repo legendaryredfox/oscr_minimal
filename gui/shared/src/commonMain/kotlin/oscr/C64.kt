@@ -45,3 +45,39 @@ object C64 {
     /** Texto do item da lista: id, nome e tamanhos (só números e nomes próprios, iguais em todos os idiomas). */
     fun label(m: Mapper): String = "${m.id} ${m.name} · ${m.rom.joinToString("/")} KB"
 }
+
+/**
+ * Busca do jogo do Commodore 64 (D258) na base do projeto (`database/oscr/json/c64.json`), no lugar do "Select Cart" do OSCR: o nome dá o mapper
+ * e o índice do tamanho. Igual a host/oscr_host/c64db.py; o carregamento do recurso fica em C64Games.kt (jvmMain).
+ */
+data class C64Game(val name: String, val crc32: Long?, val mapper: Int, val sizeIndex: Int) {
+    /** KB que o firmware pede: o índice 2 (12 KB) no mapper 0 vira 16, o que o `readROM` lê com esse índice (D257). */
+    val kb: Int get() = C64Db.romKb(mapper, sizeIndex)
+    /** A base diz um tamanho que o núcleo não lê como pedido: o arquivo sai maior e o CRC32 não bate. */
+    val rounded: Boolean get() = kb != C64Db.SIZES_KB[sizeIndex]
+}
+
+object C64Db {
+    /** Tabela `romSizes` do núcleo Commodore64.cpp (o campo `size` da base é o índice). */
+    val SIZES_KB = listOf(4, 8, 12, 16, 20, 32, 64, 128, 256, 512)
+    const val SOURCE = "c64.json"
+
+    fun romKb(mapper: Int, sizeIndex: Int): Int = SIZES_KB[sizeIndex].let { if (mapper == 0 && it == 12) 16 else it }
+
+    /** Jogos cujo nome contém todas as palavras de `query` (sem diferenciar maiúsculas). */
+    fun search(games: List<C64Game>, query: String, limit: Int = 20): List<C64Game> {
+        val words = query.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        return games.filter { g -> words.all { it in g.name.lowercase() } }.take(limit)
+    }
+
+    /** O de nome igual, senão o único que combina: (jogo, vazio) ou (null, um candidato por combinação de mapper e tamanho). */
+    fun pick(games: List<C64Game>, query: String): Pair<C64Game?, List<C64Game>> {
+        var found = search(games, query, Int.MAX_VALUE)
+        val exact = found.filter { it.name.equals(query.trim(), true) }
+        if (exact.isNotEmpty()) found = exact
+        val uniq = LinkedHashMap<Pair<Int, Int>, C64Game>()
+        for (g in found) uniq.getOrPut(g.mapper to g.kb) { g }
+        return if (uniq.size == 1) uniq.values.first() to emptyList() else null to uniq.values.toList()
+    }
+}

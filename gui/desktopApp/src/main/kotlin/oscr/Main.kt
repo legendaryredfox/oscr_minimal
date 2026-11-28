@@ -1115,6 +1115,18 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                         }
                     }
                 }
+                OutlinedTextField(gameQuery, { gameQuery = it }, label = { Text(t(S.C64_SEARCH)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (gameQuery.trim().length >= 2) {
+                    val found = remember(gameQuery) { C64Db.search(C64Games.all, gameQuery, 8) }
+                    if (found.isEmpty()) Text(t(S.GAME_NO_RESULTS), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
+                    found.forEach { g ->
+                        TextButton(onClick = {
+                            mapper = g.mapper.toString(); prgKb = g.kb.toString()
+                            say(f(S.GAME_FILLED, g.name)); gameQuery = ""
+                            if (g.rounded) say(f(S.C64_ROUNDED, C64Db.SIZES_KB[g.sizeIndex], g.kb))
+                        }) { Text("${g.name} — mapper ${g.mapper} (${C64.mapper(g.mapper)?.name ?: "?"}), ROM ${g.kb} KB") }
+                    }
+                }
                 OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(3) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }

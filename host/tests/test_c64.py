@@ -74,3 +74,47 @@ def test_base_cabe_nas_regras():
         if not ok:
             fora.append(r["name"])
     assert fora == ["C64-FORTH"]          # 12 KB: o núcleo lê 16 KB com esse índice (D257)
+
+
+# Busca do jogo pela base do projeto (D258)
+from oscr_host import c64db as C64DB  # noqa: E402
+from oscr_host.cli import common  # noqa: E402
+from oscr_host.cli.errors import CliError  # noqa: E402
+
+
+def test_base_carrega_todos_os_registros():
+    recs = json.loads((ROOT / "database/oscr/json/c64.json").read_text())["records"]
+    games = C64DB.load_games()
+    assert len(games) == len(recs) == 292
+    assert sum(g.crc32 is None for g in games) == sum(r["crc32"] == "0" for r in recs)    # sem CRC32 também entra (busca pelo nome)
+
+
+def test_tamanho_pelas_regras_do_firmware():
+    assert C64DB.SIZES_KB == (4, 8, 12, 16, 20, 32, 64, 128, 256, 512)
+    f = [g for g in C64DB.load_games() if g.name == "C64-FORTH"][0]
+    assert f.kb == 16 and f.rounded                                   # índice 2 no mapper 0: o núcleo lê 16 KB
+    w = [g for g in C64DB.load_games() if g.name == "Wonder Boy"][0]
+    assert (w.mapper, w.kb, w.rounded) == (5, 64, False)
+
+
+def test_busca_e_escolha():
+    assert [g.name for g in C64DB.search("wonder boy")] == ["Wonder Boy"]
+    assert C64DB.search("") == [] and C64DB.search("zzzz-nao-existe") == []
+    g, c = C64DB.pick("wonder BOY")
+    assert g.name == "Wonder Boy" and c == []
+    g, c = C64DB.pick("zzzz-nao-existe")
+    assert g is None and c == []
+    g, c = C64DB.pick("a")
+    assert g is None and len(c) > 1 and len({(x.mapper, x.kb) for x in c}) == len(c)
+    assert C64DB.by_crc(0x83F069BB).name == "Wonder Boy" and C64DB.by_crc(0) is None
+
+
+def test_cli_c64_game():
+    assert common.c64_game("Wonder Boy").mapper == 5
+    for q, code in (("zzzz-nao-existe", "game_not_found"), ("a", "game_ambiguous")):
+        try:
+            common.c64_game(q)
+        except CliError as e:
+            assert e.kind == code
+        else:
+            raise AssertionError(q)

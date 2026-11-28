@@ -7,6 +7,7 @@ import zlib
 
 from .. import database as DB
 from .. import autodetect as AUTO
+from .. import c64db as C64DB
 from .. import gba369 as G369
 from .. import gba_db as GBADB
 from .. import gbmem as GBM
@@ -26,8 +27,17 @@ def cmd_dump(args) -> int:
     if auto and args.game:
         raise CliError("usage", tr("auto.needs_system"), EXIT_USAGE)
     sid = 0 if auto else system_id(args.system)
-    db = load_db(args, required=bool(args.game))
-    if args.game:
+    c64 = bool(args.game) and sid == P.SYSTEMS["c64"][0]
+    db = load_db(args, required=bool(args.game) and not c64)    # o C64 usa a base do projeto (c64.json), sempre embutida (D258)
+    if c64:
+        g = common.c64_game(args.game)
+        args.mapper = args.mapper or g.mapper
+        args.prg = args.prg or g.kb
+        if not args.json:
+            print(tr("c64.game_base", name=g.name, mapper=g.mapper, kb=g.kb, source=C64DB.SOURCE), file=sys.stderr)
+            if g.rounded:
+                print(tr("c64.game_rounded", base=C64DB.SIZES_KB[g.size_index], kb=g.kb), file=sys.stderr)
+    elif args.game:
         if sid not in DB.NES_SYSTEMS:
             raise CliError("usage", tr("dump.game_only_nes"), EXIT_USAGE)
         g = game_options(db, args.game)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import zlib
 from pathlib import Path
 
+from .. import c64db as C64DB
 from .. import protocol as P
 from .common import load_db
 from .messages import tr
@@ -32,8 +33,17 @@ def cmd_identify(args) -> int:
 def cmd_search(args) -> int:
     db = load_db(args, required=True)
     found = db.search(args.query, args.limit)
-    emit(args, {"entries_in_database": len(db), "results": [e.to_dict() for e in found]},
-         [f"{e.crc:08X}  {e.name}" + (f"  [mapper {e.mapper}, PRG {e.prg_kb} KB, CHR {e.chr_kb} KB, RAM {e.ram_kb} KB]" if e.nes_options() else "") for e in found]
+    c64 = {id(e): C64DB.by_crc(e.crc) for e in found if e.source == C64DB.SOURCE}      # Commodore 64 (D258): mapper e ROM da base do projeto
+    results = []
+    for e in found:
+        d = e.to_dict()
+        g = c64.get(id(e))
+        if g:
+            d.update({"mapper": g.mapper, "rom_kb": g.kb})
+        results.append(d)
+    emit(args, {"entries_in_database": len(db), "results": results},
+         [f"{e.crc:08X}  {e.name}" + (f"  [mapper {e.mapper}, PRG {e.prg_kb} KB, CHR {e.chr_kb} KB, RAM {e.ram_kb} KB]" if e.nes_options() else
+                                      f"  [c64: mapper {c64[id(e)].mapper}, ROM {c64[id(e)].kb} KB]" if c64.get(id(e)) else "") for e in found]
          or [tr("search.none")])
     return EXIT_OK if found else EXIT_ERROR
 

@@ -46,3 +46,35 @@ class C64Test {
         }
     }
 }
+
+/** Busca do jogo do Commodore 64 (D258): a base do projeto, as regras de tamanho e a escolha, iguais às de host/tests/test_c64.py. */
+class C64GamesTest {
+    @Test fun baseInteira() {
+        assertEquals(292, C64Games.all.size)
+        assertTrue(C64Games.all.any { it.crc32 == null })                      // registros sem CRC32 também entram
+        assertEquals("Wonder Boy", C64Games.byCrc(0x83F069BB.toInt())?.name)
+    }
+
+    @Test fun tamanhoPelasRegrasDoFirmware() {
+        val f = C64Games.all.first { it.name == "C64-FORTH" }
+        assertEquals(16, f.kb); assertTrue(f.rounded)
+        val w = C64Games.all.first { it.name == "Wonder Boy" }
+        assertEquals(5, w.mapper); assertEquals(64, w.kb); assertFalse(w.rounded)
+        assertTrue(C64Games.all.filter { !it.rounded }.all { Rules.c64(it.mapper, it.kb) == null })   // o que a base pede, o firmware aceita
+        assertNull(Rules.c64(f.mapper, f.kb))
+    }
+
+    @Test fun buscaEEscolha() {
+        assertEquals(listOf("Wonder Boy"), C64Db.search(C64Games.all, "wonder boy").map { it.name })
+        assertTrue(C64Db.search(C64Games.all, "  ").isEmpty())
+        assertEquals("Wonder Boy", C64Db.pick(C64Games.all, "wonder BOY").first?.name)
+        val (none, empty) = C64Db.pick(C64Games.all, "zzzz-nao-existe"); assertNull(none); assertTrue(empty.isEmpty())
+        val (amb, cands) = C64Db.pick(C64Games.all, "a"); assertNull(amb); assertTrue(cands.size > 1)
+        assertEquals(cands.size, cands.map { it.mapper to it.kb }.toSet().size)
+    }
+
+    @Test fun cliPreencheMapperETamanho() {
+        assertEquals(5, oscr.cli.c64Game("Wonder Boy").mapper)
+        for (l in Lang.entries) assertTrue(I18n.t(l, S.C64_SEARCH).contains("c64.json"), "$l")
+    }
+}

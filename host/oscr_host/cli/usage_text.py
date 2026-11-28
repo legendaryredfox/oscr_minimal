@@ -47,6 +47,7 @@ options (accepted before or after the command):
                        (the project's own database, from the OSCR legacy, is always loaded first)
   --no-builtin-db      do not load the project's own game database
   --game NAME          dump, NES/Famicom: game name in the NES 2.0 XML database; fills --mapper/--prg/--chr left at 0
+                       dump, Commodore 64: game name in the project database (c64.json); fills --mapper/--prg
   --limit N            search: maximum results (default 20)
   --chip NAME          rom-write: nesmaker (SST 39SF040, mapper 30) or a29040b (mapper 0), default from the file's iNES mapper;
                        SNES: snes-lorom or snes-hirom (required, the wiring of the CFI flash)
@@ -129,6 +130,7 @@ opções (aceitas antes ou depois do comando):
                        (a base do próprio projeto, herdada do OSCR, é sempre carregada primeiro)
   --no-builtin-db      não carrega a base de jogos do próprio projeto
   --game NOME          dump, NES/Famicom: nome do jogo na base XML NES 2.0; preenche --mapper/--prg/--chr deixados em 0
+                       dump, Commodore 64: nome do jogo na base do projeto (c64.json); preenche --mapper/--prg
   --limit N            search: máximo de resultados (padrão 20)
   --chip NOME          rom-write: nesmaker (SST 39SF040, mapper 30) ou a29040b (mapper 0), padrão pelo mapper iNES do arquivo;
                        SNES: snes-lorom ou snes-hirom (obrigatório, a ligação da flash CFI)
@@ -211,6 +213,7 @@ _RU = """использование: dumper [опции] <команда> [оп�
                        (собственная база проекта, унаследованная от OSCR, всегда загружается первой)
   --no-builtin-db      не загружать собственную базу игр проекта
   --game ИМЯ           dump, NES/Famicom: название игры в XML-базе NES 2.0; заполняет --mapper/--prg/--chr, оставленные равными 0
+                       dump, Commodore 64: название игры в базе проекта (c64.json); заполняет --mapper/--prg
   --limit N            search: максимум результатов (по умолчанию 20)
   --chip ИМЯ           rom-write: nesmaker (SST 39SF040, mapper 30) или a29040b (mapper 0), по умолчанию по iNES-мапперу файла;
                        SNES: snes-lorom или snes-hirom (обязательно, разводка flash CFI)
@@ -293,6 +296,7 @@ _ZH = """用法：dumper [选项] <命令> [选项]
                        （项目自带的、继承自 OSCR 的数据库总是最先加载）
   --no-builtin-db      不加载项目自带的游戏数据库
   --game 名称          dump，NES/Famicom：NES 2.0 XML 数据库中的游戏名；填入留为 0 的 --mapper/--prg/--chr
+                       dump，Commodore 64：项目数据库（c64.json）中的游戏名；填入 --mapper/--prg
   --limit N            search：最多结果数（默认 20）
   --chip 名称          rom-write：nesmaker（SST 39SF040，mapper 30）或 a29040b（mapper 0），默认按文件的 iNES mapper；
                        SNES：snes-lorom 或 snes-hirom（必填，CFI flash 的接线）

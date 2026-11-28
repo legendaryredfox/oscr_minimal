@@ -17,9 +17,17 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
         a = resolveAuto(io, c0, a0)
     }
     val sys = system(a)
-    val db = loadDb(a, required = a.opts["game"] != null)
+    val c64 = a.opts["game"] != null && sys == CartSystem.C64
+    val db = loadDb(a, required = a.opts["game"] != null && !c64)    // o C64 usa a base do projeto (c64.json), sempre embutida (D258)
     var mapper = a.int("mapper"); var prg = a.int("prg"); var chr = a.int("chr")
-    a.opts["game"]?.let { q ->
+    if (c64) {
+        val g = c64Game(a.opts["game"]!!)
+        if (mapper == 0) mapper = g.mapper; if (prg == 0) prg = g.kb
+        if (!a.json) {
+            io.err(Msg.t("c64.game_base", "name" to g.name, "mapper" to g.mapper, "kb" to g.kb, "source" to C64Db.SOURCE))
+            if (g.rounded) io.err(Msg.t("c64.game_rounded", "base" to C64Db.SIZES_KB[g.sizeIndex], "kb" to g.kb))
+        }
+    } else a.opts["game"]?.let { q ->
         if (sys != CartSystem.NES && sys != CartSystem.FAMICOM) throw CliError("usage", Msg.t("dump.game_only_nes"), EXIT_USAGE)
         val g = gameOptions(db!!, q); val o = g.nesOptions()!!
         if (mapper == 0) mapper = o.mapper; if (prg == 0) prg = o.prgKb; if (chr == 0) chr = o.chrKb

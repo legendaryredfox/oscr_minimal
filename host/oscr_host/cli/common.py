@@ -237,3 +237,14 @@ def game_options(db: DB.Database, query: str) -> DB.Entry:
                        tr("game.ambiguous.hint", examples="; ".join(tr("game.example", name=e.name, mapper=e.mapper, prg=e.prg_kb, chr=e.chr_kb) for e in list(uniq.values())[:5])))
     return next(iter(uniq.values()))
 
+
+def c64_game(query: str):
+    """Commodore 64 (D258): o jogo da base do projeto (c64.json) pelo nome, para preencher --mapper e --prg."""
+    from .. import c64db as C64DB
+    g, cands = C64DB.pick(query)
+    if g:
+        return g
+    if not cands:
+        raise CliError("game_not_found", tr("c64.game_not_found", query=query), EXIT_USAGE, tr("c64.game_not_found.hint"))
+    raise CliError("game_ambiguous", tr("game.ambiguous", n=len(cands), query=query), EXIT_USAGE,
+                   tr("game.ambiguous.hint", examples="; ".join(tr("c64.game_example", name=e.name, mapper=e.mapper, kb=e.kb) for e in cands[:5])))
