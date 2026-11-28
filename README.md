@@ -18,6 +18,8 @@ Baseado no **Open Source Cartridge Reader (OSCR)** de sanni e comunidade.
 
 Adaptado por: <https://github.com/legendaryredfox/oscr_minimal>
 
+Créditos de todos os projetos em que este se baseia (OSCR, autores dos núcleos e dos adaptadores, sd2snes, ardpicprog, bibliotecas): [`CREDITOS.md`](CREDITOS.md).
+
 ## Diferenças em relação ao OSCR original
 
 Este projeto não é uma reimplementação: o firmware é o do OSCR e as placas mantêm a pinagem dele. O que muda é **onde fica a interface** (no computador, não no aparelho) e **o tamanho do hardware**.

@@ -18,6 +18,8 @@
 
 改编：<https://github.com/legendaryredfox/oscr_minimal>
 
+本项目所依据的所有项目的致谢（OSCR、各模块与适配器的作者、sd2snes、ardpicprog、程序库）：[`CREDITOS.md`](CREDITOS.md)（葡萄牙语）。
+
 ## 与原版 OSCR 的区别
 
 本项目不是重新实现：固件来自 OSCR，电路板保留了它的引脚分配。改变的是**界面所在的位置**（在电脑上，而不是设备上）以及**硬件的大小**。

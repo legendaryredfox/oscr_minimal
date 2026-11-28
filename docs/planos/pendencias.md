@@ -29,6 +29,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | F-18 | GBA: 369-in-1; repro pelo slot GB | feito (D174, D175) |
 | F-19 | N64: flash repro, Gameshark, Xplorer 64 | feito (D176, D177) |
 | F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 25 feitos (D201 a D230, D248 a D251, D256 e D257, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
+| F-21 | Gerbers dos adaptadores da comunidade no repositório (D262). **Depois que a F-20 terminar** (decisão do usuário, 2026-11-28). Todos os links de `docs/historico/pesquisa-comunidade.md` seção 3, com autor, origem, SHA-256 e licença de cada um (os anexos da discussão #354 não declaram licença: entram com crédito, D262). Cada adaptador segue a filosofia das placas: **v1.0** é o mínimo que funciona com as nossas placas (o PCB original, sem mudança, quando a conferência pino a pino com `tools/gerber_net.py` passar, como no C64 e no MSX) e **v1.1** traz os opcionais; adaptar só onde for preciso (por exemplo, os de 3,3 V no slot SNES de 5 V fixo) | **pendente** |
 | H-0, H-0b | Dispositivo falso na CLI Kotlin; `tools/gui_smoke.sh` | feito (D157, D161) |
 | H-1 | `save-convert` | feito (D163); qual operação cada emulador pede não foi conferido |
 | H-2, H-3 | Link do NESCartDB; baud de 500.000 no fallback | feito (D166) |
