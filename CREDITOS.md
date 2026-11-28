@@ -11,7 +11,7 @@ A base de tudo: hardware, firmware, pinagem e o código que lê cada cartucho. D
 | Hardware (HW5, `six_slot_adapter`, adaptadores oficiais, `cic_adapter`) | <https://github.com/sanni/cartreader> (arquivado em 2026-06) | CC BY 4.0 | pinagem de todas as placas (`boards/*/docs/pinmap.md`), símbolos e footprints dos slots (`boards/_lib/`), slot Master System da `megadrive_sms` (do `mastersystem_adapter`) |
 | Firmware atual | <https://github.com/oscartreader/oscr-firmware> | GPL v3 | `firmware/oscr/`: fork, com os núcleos chamados sem reescrever (`docs/referencia/fork-oscr.md`) |
 | Firmware legado e a sua base de jogos | <https://github.com/sanni/cartreader> (`Cart_Reader/`) | GPL v3 | `database/oscr/` (24 mil CRC32) e consulta em `firmware/arquivo/` |
-| Bases de jogos e tabela de chips de flash | <https://github.com/oscartreader/oscr-databases> | sem licença declarada | `database/oscr/json/` (D127, D135): busca do jogo pelo nome (NES, C64, MSX), identificação pelo CRC32 |
+| Bases de jogos e tabela de chips de flash | <https://github.com/oscartreader/oscr-databases> | sem licença declarada | `database/oscr/json/` (D127, D135): busca do jogo pelo nome (NES, C64, MSX, Intellivision), identificação pelo CRC32 |
 | Wiki | <https://github.com/sanni/cartreader/wiki> | — | montagem, gravação do PIC, calibração do Si5351, adaptadores |
 
 Os núcleos de cada sistema têm autores próprios dentro do OSCR. A lista completa de agradecimentos do firmware fica no cabeçalho de `firmware/oscr/src/main.cpp` e é mantida como está. Os mais usados aqui:
@@ -27,7 +27,7 @@ Os núcleos de cada sistema têm autores próprios dentro do OSCR. A lista compl
 
 ## Adaptadores da comunidade do OSCR
 
-Os adaptadores de outros sistemas (F-20) seguem os PCBs que a comunidade publicou na discussão <https://github.com/sanni/cartreader/discussions/354> e na lista da wiki (<https://github.com/sanni/cartreader/wiki/List-of-user-created-Adapters>). Os autores são **sakman55** (a maioria), **partlyhuman**, **Cephiros**, **splash5**, **herzmx** e **SAVE-THE-HERO**. As tabelas de pinos de `docs/planos/adaptadores.md` foram tiradas dos núcleos do firmware; as do **Commodore 64** e do **MSX** também foram conferidas contra os gerbers desses PCBs (D259, D261). Links por sistema: `docs/historico/pesquisa-comunidade.md`, seção 3. A licença é a de cada autor: os de partlyhuman são CC BY 4.0, os oficiais seguem a do OSCR e os anexos da discussão não declaram licença. Os gerbers ainda não estão neste repositório (item F-21 de `docs/planos/pendencias.md`).
+Os adaptadores de outros sistemas (F-20) seguem os PCBs que a comunidade publicou na discussão <https://github.com/sanni/cartreader/discussions/354> e na lista da wiki (<https://github.com/sanni/cartreader/wiki/List-of-user-created-Adapters>). Os autores são **sakman55** (a maioria), **partlyhuman**, **Cephiros**, **splash5**, **herzmx** e **SAVE-THE-HERO**. As tabelas de pinos de `docs/planos/adaptadores.md` foram tiradas dos núcleos do firmware; as do **Commodore 64**, do **MSX**, do **Virtual Boy** e do **Intellivision** também foram conferidas contra os gerbers desses PCBs (D259, D261, D264, D265). Links por sistema: `docs/historico/pesquisa-comunidade.md`, seção 3. A licença é a de cada autor: os de partlyhuman são CC BY 4.0, os oficiais seguem a do OSCR e os anexos da discussão não declaram licença. Os gerbers ainda não estão neste repositório (item F-21 de `docs/planos/pendencias.md`).
 
 Outros adaptadores e pinagens consultados:
 

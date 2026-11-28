@@ -112,6 +112,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 36 | Commodore 64 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D257) | `.bin` |
 | 37 | Bandai Little Jammer (adaptador de 48 pinos a 1,25 mm no slot SNES, 5 V; F-20, D263) | `.bin` |
 | 38 | Nintendo Virtual Boy (adaptador de 60 pinos a 2,00 mm no slot SNES, 5 V; F-20, D264) | `.vb` |
+| 39 | Mattel Intellivision (adaptador de 44 pinos no slot SNES, 5 V; F-20, D265) | `.int` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -204,6 +205,25 @@ Usa o núcleo `LittleJammer.cpp` do OSCR, só leitura de ROM. A costura chama o 
 ### Opções para Nintendo Virtual Boy (D264)
 
 Usa o núcleo `VirtualBoy.cpp` do OSCR: ROM e SRAM. O `checkCart` do núcleo acha o jogo pelo serial do cabeçalho (25 seriais: tamanho da ROM e, em 8 jogos, SRAM de 8 KB) e lê o nome. A costura chama o `readROM`, o `readSRAM` e o `writeSRAM` do OSCR. Mudanças no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER` e a janela do `readROM` em `uint32_t` (o upstream a declarava `uint8_t` e o arquivo saía vazio; a janela é a do OSCR legado). Sem `mapper`. No `DUMP_ROM`, `prg_kb` 0 = o tamanho do cabeçalho; 64, 512, 1024, 2048 ou 4096 impõe o tamanho (cartucho desconhecido, como o "Set Size" do OSCR); outro valor, ou 0 com serial desconhecido, dá `ERRO 0x0004`. No `READ_SAVE` e no `WRITE_SAVE`, o campo de KB (o `--ram` da CLI) é 0 (o cabeçalho diz) ou 8; jogo sem save dá `ERRO 0x000A`; o `WRITE_SAVE` exige 8192 bytes. `DETECT` roda o `checkCart` e lê 16 palavras de 0 com o `readWord` do núcleo: `status` 0 se o serial for conhecido ou se a amostra variar, 1 se for toda `$00` ou `$FF` (slot vazio); `name` = o nome do cabeçalho (ou `VIRTUALBOY` com serial desconhecido); `rom_size` = o tamanho do cabeçalho ou o do `prg_kb`; `save_size` = 8192 nos jogos com save (ou com `prg_kb` 8). Regras puras em `include/dumper/VbCore.h`, testadas em `pc-tests/test_vb.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-vb`.
+
+### Opções para Mattel Intellivision (D265)
+
+Usa o núcleo `Intellivision.cpp` do OSCR, só leitura de ROM. A costura chama o `readROM` do OSCR com `mapperDetail` apontando para um registro com o mapper do PC (como no Atari 5200) e `romSize` = índice da tabela `romSizes` do núcleo (8, 12, 16, 24, 32 e 48 KB); o `readROM` liga o cartucho e lê os trechos de cada mapper pelo barramento multiplexado (BDIR, BC1, BC2). Única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. O cartucho não informa nada: `mapper` (0 a 9) e `prg_kb` (KB) valem sempre, e o par tem que ser um tamanho que o `readROM` lê exatamente com esse mapper; outro par dá `ERRO 0x0004`.
+
+| `mapper` | Cartuchos | `prg_kb` |
+|---|---|---|
+| 0 | Mattel (o padrão) | 8, 12, 16, 24 ou 32 |
+| 1 | Demo Cart, Championship Tennis, WSML Baseball (48 KB com a troca de banco do ECS) | 16, 24, 32 ou 48 |
+| 2 | até 48 KB | 16, 24, 32 ou 48 |
+| 3 | Tower of Doom | 48 |
+| 4 | USCF Chess (o primeiro trecho com /MSYNC baixo) | 16 |
+| 5 | Congo Bongo, Defender, Pac-Man (24), Dig Dug (32) | 24 ou 32 |
+| 6 | Centipede | 16 |
+| 7 | Imagic | 16 |
+| 8 | MTE-201 | 16 |
+| 9 | Triple Challenge (a base diz 44 KB; o núcleo lê 32, sem os trechos `$C000` e `$D000`) | 32 |
+
+O mapper e o tamanho de cada jogo estão na base `database/oscr/json/int.json` (193 jogos, com CRC32), e `--game NOME` das duas CLIs preenche os dois por ela (o menor tamanho que o `readROM` lê com o mapper e cobre o da base; em 5 registros (os 2 protótipos de 48 KB no mapper 0, que o núcleo lê até 32 KB, os dois BIOS de 2 KB e o Triple Challenge) o tamanho muda e o CRC32 não bate com o da base). `DETECT` (o `mapper` vem sempre: acima de 9 dá `status` 2) liga o cartucho e lê 16 palavras com o `readData` do núcleo a partir do primeiro endereço do mapper (`$5000`; `$4800` no Imagic, `$6000` no Centipede e no xadrez): `status` 1 se a amostra for toda `$00` ou `$FF` (slot vazio), senão 0; `name` = `INTELLIVISION`; `rom_size` é o que o `readROM` leria com o `mapper` e o `prg_kb` do `DETECT` (0 sem par válido). `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A` (os 1 KB e 2 KB de RAM do USCF Chess e do Triple Challenge não são save). Regras puras em `include/dumper/IntvCore.h`, testadas em `pc-tests/test_intv.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-intv`.
 ### Opções para GB Smart Card 32M (D249)
 
 Usa o núcleo `GameBoySmart.cpp` do OSCR e o do Game Boy, na ordem do **Game Menu** do OSCR (`gameMenu` e `gameOptionsMenu`). `mapper` é o **índice do jogo** (0 = o primeiro jogo depois do menu, até 126) ou **255** = a flash inteira. A costura chama o `getGames` do OSCR página a página (6 jogos por chamada) até o jogo pedido, depois o `remapStartBank` dele e o `checkCart` do GB; a leitura e a gravação são o `readROM`, o `readSRAM` e o `writeSRAM` do GB, como no menu do OSCR (o jogo é remapeado de novo antes de cada operação). `prg_kb` e `chr_kb` são ignorados.

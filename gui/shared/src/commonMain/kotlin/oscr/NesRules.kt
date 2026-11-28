@@ -142,6 +142,8 @@ object Rules {
     /** Commodore 64 (D257): mapper 0 a 21 do núcleo e KB que o `readROM` lê nele (C64.kt, igual a C64Core.h). */
     fun c64(mapper: Int, kb: Int): Problem? = if (C64.mapper(mapper) == null) Problem(S.V_UNSUPPORTED_MAPPER, mapper) else if (C64.valid(mapper, kb)) null else Problem(S.V_C64_SIZE)
 
+    fun intv(mapper: Int, kb: Int): Problem? = if (Intv.mapper(mapper) == null) Problem(S.V_UNSUPPORTED_MAPPER, mapper) else if (Intv.valid(mapper, kb)) null else Problem(S.V_INTV_SIZE)
+
     fun atari8(slot: Int, kb: Int): Problem? = if (Atari.a8Kb(slot, kb) != 0) null else Problem(S.V_A8_SIZE)
 
     /** Leitura do GBA 369-in-1 (F-18, D174): bloco (0 a 63) e tamanho em MB, as mesmas regras do firmware (Gba369.kt). */

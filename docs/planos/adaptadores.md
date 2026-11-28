@@ -31,6 +31,7 @@ Regras que valem para todos:
 - [Adaptador do Commodore 64 para o slot SNES (F-20, D257)](#adaptador-c64)
 - [Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)](#adaptador-jammer)
 - [Adaptador do Nintendo Virtual Boy para o slot SNES (F-20, D264)](#adaptador-vb)
+- [Adaptador do Mattel Intellivision para o slot SNES (F-20, D265)](#adaptador-intv)
 
 <a id="adaptador-coleco"></a>
 
@@ -1271,3 +1272,45 @@ Pinos fixos do conector: +5V no 8, no 36, no 53 e no 54 (slot 27 e 58, 5 V fixo;
 - **Hyper Fighting (4 MB):** o endereçamento é de cima para baixo e só sai certo com todas as linhas de endereço ligadas (A23 incluso); o `readROM` lê as últimas 2 M palavras abaixo de `$1000000` (D264).
 - **Ordem dos bytes:** o `readROM` grava o byte alto (PA) primeiro, como o OSCR legado; conferir o CRC32 com a base `vb.json` no primeiro dump.
 - **SRAM:** só nos jogos que o `checkCart` conhece com save (8 KB). A gravação nunca rodou em hardware: fazer backup antes.
+
+<a id="adaptador-intv"></a>
+
+## Adaptador do Mattel Intellivision para o slot SNES (F-20, D265)
+
+O cartucho do Intellivision não tem linhas de endereço: o barramento é multiplexado, com o endereço e o dado nas mesmas 16 linhas **DB0 a DB15**, e o ciclo é comandado por três sinais do processador (BDIR, BC1 e BC2). O núcleo `Intellivision.cpp` do OSCR põe o endereço em PC (DB0 a DB7) e **PA (DB8 a DB15)**, dá o comando BAR, depois NACT e DTB, e lê a palavra de volta pelas mesmas portas. PA chega ao slot SNES pelos pinos de fora (28, 59, 29, 60, 30, 61, 3 e 34), como no Virtual Boy. **BDIR** vai no PH6, **BC1** no PH4, **BC2** no PH5 e **/MSYNC** no PH3 (o mapper 4, USCF Chess, lê o primeiro trecho com /MSYNC baixo). O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo, sem regulador no adaptador). RESET (PH0) e MCLK (PH1) não vão ao cartucho (ficam em GND dentro dele). O PF, o PK e o PL ficam em nível alto e não são usados.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 44P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/Intellivision.cpp` (pares em cima, ímpares embaixo) e a lista "CONTROL PINS" logo abaixo; o núcleo diz que BDIR, BC1 e BC2 só vão nos pinos ímpares. A tabela **foi cruzada com o PCB do OSCR** (`Mattel.Intellivision.Adapter.zip`, gerbers de 21/06/2022, link em `docs/historico/pesquisa-comunidade.md`; D265): as ligações dos gerbers de cobre, extraídas com `tools/gerber_net.py` e mapeadas pela posição (dedos do SNES em cima 1 a 31 e embaixo 32 a 62; conector de borda montado em straddle, pares na face de cima e ímpares na de baixo, 43 e 44 do lado do pino 1 do SNES), **batem com as 20 linhas da tabela**, com o +5V (43) no 27 e no 58 e os GND (1, 2, 20, 22, 24, 26, 28 e 44) no 5 e no 36. Os pinos pares de BDIR, BC1 e BC2 e os outros sinais do console ficam sem trilha, como diz o núcleo. O PCB é passivo, com o conector EDAC 395-044-521-201 (2×22, 2,54 mm). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_intv.py` confere o quadro, a lista de controles, o `readData` e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (44P) |
+|---|---|---|---|
+| DB0 | 19 | PC0 | 33 |
+| DB1 | 20 | PC1 | 31 |
+| DB2 | 21 | PC2 | 27 |
+| DB3 | 22 | PC3 | 21 |
+| DB4 | 50 | PC4 | 17 |
+| DB5 | 51 | PC5 | 13 |
+| DB6 | 52 | PC6 | 9 |
+| DB7 | 53 | PC7 | 5 |
+| DB8 | 28 | PA0 | 7 |
+| DB9 | 59 | PA1 | 11 |
+| DB10 | 29 | PA2 | 15 |
+| DB11 | 60 | PA3 | 19 |
+| DB12 | 30 | PA4 | 23 |
+| DB13 | 61 | PA5 | 25 |
+| DB14 | 3 | PA6 | 29 |
+| DB15 | 34 | PA7 | 35 |
+| /MSYNC | 49 | PH3 | 3 |
+| BC1 | 18 | PH4 | 41 |
+| BC2 | 54 | PH5 | 39 |
+| BDIR | 23 | PH6 | 37 |
+
+Pinos fixos do conector: +5V no 43 (slot 27 e 58, 5 V fixo); GND no 1, no 2, no 20, no 22, no 24, no 26, no 28 e no 44 (slot 5 e 36). Sem ligação, como no PCB do OSCR: CBLNK (4), EXT AUD (6), EXT VID (8), MCLK (10), RESET (12), SR1 (14), VOICE (16 e 18), /BUSAK (30) e os pares de BC1, BC2 e BDIR (32, 34, 36, 38, 40 e 42).
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** borda de 44 contatos a 2,54 mm (EDAC 395-044-521-201 nos protótipos do OSCR), montado em straddle na borda do PCB.
+- **Mapper e tamanho:** o cartucho não diz nenhum dos dois; vêm do PC ou da busca na base `int.json`. Com o par errado o arquivo sai com trechos vazios ou repetidos.
+- **Tempo do barramento:** o `readData` espera cinco NOPs (cerca de 312 ns) entre os comandos; conferir o CRC32 com a base no primeiro dump.
+- **WSML Baseball (mapper 1, 48 KB):** o núcleo troca o banco do ECS com uma escrita (`ecsBank`); é a única escrita no cartucho.

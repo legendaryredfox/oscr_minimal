@@ -494,7 +494,9 @@ namespace OSCR::Cores::Intellivision
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D265)
     OSCR::Databases::Standard::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   // ECS BANKSWITCH FOR WSML BASEBALL

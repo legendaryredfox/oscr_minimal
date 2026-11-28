@@ -250,6 +250,12 @@ def msx_game(query: str):
     return _pick_game(MSXDB.pick(query), query, "msx", lambda e: tr("msx.game_example", name=e.name, mapper=e.mapper, rom=e.rom_kb, ram=e.ram_kb))
 
 
+def intv_game(query: str):
+    """Intellivision (D265): o jogo da base do projeto (int.json) pelo nome, para preencher --mapper e --prg."""
+    from .. import intvdb as INTVDB
+    return _pick_game(INTVDB.pick(query), query, "intv", lambda e: tr("c64.game_example", name=e.name, mapper=e.mapper, kb=e.kb))
+
+
 def _pick_game(picked, query: str, prefix: str, example):
     """Resultado de `pick` das bases do projeto (c64db, msxdb) -> o jogo, ou `game_not_found` / `game_ambiguous` (saída 64)."""
     g, cands = picked

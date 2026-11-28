@@ -62,6 +62,10 @@ internal fun msxSaveGame(io: CliIo, a: Args): Args {
     return r
 }
 
+/** Intellivision (D265): o jogo da base do projeto (int.json) pelo nome, para preencher --mapper e --prg. Igual a intv_game de host/oscr_host/cli/common.py. */
+internal fun intvGame(query: String): IntvGame =
+    pickGame(IntvDb.pick(IntvGames.all, query), query, "intv") { Msg.t("c64.game_example", "name" to it.name, "mapper" to it.mapper, "kb" to it.kb) }
+
 /** Resultado de `pick` das bases do projeto (C64, MSX) -> o jogo, ou `game_not_found` / `game_ambiguous` (saída 64). */
 private fun <T> pickGame(picked: Pair<T?, List<T>>, query: String, prefix: String, example: (T) -> String): T {
     val (g, cands) = picked

@@ -218,6 +218,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.MSX -> Rules.msx(mapN, prgN)
         system == CartSystem.VIC20 -> Rules.vic20(mapN, prgN, chrN)
         system == CartSystem.C64 -> Rules.c64(mapN, prgN)
+        system == CartSystem.INTELLIVISION -> Rules.intv(mapN, prgN)
         system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
@@ -1130,6 +1131,33 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                     }
                 }
                 OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(3) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
+                problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
+            }
+            if (stub == null && system == CartSystem.INTELLIVISION) {
+                Callout(t(S.INTV_HINT), Tone.INFO)
+                LabeledField(t(S.INTV_MAPPER)) {
+                    ComboBox(value = Intv.mapper(mapN)?.let { Intv.label(it) } ?: "-", modifier = Modifier.fillMaxWidth()) { close ->
+                        Intv.MAPPERS.forEach { m ->
+                            DropdownMenuItem(text = { Text(Intv.label(m)) }, onClick = {
+                                close(); mapper = m.id.toString()
+                                if (m.rom.size == 1) prgKb = m.rom[0].toString()                 // tamanho fixo: já preenche
+                            })
+                        }
+                    }
+                }
+                OutlinedTextField(gameQuery, { gameQuery = it }, label = { Text(t(S.INTV_SEARCH)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (gameQuery.trim().length >= 2) {
+                    val found = remember(gameQuery) { IntvDb.search(IntvGames.all, gameQuery, 8) }
+                    if (found.isEmpty()) Text(t(S.GAME_NO_RESULTS), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
+                    found.forEach { g ->
+                        TextButton(onClick = {
+                            mapper = g.mapper.toString(); prgKb = g.kb.toString()
+                            say(f(S.GAME_FILLED, g.name)); gameQuery = ""
+                            if (g.rounded) say(f(S.C64_ROUNDED, g.baseKb, g.kb))
+                        }) { Text("${g.name} — mapper ${g.mapper} (${Intv.mapper(g.mapper)?.name ?: "?"}), ROM ${g.kb} KB") }
+                    }
+                }
+                OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }
             if (stub == null && system == CartSystem.GBMEM) {

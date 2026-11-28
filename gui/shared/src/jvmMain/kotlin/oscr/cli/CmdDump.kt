@@ -19,9 +19,17 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
     val sys = system(a)
     val c64 = a.opts["game"] != null && sys == CartSystem.C64
     val msx = a.opts["game"] != null && sys == CartSystem.MSX
-    val db = loadDb(a, required = a.opts["game"] != null && !c64 && !msx)    // C64 e MSX usam a base do projeto (c64.json, msx.json), sempre embutida (D258, D260)
+    val intv = a.opts["game"] != null && sys == CartSystem.INTELLIVISION
+    val db = loadDb(a, required = a.opts["game"] != null && !c64 && !msx && !intv)    // C64, MSX e Intellivision usam a base do projeto, sempre embutida (D258, D260, D265)
     var mapper = a.int("mapper"); var prg = a.int("prg"); var chr = a.int("chr")
-    if (msx) {
+    if (intv) {
+        val g = intvGame(a.opts["game"]!!)
+        if (mapper == 0) mapper = g.mapper; if (prg == 0) prg = g.kb
+        if (!a.json) {
+            io.err(Msg.t("c64.game_base", "name" to g.name, "mapper" to g.mapper, "kb" to g.kb, "source" to IntvDb.SOURCE))
+            if (g.rounded) io.err(Msg.t("c64.game_rounded", "base" to g.baseKb, "kb" to g.kb))
+        }
+    } else if (msx) {
         val g = msxGame(a.opts["game"]!!)
         if (g.romKb == 0) throw CliError("usage", Msg.t("msx.game_no_rom", "name" to g.name), EXIT_USAGE)
         if (mapper == 0) mapper = g.mapper; if (prg == 0) prg = g.romKb

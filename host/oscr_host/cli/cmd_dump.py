@@ -9,6 +9,7 @@ from .. import database as DB
 from .. import autodetect as AUTO
 from .. import c64db as C64DB
 from .. import msxdb as MSXDB
+from .. import intvdb as INTVDB
 from .. import gba369 as G369
 from .. import gba_db as GBADB
 from .. import gbmem as GBM
@@ -30,8 +31,17 @@ def cmd_dump(args) -> int:
     sid = 0 if auto else system_id(args.system)
     c64 = bool(args.game) and sid == P.SYSTEMS["c64"][0]
     msx = bool(args.game) and sid == P.SYSTEMS["msx"][0]
-    db = load_db(args, required=bool(args.game) and not (c64 or msx))    # C64 e MSX usam a base do projeto (c64.json, msx.json), sempre embutida (D258, D260)
-    if msx:
+    intv = bool(args.game) and sid == P.SYSTEMS["intellivision"][0]
+    db = load_db(args, required=bool(args.game) and not (c64 or msx or intv))    # C64, MSX e Intellivision usam a base do projeto, sempre embutida (D258, D260, D265)
+    if intv:
+        g = common.intv_game(args.game)
+        args.mapper = args.mapper or g.mapper
+        args.prg = args.prg or g.kb
+        if not args.json:
+            print(tr("c64.game_base", name=g.name, mapper=g.mapper, kb=g.kb, source=INTVDB.SOURCE), file=sys.stderr)
+            if g.rounded:
+                print(tr("c64.game_rounded", base=g.base_kb, kb=g.kb), file=sys.stderr)
+    elif msx:
         g = common.msx_game(args.game)
         if not g.rom_kb:
             raise CliError("usage", tr("msx.game_no_rom", name=g.name), EXIT_USAGE)
