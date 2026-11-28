@@ -6,8 +6,7 @@ Sem id no protocolo, sem hardware, sem firmware. A mesma lista está em gui/shar
 from __future__ import annotations
 
 PLANNED: tuple[tuple[str, str], ...] = (
-    ("loopy", "Casio Loopy"), 
-    ("c64", "Commodore 64"),
+    ("loopy", "Casio Loopy"),
     ("cps3", "Capcom CPS3"), ("intellivision", "Intellivision"), ("leapster", "Leapster"),
     ("jammer", "Little Jammer"), ("jammerpro", "Little Jammer Pro"),
     ("vb", "Virtual Boy"),

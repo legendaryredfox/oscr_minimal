@@ -217,6 +217,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.ODYSSEY2 -> Rules.odyssey2(mapN, prgN)
         system == CartSystem.MSX -> Rules.msx(mapN, prgN)
         system == CartSystem.VIC20 -> Rules.vic20(mapN, prgN, chrN)
+        system == CartSystem.C64 -> Rules.c64(mapN, prgN)
         system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
@@ -1100,6 +1101,21 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                     OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.PRG_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(140.dp))
                     if (Vic20.twoBlocks(mapN)) OutlinedTextField(chrKb, { chrKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.CHR_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(140.dp))
                 }
+                problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
+            }
+            if (stub == null && system == CartSystem.C64) {
+                Callout(t(S.C64_HINT), Tone.INFO)
+                LabeledField(t(S.C64_MAPPER)) {
+                    ComboBox(value = C64.mapper(mapN)?.let { C64.label(it) } ?: "-", modifier = Modifier.fillMaxWidth()) { close ->
+                        C64.MAPPERS.forEach { m ->
+                            DropdownMenuItem(text = { Text(C64.label(m)) }, onClick = {
+                                close(); mapper = m.id.toString()
+                                if (m.rom.size == 1) prgKb = m.rom[0].toString()                 // tamanho fixo: já preenche
+                            })
+                        }
+                    }
+                }
+                OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(3) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }
             if (stub == null && system == CartSystem.GBMEM) {

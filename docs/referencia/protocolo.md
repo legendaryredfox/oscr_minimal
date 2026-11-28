@@ -109,6 +109,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 33 | GB Smart Card 32M, o Game Menu do OSCR (slot GBA com o adaptador GB, como o Game Boy; F-20, D249) | `.gb` |
 | 34 | NPower GB Memory Module, o menu do OSCR (slot GBA com o adaptador GB; F-20, D250) | `.gb` |
 | 35 | Commodore VIC-20 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D256) | `.bin` |
+| 36 | Commodore 64 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D257) | `.bin` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -182,6 +183,16 @@ Usa o núcleo `VIC20.cpp` do OSCR, só leitura de ROM. A costura liga o cartucho
 - O arquivo traz o primeiro bloco e, logo depois, o segundo: o núcleo cria dois "arquivos" seguidos (`ROM0` e `ROM1`) e no fluxo serial eles saem concatenados. Para separar, corte em `prg_kb` × 1024 bytes.
 - `DETECT` baixa o `/BLK` do primeiro bloco do mapa, lê 32 bytes do início dele com o `readData` do núcleo e sobe o `/BLK`: `status` 1 se todos forem iguais a `$00` ou `$FF` (slot vazio), senão 0; `name` = `VIC20`, ou `VIC20 A0CBM` quando o bloco é o `$A000` e traz a assinatura de partida automática; `rom_size` é o tamanho que o `mapper`, o `prg_kb` e o `chr_kb` do `DETECT` dariam (0 sem combinação válida).
 - `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/Vic20Core.h`, testadas em `pc-tests/test_vic20.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-vic20`.
+
+### Opções para Commodore 64 (D257)
+
+Usa o núcleo `Commodore64.cpp` do OSCR, só leitura de ROM. A costura chama o `readROM` do OSCR com `mapper` = `mapper` do PC e `romSize` = índice da tabela `romSizes` do núcleo (4, 8, 12, 16, 20, 32, 64, 128, 256, 512 KB); o `readROM` liga o cartucho, lê e desliga. Única mudança no núcleo: o `matchCRC` sob `#if !OSCR_DUMPER`. O cartucho não informa mapper nem tamanho, então os dois vêm do PC:
+
+- `mapper` = caso do `switch (mapper)` do `readROM`: 0 Normal/Ultimax, 1 Action Replay, 2 KCS Power Cartridge, 3 Final Cartridge III, 4 Simons Basic, 5 Ocean, 6 Expert Cartridge, 7 Fun Play/Power Play, 8 Super Games, 9 Atomic Power, 10 Epyx Fastload, 11 Westermann Learning, 12 Rex Utility, 13 Final Cartridge I, 14 Magic Formel, 15 C64 Game System/System 3, 16 WarpSpeed, 17 Dinamic, 18 Zaxxon/Super Zaxxon, 19 Magic Desk/Domark/HES Australia, 20 Super Snapshot 5, 21 Comal-80; outro valor dá `ERRO 0x0004` (no `DETECT`, `status` 2).
+- `prg_kb` = tamanho da ROM em KB. Mapper 0: 4, 8 ou 16 (o índice de 12 KB faz o núcleo ler 16, então 12 é recusado); mapper 5: 32, 64, 128, 256 ou 512; mapper 19: 32, 64 ou 128; os outros têm tamanho fixo (1 e 9: 32; 2, 4, 11, 13 e 16: 16; 3, 8, 14, 20 e 21: 64; 6, 10 e 12: 8; 7 e 17: 128; 15: 512; 18: 20) e aceitam esse valor ou 0. Outra combinação dá `ERRO 0x0004` no `DUMP_ROM`.
+- Mapper 0: o `readROM` lê o /GAME e o /EXROM (`readPorts`). Ultimax (/EXROM alto, /GAME baixo): lê 8 KB em `$E000` com ROMH e, com 16 KB, antes os 8 KB de `$8000` com ROML; com 4 KB pedidos o arquivo tem os 8 KB de `$E000`. Normal: `$8000` com ROML e, com 16 KB, `$A000` com ROMH; 4 KB lê `$9000-$9FFF`.
+- `DETECT` liga o cartucho com o `cartOn` do núcleo, lê o /GAME e o /EXROM, lê 32 bytes com ROML baixo em `$8000` e 32 com ROMH baixo em `$A000` (`$E000` no Ultimax) pelo `readData` do núcleo e desliga: `status` 1 se as duas amostras forem um valor só, `$00` ou `$FF` (slot vazio), senão 0; `name` = `C64 ULTIMAX`, `C64 CBM80` (assinatura de partida automática em `$8004`) ou `C64`; `rom_size` é o que o `readROM` leria com o `mapper` e o `prg_kb` do `DETECT` (0 sem combinação válida).
+- O PHI2 do cartucho é a saída CLK1 do Si5351 a 1 MHz (o `cartOn` do núcleo liga; sem o Si5351 o `cartOn` para com erro). `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/C64Core.h`, testadas em `pc-tests/test_c64.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-c64`.
 
 ### Opções para GB Smart Card 32M (D249)
 

@@ -28,6 +28,7 @@ Regras que valem para todos:
 - [Adaptador do MSX para o slot SNES (F-20, D230)](#adaptador-msx)
 - [Adaptador do TRS-80 Color Computer para o slot SNES (F-20, D248)](#adaptador-trs80)
 - [Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)](#adaptador-vic20)
+- [Adaptador do Commodore 64 para o slot SNES (F-20, D257)](#adaptador-c64)
 
 <a id="adaptador-coleco"></a>
 
@@ -1090,3 +1091,59 @@ Pinos fixos do conector: +5V no 21 (slot 27 e 58, 5 V fixo), GND no 1, no 22, no
 - **Pinos que o núcleo não conduz:** /RAM1, /RAM2 e /RAM3 (14 a 16), VR/W (17), CR/W (18), IRQ (19), NC (20 e Y), IO2 (T), IO3 (U), PHI2 (V), /NMI (W) e /RESET (X). Cartucho só de ROM não precisa deles. Se algum cartucho tiver lógica ligada ao CR/W ou ao PHI2 (RAM de expansão, por exemplo), o adaptador tem que prender o CR/W em nível alto (leitura). **PENDENTE**, depende do cartucho.
 - **Mapa e tamanho:** o cartucho não informa. O padrão de 8 KB é `$A000` (mapa 7) e o de 16 KB é `$6000` + `$A000` (mapa 5); os outros mapas e tamanhos estão na lista do `docs/referencia/protocolo.md`. Mapa errado lê um bloco vazio (o `DETECT` mostra `status` 1).
 - A sondagem do firmware (32 bytes do primeiro bloco, com o `/BLK` dele baixo) só separa slot vazio de cartucho; a assinatura "A0CBM" em `$A004` (partida automática) aparece no `name`, mas não é obrigatória.
+
+<a id="adaptador-c64"></a>
+
+## Adaptador do Commodore 64 para o slot SNES (F-20, D257)
+
+O núcleo `Commodore64.cpp` do OSCR lê o cartucho pelo barramento do slot SNES. O endereço sai por PF (A0 a A7) e PK (A8 a A15); os dados D0 a D7 entram por PC, em ordem normal (e saem por PC nas escritas de troca de banco). Os seletores da ROM saem pelas linhas de banco do SNES: **/ROML** (PL0, slot 41, `$8000-$9FFF`) e **/ROMH** (PL1, slot 42, `$A000-$BFFF` ou `$E000-$FFFF` no Ultimax); **/IO1** (PL2, `$DE00-$DEFF`) e **/IO2** (PL3, `$DF00-$DFFF`) só baixam nas escritas de troca de banco (`bankSwitch`). **R/W** sai pelo /RD do SNES (PH6) e **/RESET** pelo /RESET (PH0). **/GAME** (PH3, o /CS do SNES) e **/EXROM** (PH4, o /IRQ) são **entradas**: o `readROM` lê os dois (`readPorts`) para saber se o cartucho é Normal ou Ultimax. **PHI2:** com o Si5351 (`clockgen = true` no `user.ini`), o `cartOn` do núcleo liga a saída **CLK1 a 1 MHz** e é ela que chega ao pino 57 do slot SNES (CPU clock); o PH1 que o núcleo pulsa no `bankSwitch` não vai ao slot SNES. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de borda de 44 posições, passo de 2,54 mm, duas faces: 1 a 22 na frente, A a Z atrás, sem G, I, O e Q).
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 44P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/Commodore64.cpp` (duas colunas: frente com números, trás com letras) e a lista "CONTROL PINS" logo abaixo. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_c64.py` confere o quadro, a lista de controles, o `readData`, os `#define` de ROML, ROMH, IO1 e IO2, a CLK1 do `cartOn` e o pinmap. O adaptador que o OSCR publicou não foi baixado para cruzar com esta tabela.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (44P) |
+|---|---|---|---|
+| A0 | 17 | PF0 | Y |
+| A1 | 16 | PF1 | X |
+| A2 | 15 | PF2 | W |
+| A3 | 14 | PF3 | V |
+| A4 | 13 | PF4 | U |
+| A5 | 12 | PF5 | T |
+| A6 | 11 | PF6 | S |
+| A7 | 10 | PF7 | R |
+| A8 | 9 | PK0 | P |
+| A9 | 8 | PK1 | N |
+| A10 | 7 | PK2 | M |
+| A11 | 6 | PK3 | L |
+| A12 | 37 | PK4 | K |
+| A13 | 38 | PK5 | J |
+| A14 | 39 | PK6 | H |
+| A15 | 40 | PK7 | F |
+| D0 | 19 | PC0 | 21 |
+| D1 | 20 | PC1 | 20 |
+| D2 | 21 | PC2 | 19 |
+| D3 | 22 | PC3 | 18 |
+| D4 | 50 | PC4 | 17 |
+| D5 | 51 | PC5 | 16 |
+| D6 | 52 | PC6 | 15 |
+| D7 | 53 | PC7 | 14 |
+| /RESET | 26 | PH0 | C |
+| PHI2 | 57 | CLK1 | E |
+| R/W | 23 | PH6 | 5 |
+| /GAME | 49 | PH3 | 8 |
+| /EXROM | 18 | PH4 | 9 |
+| /ROML | 41 | PL0 | 11 |
+| /ROMH | 42 | PL1 | B |
+| /IO1 | 43 | PL2 | 7 |
+| /IO2 | 44 | PL3 | 10 |
+
+Pinos fixos do conector: +5V no 2 e no 3 (slot 27 e 58, 5 V fixo), GND no 1, no 22, no A e no Z (slot 5 e 36).
+
+### Pontos a conferir com o cartucho na mão
+
+- **/GAME e /EXROM precisam de pull-up no adaptador.** No C64 essas linhas têm pull-up na placa-mãe e o cartucho só as aterra; o `cartOn` do núcleo põe PH3 e PH4 como entrada sem pull-up interno. Sem resistor, a leitura Normal/Ultimax fica flutuando. Valor do resistor: **PENDENTE** (conferir com o adaptador do OSCR).
+- **Pinos que o núcleo não conduz:** /IRQ (4), DOTCLK (6), BA (12), /DMA (13) e /NMI (D). Cartucho só de ROM não precisa deles. Cartuchos de "freezer" (Action Replay, Final Cartridge III, Super Snapshot) puxam /NMI e /IRQ: no adaptador ficam soltos. Se algum precisar de BA alto ou de /DMA alto, o adaptador prende com pull-up. **PENDENTE**, depende do cartucho.
+- **PHI2 livre a 1 MHz:** no OSCR com o Si5351 o PHI2 corre sozinho, e o `bankSwitch` escreve sem sincronizar com a borda dele. Os cartuchos que travam o banco na borda do PHI2 (Ocean, Magic Desk, Fun Play e outros) dependem de a escrita pegar uma borda; o OSCR faz igual. **PENDENTE**, só a bancada diz.
+- **Mapper e tamanho:** o cartucho não informa. `database/oscr/json/c64.json` traz o mapper e o índice do tamanho de cada jogo (índice da tabela `romSizes` do núcleo: 0 = 4 KB, 1 = 8, 3 = 16, 5 = 32, 6 = 64, 7 = 128, 8 = 256, 9 = 512). O C64-FORTH (12 KB, índice 2) não é aceito como 12: o `readROM` lê 16 KB com esse índice; leia com 16.
+- A sondagem do firmware (32 bytes com ROML baixo em `$8000` e 32 com ROMH baixo em `$A000`, ou `$E000` no Ultimax) só separa slot vazio de cartucho; a assinatura "CBM80" em `$8004` (partida automática) e o modo Ultimax aparecem no `name`, mas não são obrigatórios.

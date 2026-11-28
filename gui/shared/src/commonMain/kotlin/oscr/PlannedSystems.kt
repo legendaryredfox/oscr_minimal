@@ -8,8 +8,7 @@ package oscr
 class PlannedSystem(val key: String, val label: String, val needs3v3: Boolean = false)
 
 val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
-    PlannedSystem("loopy", "Casio Loopy"), 
-    PlannedSystem("c64", "Commodore 64"),
+    PlannedSystem("loopy", "Casio Loopy"),
     PlannedSystem("cps3", "Capcom CPS3"), PlannedSystem("intellivision", "Intellivision"), PlannedSystem("leapster", "Leapster", true),
     PlannedSystem("jammer", "Little Jammer"), PlannedSystem("jammerpro", "Little Jammer Pro", true),
     PlannedSystem("vb", "Virtual Boy"),
