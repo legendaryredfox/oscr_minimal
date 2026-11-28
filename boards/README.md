@@ -1,5 +1,7 @@
 # boards/ — variantes de hardware
 
+*Idiomas: **Português (pt-BR)** · [English](README.en.md) · [Русский](README.ru.md) · [中文](README.zh.md).*
+
 Cada pasta é uma versão mínima de hardware do OSCR, em shield para Arduino Mega 2560 R3, só USB (sem LCD, SD e RTC). Firmware, `host/` e `gui/` (raiz) são comuns; o que muda entre as placas são os slots e a pinagem.
 
 | Pasta | Slots | Estado |

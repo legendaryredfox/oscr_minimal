@@ -26,7 +26,7 @@
 |---|---|---|
 | **Использование** | Автономное устройство: LCD, поворотная кнопка и SD-карта; ПК не обязателен | Только с компьютером: управление и файлы по USB. **Нет LCD, кнопок, SD-карты и RTC** |
 | **Куда идут ROM и сохранения** | В файлы на SD-карте | Прямо на ПК по двоичному последовательному протоколу (кадры с CRC32, ACK на каждый блок, 1 000 000 бод с откатом на 500 000 и 115 200); прошивка никогда не хранит файлы |
-| **Плата** | HW5: SMD-плата со встроенным модулем Mega Pro и всеми слотами | Шилд **100 % THT** на обычной **Arduino Mega 2560 R3**, паяется вручную; несколько вариантов по набору систем (`boards/README.md`), от минимального с двумя слотами до полного |
+| **Плата** | HW5: SMD-плата со встроенным модулем Mega Pro и всеми слотами | Шилд **100 % THT** на обычной **Arduino Mega 2560 R3**, паяется вручную; несколько вариантов по набору систем (`boards/README.ru.md`), от минимального с двумя слотами до полного |
 | **Распиновка** | HW5 | **Идентичная**: каждый сигнал каждого слота идёт на тот же вывод Mega, поэтому ядра чтения OSCR работают без изменений (`boards/<плата>/docs/pinmap.md` хранит таблицу, сверенную с OSCR) |
 | **Напряжение слотов** | Переключатель 3,3 В / 5 В и VSELECT | Фиксированные 5 В на слотах SNES, NES, Famicom, Mega Drive и Master System; 3,3 В на слотах GBA и N64 (собственный стабилизатор). В некоторых новых версиях плат есть необязательный селектор 3,3 В / 5 В с блокировкой перемычкой. 5 В программно **не** отключается |
 | **Тактирование и CIC** | Si5351 и CIC в зависимости от версии платы | Модуль Si5351 на гнёздах; CIC для SNES на PIC12F629 в панельке на самой плате (вариант с RP2040 приостановлен и открыт как *help wanted*, issue #27) |
@@ -57,7 +57,7 @@
 | Папка | Что внутри |
 |---|---|
 | `CLAUDE.md` | Проектные решения и этапы (также служит инструкцией для ассистентов программирования) |
-| `boards/` | **Варианты железа**, по папке на каждый (индекс и состояние в `boards/README.md`). С проектом KiCad и гербер-файлами: `16_and_8_bits/` (5 слотов), `16_bits/` (SNES и Mega Drive) и платы на одну-две системы: `megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `megadrive_sms/` (Mega Drive и Master System), `8_bits/` (NES, Famicom и Master System), `gb_gba/`, `n64/`, `completa/` (семь слотов) |
+| `boards/` | **Варианты железа**, по папке на каждый (индекс и состояние в `boards/README.ru.md`). С проектом KiCad и гербер-файлами: `16_and_8_bits/` (5 слотов), `16_bits/` (SNES и Mega Drive) и платы на одну-две системы: `megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `megadrive_sms/` (Mega Drive и Master System), `8_bits/` (NES, Famicom и Master System), `gb_gba/`, `n64/`, `completa/` (семь слотов) |
 | `boards/<плата>/docs/pinmap.md` | **Источник истины** для каждой платы: вывод слота → вывод Mega (для `16_and_8_bits` генерируется `tools/gen_pinmap.py`; остальные — его подмножества) |
 | `docs/decisoes.md` | Журнал решений, отступлений и открытых вопросов |
 | `boards/<плата>/hardware-<версия>/` (папка на версию), `fab/`, `docs/` | Проект KiCad 10 (`dumper.kicad_pro/_sch/_pcb`), гербер-файлы и zip для JLCPCB (`fab/PEDIDO.md` объясняет, как заказать) и `bom.md`/`montagem.md` каждой платы |
@@ -68,7 +68,7 @@
 | `docs/planos/placa-v1.3-rp2040.md`, `firmware/cic_rp2040/` | CIC для SNES на RP2040-Zero вместо PIC (приостановлено, *help wanted* в issue #27; платы используют PIC12F629) |
 | `firmware/`, `host/`, `gui/` | Общие для всех вариантов |
 | `database/oscr/` | База игр (24 007 записей, CRC32) из старого OSCR, GPL v3, плюс `json/` (базы из `oscr-databases`, 4,9 тыс. новых CRC32; исходный репозиторий не указывает лицензию, D127); загружается хостом и GUI автоматически (D88, D127) |
-| `tools/` | Скрипты для железа: `check_netlist.py` (`--board <плата>`), `export_fab.sh`, `gen_pinmap.py`, `build_lib.py`, `fill_zones.py` и скрипты отдельных плат (`megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `gb_gba/`, `revisao/`); см. `tools/README.md` |
+| `tools/` | Скрипты для железа: `check_netlist.py` (`--board <плата>`), `export_fab.sh`, `gen_pinmap.py`, `build_lib.py`, `fill_zones.py` и скрипты отдельных плат (`megadrive/`, `snes/`, `nes/`, `famicom/`, `famicom_nes/`, `gb_gba/`, `revisao/`); см. `tools/README.ru.md` |
 
 ## Адаптеры и справочные репозитории
 
@@ -145,7 +145,7 @@ git clone --depth 1 https://github.com/oscartreader/oscr-firmware firmware
 
 ## Требования
 
-KiCad 10.0.8 (`kicad-cli`), Python 3.11+. Чтобы переделать разводку: MCP-сервер KiCad (Python с `pcbnew`) и Freerouting; см. `tools/README.md` и `docs/decisoes.md` (D92–D101).
+KiCad 10.0.8 (`kicad-cli`), Python 3.11+. Чтобы переделать разводку: MCP-сервер KiCad (Python с `pcbnew`) и Freerouting; см. `tools/README.ru.md` и `docs/decisoes.md` (D92–D101).
 
 ## Лицензия
 

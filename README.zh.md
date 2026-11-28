@@ -26,7 +26,7 @@
 |---|---|---|
 | **使用方式** | 独立设备：LCD、旋钮和 SD 卡；电脑可选 | 只能配合电脑：控制和文件都走 USB。**没有 LCD、按键、SD 卡和 RTC** |
 | **ROM 和存档存到哪里** | SD 卡上的文件 | 通过二进制串口协议直接传到电脑（CRC32 帧，每块 ACK，1,000,000 波特，可回退到 500,000 和 115,200）；固件从不保存文件 |
-| **电路板** | HW5：内置 Mega Pro 模块和所有卡槽的 SMD 板 | 装在普通 **Arduino Mega 2560 R3** 上的 **100 % 直插（THT）** 扩展板，可手工焊接；按系统组合分为多个版本（`boards/README.md`），从最小的双卡槽到完整版 |
+| **电路板** | HW5：内置 Mega Pro 模块和所有卡槽的 SMD 板 | 装在普通 **Arduino Mega 2560 R3** 上的 **100 % 直插（THT）** 扩展板，可手工焊接；按系统组合分为多个版本（`boards/README.zh.md`），从最小的双卡槽到完整版 |
 | **引脚分配** | HW5 | **完全相同**：每个卡槽的每个信号都接到 Mega 的同一个引脚，因此 OSCR 的读取核心无需修改即可运行（`boards/<板子>/docs/pinmap.md` 保存与 OSCR 交叉核对过的表格） |
 | **卡槽电压** | 3.3 V / 5 V 开关和 VSELECT | SNES、NES、Famicom、Mega Drive 和 Master System 卡槽固定 5 V；GBA 和 N64 卡槽 3.3 V（独立稳压器）。部分较新的板子版本有可选的 3.3 V / 5 V 选择器，带跳线锁。5 V **不能**通过软件关闭 |
 | **时钟和 CIC** | 视板子版本而定的 Si5351 和 CIC | 插在排母上的 Si5351 模块；SNES CIC 使用板载插座中的 PIC12F629（RP2040 方案已暂停，作为 *help wanted* 开放在 issue #27） |
@@ -57,7 +57,7 @@
 | 文件夹 | 内容 |
 |---|---|
 | `CLAUDE.md` | 设计决策和阶段（也作为编程助手的说明） |
-| `boards/` | **硬件版本**，每个一个文件夹（索引和状态见 `boards/README.md`）。有 KiCad 工程和 Gerber 的：`16_and_8_bits/`（5 个卡槽）、`16_bits/`（SNES 和 Mega Drive），以及单系统或双系统的：`megadrive/`、`snes/`、`nes/`、`famicom/`、`famicom_nes/`、`megadrive_sms/`（Mega Drive 和 Master System）、`8_bits/`（NES、Famicom 和 Master System）、`gb_gba/`、`n64/`、`completa/`（七个卡槽） |
+| `boards/` | **硬件版本**，每个一个文件夹（索引和状态见 `boards/README.zh.md`）。有 KiCad 工程和 Gerber 的：`16_and_8_bits/`（5 个卡槽）、`16_bits/`（SNES 和 Mega Drive），以及单系统或双系统的：`megadrive/`、`snes/`、`nes/`、`famicom/`、`famicom_nes/`、`megadrive_sms/`（Mega Drive 和 Master System）、`8_bits/`（NES、Famicom 和 Master System）、`gb_gba/`、`n64/`、`completa/`（七个卡槽） |
 | `boards/<板子>/docs/pinmap.md` | 每块板子的**唯一依据**：卡槽引脚 → Mega 引脚（`16_and_8_bits` 的由 `tools/gen_pinmap.py` 生成；其他板子的是它的子集） |
 | `docs/decisoes.md` | 决策、偏离和待办事项日志 |
 | `boards/<板子>/hardware-<版本>/`（每个版本一个文件夹）、`fab/`、`docs/` | KiCad 10 工程（`dumper.kicad_pro/_sch/_pcb`）、Gerber 和 JLCPCB 压缩包（`fab/PEDIDO.md` 说明如何下单），以及每块板子的 `bom.md`/`montagem.md` |
@@ -68,7 +68,7 @@
 | `docs/planos/placa-v1.3-rp2040.md`、`firmware/cic_rp2040/` | 用 RP2040-Zero 代替 PIC 的 SNES CIC（已暂停，issue #27 中 *help wanted*；电路板使用 PIC12F629） |
 | `firmware/`、`host/`、`gui/` | 所有版本共用 |
 | `database/oscr/` | 旧版 OSCR 的游戏数据库（24,007 条，CRC32），GPL v3，以及 `json/`（来自 `oscr-databases` 的数据库，新增 4.9 千个 CRC32；来源仓库未声明许可证，D127）；主机程序和图形界面会自动加载（D88、D127） |
-| `tools/` | 硬件脚本：`check_netlist.py`（`--board <板子>`）、`export_fab.sh`、`gen_pinmap.py`、`build_lib.py`、`fill_zones.py`，以及各板子的脚本（`megadrive/`、`snes/`、`nes/`、`famicom/`、`famicom_nes/`、`gb_gba/`、`revisao/`）；见 `tools/README.md` |
+| `tools/` | 硬件脚本：`check_netlist.py`（`--board <板子>`）、`export_fab.sh`、`gen_pinmap.py`、`build_lib.py`、`fill_zones.py`，以及各板子的脚本（`megadrive/`、`snes/`、`nes/`、`famicom/`、`famicom_nes/`、`gb_gba/`、`revisao/`）；见 `tools/README.zh.md` |
 
 ## 适配器和参考仓库
 
@@ -145,7 +145,7 @@ git clone --depth 1 https://github.com/oscartreader/oscr-firmware firmware
 
 ## 环境要求
 
-KiCad 10.0.8（`kicad-cli`）、Python 3.11+。重新布线需要：KiCad MCP 服务器（带 `pcbnew` 的 Python）和 Freerouting；见 `tools/README.md` 和 `docs/decisoes.md`（D92 至 D101）。
+KiCad 10.0.8（`kicad-cli`）、Python 3.11+。重新布线需要：KiCad MCP 服务器（带 `pcbnew` 的 Python）和 Freerouting；见 `tools/README.zh.md` 和 `docs/decisoes.md`（D92 至 D101）。
 
 ## 许可证
 

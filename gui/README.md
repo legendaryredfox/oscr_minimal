@@ -1,5 +1,7 @@
 # gui/ — interface gráfica (Kotlin Multiplatform)
 
+*Idiomas: **Português (pt-BR)** · [English](README.en.md) · [Русский](README.ru.md) · [中文](README.zh.md).*
+
 Linux, macOS e Windows. Idiomas: **português (pt-BR), inglês, russo e chinês** (`shared/.../I18n.kt`; inglês é o reserva; novos idiomas: acrescente em `Lang` e uma tabela).
 
 | Módulo | Conteúdo |

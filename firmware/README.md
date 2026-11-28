@@ -1,5 +1,7 @@
 # firmware/
 
+*Idiomas: **Português (pt-BR)** · [English](README.en.md) · [Русский](README.ru.md) · [中文](README.zh.md).*
+
 | Pasta | O que é |
 |---|---|
 | `oscr/` | **Firmware atual**: fork do firmware novo do OSCR (`vendor/oscr/firmware`), sem SD, com o laço do protocolo serial em `src/dumper/`. O que muda no upstream, como o fluxo serial se comporta e o orçamento de flash: `docs/referencia/fork-oscr.md`. |
