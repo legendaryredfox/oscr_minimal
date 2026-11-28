@@ -495,8 +495,10 @@ namespace OSCR::Cores::VirtualBoy
 
     romSize = cartSize / 2;
 
-    uint8_t const startAddress = (cartSize == 0x400000) ? 0x1000000 - romSize : 0;
-    uint8_t const endAddress = (cartSize == 0x400000) ? 0x1000000 : romSize;
+    // fork oscr_minimal (D264): `uint32_t` no lugar de `uint8_t`, que truncava as duas pontas e deixava o laço sem nenhuma volta (arquivo vazio);
+    // a janela é a do VBOY.ino do OSCR legado (o upstream novo, em 2026-11, lê de $800000 nos de 4 MB: 16 MB de arquivo)
+    uint32_t const startAddress = (cartSize == 0x400000) ? 0x1000000 - romSize : 0;
+    uint32_t const endAddress = (cartSize == 0x400000) ? 0x1000000 : romSize;
 
     for (uint32_t blockAddress = startAddress; blockAddress < endAddress; blockAddress += 256)
     {
@@ -520,7 +522,9 @@ namespace OSCR::Cores::VirtualBoy
 
     OSCR::UI::ProgressBar::finish();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D264)
     OSCR::Databases::Basic::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   //******************************************

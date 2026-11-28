@@ -111,6 +111,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 35 | Commodore VIC-20 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D256) | `.bin` |
 | 36 | Commodore 64 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D257) | `.bin` |
 | 37 | Bandai Little Jammer (adaptador de 48 pinos a 1,25 mm no slot SNES, 5 V; F-20, D263) | `.bin` |
+| 38 | Nintendo Virtual Boy (adaptador de 60 pinos a 2,00 mm no slot SNES, 5 V; F-20, D264) | `.vb` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -199,6 +200,10 @@ Usa o núcleo `Commodore64.cpp` do OSCR, só leitura de ROM. A costura chama o `
 ### Opções para Bandai Little Jammer (D263)
 
 Usa o núcleo `LittleJammer.cpp` do OSCR, só leitura de ROM. A costura chama o `readROM` do OSCR com `romSize` = índice da tabela `LJ` do núcleo (o `readROM` liga o cartucho e lê por endereçamento direto, A-1 a A20, sem troca de banco); única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. Sem `mapper`. `prg_kb` é o **tamanho da ROM em KB** e vale sempre: 1024, 2048 ou 4096; outro valor dá `ERRO 0x0004`. O cartucho não informa o tamanho (a base `database/oscr/json/lj.json` traz o índice de cada jogo, sem CRC32). `DETECT` lê 32 bytes de 0 com o `readData` do núcleo: `status` 1 se todos forem iguais a `$00` ou `$FF` (slot vazio), senão 0; `name` = `LITTLEJAMMER`; `rom_size` é o tamanho que o `prg_kb` do `DETECT` daria (0 sem tamanho válido). O fork não confere assinatura. `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/LjCore.h`, testadas em `pc-tests/test_lj.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-jammer`.
+
+### Opções para Nintendo Virtual Boy (D264)
+
+Usa o núcleo `VirtualBoy.cpp` do OSCR: ROM e SRAM. O `checkCart` do núcleo acha o jogo pelo serial do cabeçalho (25 seriais: tamanho da ROM e, em 8 jogos, SRAM de 8 KB) e lê o nome. A costura chama o `readROM`, o `readSRAM` e o `writeSRAM` do OSCR. Mudanças no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER` e a janela do `readROM` em `uint32_t` (o upstream a declarava `uint8_t` e o arquivo saía vazio; a janela é a do OSCR legado). Sem `mapper`. No `DUMP_ROM`, `prg_kb` 0 = o tamanho do cabeçalho; 64, 512, 1024, 2048 ou 4096 impõe o tamanho (cartucho desconhecido, como o "Set Size" do OSCR); outro valor, ou 0 com serial desconhecido, dá `ERRO 0x0004`. No `READ_SAVE` e no `WRITE_SAVE`, o campo de KB (o `--ram` da CLI) é 0 (o cabeçalho diz) ou 8; jogo sem save dá `ERRO 0x000A`; o `WRITE_SAVE` exige 8192 bytes. `DETECT` roda o `checkCart` e lê 16 palavras de 0 com o `readWord` do núcleo: `status` 0 se o serial for conhecido ou se a amostra variar, 1 se for toda `$00` ou `$FF` (slot vazio); `name` = o nome do cabeçalho (ou `VIRTUALBOY` com serial desconhecido); `rom_size` = o tamanho do cabeçalho ou o do `prg_kb`; `save_size` = 8192 nos jogos com save (ou com `prg_kb` 8). Regras puras em `include/dumper/VbCore.h`, testadas em `pc-tests/test_vb.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-vb`.
 ### Opções para GB Smart Card 32M (D249)
 
 Usa o núcleo `GameBoySmart.cpp` do OSCR e o do Game Boy, na ordem do **Game Menu** do OSCR (`gameMenu` e `gameOptionsMenu`). `mapper` é o **índice do jogo** (0 = o primeiro jogo depois do menu, até 126) ou **255** = a flash inteira. A costura chama o `getGames` do OSCR página a página (6 jogos por chamada) até o jogo pedido, depois o `remapStartBank` dele e o `checkCart` do GB; a leitura e a gravação são o `readROM`, o `readSRAM` e o `writeSRAM` do GB, como no menu do OSCR (o jogo é remapeado de novo antes de cada operação). `prg_kb` e `chr_kb` são ignorados.

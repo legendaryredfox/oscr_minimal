@@ -30,6 +30,7 @@ Regras que valem para todos:
 - [Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)](#adaptador-vic20)
 - [Adaptador do Commodore 64 para o slot SNES (F-20, D257)](#adaptador-c64)
 - [Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)](#adaptador-jammer)
+- [Adaptador do Nintendo Virtual Boy para o slot SNES (F-20, D264)](#adaptador-vb)
 
 <a id="adaptador-coleco"></a>
 
@@ -1204,3 +1205,69 @@ Pinos fixos do conector: +5V no 24 e no 25 (slot 27 e 58, 5 V fixo), GND no 1, n
 - **Tamanho:** o cartucho não informa. Ler a mais repete a ROM (espelho) e o CRC32 não bate; a base `lj.json` não tem CRC32, só o nome e o tamanho.
 - **/RESET e /WE altos:** o núcleo nunca os baixa; conferir que o cartucho responde com o /RESET alto desde o `cartOn`.
 - A sondagem do firmware (32 bytes de 0 com o `readData` do núcleo) só separa slot vazio de cartucho: a ROM não tem assinatura que o núcleo confira.
+
+<a id="adaptador-vb"></a>
+
+## Adaptador do Nintendo Virtual Boy para o slot SNES (F-20, D264)
+
+O núcleo `VirtualBoy.cpp` do OSCR lê a ROM em palavras de 16 bits: o endereço de palavra sai por PF (A1 a A8), PK (A9 a A16) e PL (A17 a A23), ou seja, as linhas A0 a A22 do slot SNES; os dados D0 a D7 entram por PC e **D8 a D15 por PA**, que chega ao slot SNES pelos pinos de fora (28, 59, 29, 60, 30, 61, 3 e 34). O `readWord` baixa **/CE** (PH3, a ROM) e **/OE** (PH6); a SRAM de 8 KB usa **/CS1** (PH4) baixo, **CS2** (PH0) alto e **/WE0** (PH5) na escrita, com o byte em PA. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo, sem regulador no adaptador). O `checkCart` acha o jogo pelo serial do cabeçalho (tamanho e save); o PC só impõe o tamanho de um cartucho que o OSCR não conhece. O CLK (PH1) não é usado.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 60P 2.00mm pitch connector" no começo de `firmware/oscr/src/cores/VirtualBoy.cpp` (ímpares em cima, pares embaixo) e a lista "CONTROL PINS" logo abaixo. O quadro não diz em que bit de PA vai cada um de D8 a D15: a tabela segue o `readWord` (PA vira o byte alto) **e foi cruzada com o PCB do OSCR** (`Nintendo.VirtualBoy.Adapter.zip`, "VirtualBoy Plug-in v0.2, 08-05-2022", link em `docs/historico/pesquisa-comunidade.md`; D264): as ligações dos gerbers de cobre, extraídas com `tools/gerber_net.py` e mapeadas pela posição (dedos de cima 1 a 31 e de baixo 32 a 62; conector com os pares na fileira de baixo, 60 à esquerda, como nas fotos), **batem com as 44 linhas da tabela**. GND (1, 2, 33, 59 e 60) vai ao 5 e ao 36; dos +5V só o 8 tem trilha até o 27 e o 58 (o 36, o 53 e o 54 não têm trilha nos gerbers; o script não segue polígonos). O PCB é passivo, com o conector montado à mão com pinos Harwin M50-390 (2×30, 2,00 mm × 1,6 mm; guia de montagem em PDF no zip). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_vb.py` confere o quadro, a lista de controles, o `readWord` e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (60P) |
+|---|---|---|---|
+| A1 | 17 | PF0 | 29 |
+| A2 | 16 | PF1 | 27 |
+| A3 | 15 | PF2 | 25 |
+| A4 | 14 | PF3 | 23 |
+| A5 | 13 | PF4 | 21 |
+| A6 | 12 | PF5 | 19 |
+| A7 | 11 | PF6 | 17 |
+| A8 | 10 | PF7 | 15 |
+| A9 | 9 | PK0 | 18 |
+| A10 | 8 | PK1 | 20 |
+| A11 | 7 | PK2 | 22 |
+| A12 | 6 | PK3 | 24 |
+| A13 | 37 | PK4 | 26 |
+| A14 | 38 | PK5 | 28 |
+| A15 | 39 | PK6 | 30 |
+| A16 | 40 | PK7 | 32 |
+| A17 | 41 | PL0 | 34 |
+| A18 | 42 | PL1 | 13 |
+| A19 | 43 | PL2 | 11 |
+| A20 | 44 | PL3 | 16 |
+| A21 | 45 | PL4 | 14 |
+| A22 | 46 | PL5 | 12 |
+| A23 | 47 | PL6 | 10 |
+| D0 | 19 | PC0 | 39 |
+| D1 | 20 | PC1 | 43 |
+| D2 | 21 | PC2 | 47 |
+| D3 | 22 | PC3 | 51 |
+| D4 | 50 | PC4 | 50 |
+| D5 | 51 | PC5 | 46 |
+| D6 | 52 | PC6 | 42 |
+| D7 | 53 | PC7 | 38 |
+| D8 | 28 | PA0 | 37 |
+| D9 | 59 | PA1 | 41 |
+| D10 | 29 | PA2 | 45 |
+| D11 | 60 | PA3 | 49 |
+| D12 | 30 | PA4 | 52 |
+| D13 | 61 | PA5 | 48 |
+| D14 | 3 | PA6 | 44 |
+| D15 | 34 | PA7 | 40 |
+| CS2 | 26 | PH0 | 7 |
+| /CE | 49 | PH3 | 31 |
+| /CS1 | 18 | PH4 | 6 |
+| /WE0 | 54 | PH5 | 3 |
+| /OE | 23 | PH6 | 35 |
+
+Pinos fixos do conector: +5V no 8, no 36, no 53 e no 54 (slot 27 e 58, 5 V fixo; ligar os quatro); GND no 1, no 2, no 33, no 59 e no 60 (slot 5 e 36). Sem ligação: nc (4, 5, 9 e 55 a 58), como no PCB do OSCR.
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 2×30 a 2,00 mm, sem peça pronta: o OSCR monta com pinos Harwin M50-390 e guias de PCB (PDF no zip).
+- **Hyper Fighting (4 MB):** o endereçamento é de cima para baixo e só sai certo com todas as linhas de endereço ligadas (A23 incluso); o `readROM` lê as últimas 2 M palavras abaixo de `$1000000` (D264).
+- **Ordem dos bytes:** o `readROM` grava o byte alto (PA) primeiro, como o OSCR legado; conferir o CRC32 com a base `vb.json` no primeiro dump.
+- **SRAM:** só nos jogos que o `checkCart` conhece com save (8 KB). A gravação nunca rodou em hardware: fazer backup antes.
