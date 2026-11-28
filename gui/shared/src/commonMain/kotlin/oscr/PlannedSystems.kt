@@ -10,7 +10,7 @@ class PlannedSystem(val key: String, val label: String, val needs3v3: Boolean = 
 val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
     PlannedSystem("loopy", "Casio Loopy"),
     PlannedSystem("cps3", "Capcom CPS3"), PlannedSystem("intellivision", "Intellivision"), PlannedSystem("leapster", "Leapster", true),
-    PlannedSystem("jammer", "Little Jammer"), PlannedSystem("jammerpro", "Little Jammer Pro", true),
+    PlannedSystem("jammerpro", "Little Jammer Pro", true),
     PlannedSystem("vb", "Virtual Boy"),
     PlannedSystem("pce", "PC Engine / TurboGrafx-16"), PlannedSystem("pcw", "Pocket Challenge W"),
     PlannedSystem("satellaview", "Satellaview (BS-X)"), PlannedSystem("sfm", "SF Memory"),

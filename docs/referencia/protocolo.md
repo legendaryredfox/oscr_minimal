@@ -110,6 +110,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 34 | NPower GB Memory Module, o menu do OSCR (slot GBA com o adaptador GB; F-20, D250) | `.gb` |
 | 35 | Commodore VIC-20 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D256) | `.bin` |
 | 36 | Commodore 64 (adaptador de 44 pinos no slot SNES, 5 V; F-20, D257) | `.bin` |
+| 37 | Bandai Little Jammer (adaptador de 48 pinos a 1,25 mm no slot SNES, 5 V; F-20, D263) | `.bin` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -194,6 +195,10 @@ Usa o núcleo `Commodore64.cpp` do OSCR, só leitura de ROM. A costura chama o `
 - `DETECT` liga o cartucho com o `cartOn` do núcleo, lê o /GAME e o /EXROM, lê 32 bytes com ROML baixo em `$8000` e 32 com ROMH baixo em `$A000` (`$E000` no Ultimax) pelo `readData` do núcleo e desliga: `status` 1 se as duas amostras forem um valor só, `$00` ou `$FF` (slot vazio), senão 0; `name` = `C64 ULTIMAX`, `C64 CBM80` (assinatura de partida automática em `$8004`) ou `C64`; `rom_size` é o que o `readROM` leria com o `mapper` e o `prg_kb` do `DETECT` (0 sem combinação válida).
 - O PHI2 do cartucho é a saída CLK1 do Si5351 a 1 MHz (o `cartOn` do núcleo liga; sem o Si5351 o `cartOn` para com erro). `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/C64Core.h`, testadas em `pc-tests/test_c64.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-c64`.
 
+
+### Opções para Bandai Little Jammer (D263)
+
+Usa o núcleo `LittleJammer.cpp` do OSCR, só leitura de ROM. A costura chama o `readROM` do OSCR com `romSize` = índice da tabela `LJ` do núcleo (o `readROM` liga o cartucho e lê por endereçamento direto, A-1 a A20, sem troca de banco); única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. Sem `mapper`. `prg_kb` é o **tamanho da ROM em KB** e vale sempre: 1024, 2048 ou 4096; outro valor dá `ERRO 0x0004`. O cartucho não informa o tamanho (a base `database/oscr/json/lj.json` traz o índice de cada jogo, sem CRC32). `DETECT` lê 32 bytes de 0 com o `readData` do núcleo: `status` 1 se todos forem iguais a `$00` ou `$FF` (slot vazio), senão 0; `name` = `LITTLEJAMMER`; `rom_size` é o tamanho que o `prg_kb` do `DETECT` daria (0 sem tamanho válido). O fork não confere assinatura. `READ_SAVE` e `WRITE_SAVE` respondem `ERRO 0x000A`. Regras puras em `include/dumper/LjCore.h`, testadas em `pc-tests/test_lj.cpp`. Adaptador: `docs/planos/adaptadores.md#adaptador-jammer`.
 ### Opções para GB Smart Card 32M (D249)
 
 Usa o núcleo `GameBoySmart.cpp` do OSCR e o do Game Boy, na ordem do **Game Menu** do OSCR (`gameMenu` e `gameOptionsMenu`). `mapper` é o **índice do jogo** (0 = o primeiro jogo depois do menu, até 126) ou **255** = a flash inteira. A costura chama o `getGames` do OSCR página a página (6 jogos por chamada) até o jogo pedido, depois o `remapStartBank` dele e o `checkCart` do GB; a leitura e a gravação são o `readROM`, o `readSRAM` e o `writeSRAM` do GB, como no menu do OSCR (o jogo é remapeado de novo antes de cada operação). `prg_kb` e `chr_kb` são ignorados.

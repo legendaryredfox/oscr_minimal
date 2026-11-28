@@ -5,7 +5,7 @@ CXXFLAGS ?= -std=c++11 -Wall -Wextra -O1
 SRC = ../src/dumper/oscr_proto.cpp ../src/dumper/oscr_session.cpp
 HDR = ../src/dumper/oscr_proto.h ../src/dumper/oscr_session.h
 
-test: build/test_proto build/test_snes_plan build/test_mdflash build/test_sms build/test_n64 build/test_snes_type build/test_nes build/test_gba369 build/test_snesacc build/test_mdextra build/test_mdbank build/test_gbacc build/test_colv build/test_ngp build/test_vec build/test_arc build/test_rca build/test_pyu build/test_sv build/test_pv build/test_bally build/test_chf build/test_ody build/test_pkm build/test_vsm build/test_msx build/test_trs build/test_gbs build/test_gbmem build/test_vic20 build/test_c64 build/test_a26
+test: build/test_proto build/test_snes_plan build/test_mdflash build/test_sms build/test_n64 build/test_snes_type build/test_nes build/test_gba369 build/test_snesacc build/test_mdextra build/test_mdbank build/test_gbacc build/test_colv build/test_ngp build/test_vec build/test_arc build/test_rca build/test_pyu build/test_sv build/test_pv build/test_bally build/test_chf build/test_ody build/test_pkm build/test_vsm build/test_msx build/test_trs build/test_gbs build/test_gbmem build/test_vic20 build/test_c64 build/test_lj build/test_a26
 	./build/test_nes
 	./build/test_gba369
 	./build/test_snesacc
@@ -31,6 +31,7 @@ test: build/test_proto build/test_snes_plan build/test_mdflash build/test_sms bu
 	./build/test_trs
 	./build/test_vic20
 	./build/test_c64
+	./build/test_lj
 	./build/test_gbs
 	./build/test_gbmem
 	./build/test_a26
@@ -118,6 +119,10 @@ build/test_vic20: test_vic20.cpp ../include/dumper/Vic20Core.h
 build/test_c64: test_c64.cpp ../include/dumper/C64Core.h
 	mkdir -p build
 	$(CXX) -std=c++11 -Wall -Wextra -O1 -o $@ test_c64.cpp
+
+build/test_lj: test_lj.cpp ../include/dumper/LjCore.h
+	mkdir -p build
+	$(CXX) -std=c++11 -Wall -Wextra -O1 -o $@ test_lj.cpp
 
 build/test_a26: test_a26.cpp ../include/dumper/AtariCore.h
 	mkdir -p build

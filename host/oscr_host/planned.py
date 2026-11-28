@@ -8,7 +8,7 @@ from __future__ import annotations
 PLANNED: tuple[tuple[str, str], ...] = (
     ("loopy", "Casio Loopy"),
     ("cps3", "Capcom CPS3"), ("intellivision", "Intellivision"), ("leapster", "Leapster"),
-    ("jammer", "Little Jammer"), ("jammerpro", "Little Jammer Pro"),
+    ("jammerpro", "Little Jammer Pro"),
     ("vb", "Virtual Boy"),
     ("pce", "PC Engine / TurboGrafx-16"), ("pcw", "Pocket Challenge W"),
     ("satellaview", "Satellaview (BS-X)"), ("sfm", "SF Memory"),

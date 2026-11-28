@@ -29,6 +29,7 @@ Regras que valem para todos:
 - [Adaptador do TRS-80 Color Computer para o slot SNES (F-20, D248)](#adaptador-trs80)
 - [Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)](#adaptador-vic20)
 - [Adaptador do Commodore 64 para o slot SNES (F-20, D257)](#adaptador-c64)
+- [Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)](#adaptador-jammer)
 
 <a id="adaptador-coleco"></a>
 
@@ -1147,3 +1148,59 @@ Pinos fixos do conector: +5V no 2 e no 3 (slot 27 e 58, 5 V fixo), GND no 1, no 
 - **PHI2 livre a 1 MHz:** no OSCR com o Si5351 o PHI2 corre sozinho, e o `bankSwitch` escreve sem sincronizar com a borda dele. Os cartuchos que travam o banco na borda do PHI2 (Ocean, Magic Desk, Fun Play e outros) dependem de a escrita pegar uma borda; o OSCR faz igual. **PENDENTE**, só a bancada diz.
 - **Mapper e tamanho:** o cartucho não informa. `--game NOME` (CLI) e o campo de busca da GUI preenchem os dois pela base (D258). `database/oscr/json/c64.json` traz o mapper e o índice do tamanho de cada jogo (índice da tabela `romSizes` do núcleo: 0 = 4 KB, 1 = 8, 3 = 16, 5 = 32, 6 = 64, 7 = 128, 8 = 256, 9 = 512). O C64-FORTH (12 KB, índice 2) não é aceito como 12: o `readROM` lê 16 KB com esse índice; leia com 16.
 - A sondagem do firmware (32 bytes com ROML baixo em `$8000` e 32 com ROMH baixo em `$A000`, ou `$E000` no Ultimax) só separa slot vazio de cartucho; a assinatura "CBM80" em `$8004` (partida automática) e o modo Ultimax aparecem no `name`, mas não são obrigatórios.
+
+<a id="adaptador-jammer"></a>
+
+## Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)
+
+O núcleo `LittleJammer.cpp` do OSCR lê a ROM por endereçamento direto, sem troca de banco: o endereço de byte sai por PF (A-1 a A6), PK (A7 a A14) e PL (A15 a A20), ou seja, as linhas A0 a A21 do slot SNES; os dados D0 a D7 entram por PC. O `readData` põe o endereço, baixa **/CE** (PH3) e **/OE** (PH6), lê PC e sobe os dois. **/RESET** (PH0) e **/WE** (PH5) ficam altos o tempo todo (o núcleo não grava). `PH1`, `PH4`, `TIME` (PJ0), PL6, PL7 e PA ficam altos e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O tamanho vem sempre do PC: 1, 2 ou 4 MB (a base `database/oscr/json/lj.json` traz o índice de cada jogo; o pino 23, A20, só importa nos de 4 MB). O adaptador não foi desenhado aqui: o da comunidade do OSCR (`jammer` em `docs/historico/pesquisa-comunidade.md`) entra na F-21.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 48P 1.25mm pitch connector" no começo de `firmware/oscr/src/cores/LittleJammer.cpp` (um pino por linha, do lado esquerdo ao direito) e a lista "CONTROL PINS" logo abaixo. O formato é o do WonderSwan, do Pocket Challenge V2 e do Little Jammer Pro, **com outra ligação**: não use o adaptador de um no outro. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_jammer.py` confere o quadro, a lista de controles, o `readData` do núcleo e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (48P) |
+|---|---|---|---|
+| A-1 | 17 | PF0 | 2 |
+| A0 | 16 | PF1 | 3 |
+| A1 | 15 | PF2 | 4 |
+| A2 | 14 | PF3 | 5 |
+| A3 | 13 | PF4 | 6 |
+| A4 | 12 | PF5 | 7 |
+| A5 | 11 | PF6 | 8 |
+| A6 | 10 | PF7 | 9 |
+| A7 | 9 | PK0 | 10 |
+| A8 | 8 | PK1 | 11 |
+| A9 | 7 | PK2 | 12 |
+| A10 | 6 | PK3 | 13 |
+| A11 | 37 | PK4 | 14 |
+| A12 | 38 | PK5 | 15 |
+| A13 | 39 | PK6 | 16 |
+| A14 | 40 | PK7 | 17 |
+| A15 | 41 | PL0 | 18 |
+| A16 | 42 | PL1 | 19 |
+| A17 | 43 | PL2 | 20 |
+| A18 | 44 | PL3 | 21 |
+| A19 | 45 | PL4 | 22 |
+| A20 | 46 | PL5 | 23 |
+| D0 | 19 | PC0 | 26 |
+| D1 | 20 | PC1 | 27 |
+| D2 | 21 | PC2 | 28 |
+| D3 | 22 | PC3 | 29 |
+| D4 | 50 | PC4 | 30 |
+| D5 | 51 | PC5 | 31 |
+| D6 | 52 | PC6 | 32 |
+| D7 | 53 | PC7 | 33 |
+| /WE | 54 | PH5 | 34 |
+| /RESET | 26 | PH0 | 35 |
+| /CE | 49 | PH3 | 36 |
+| /OE | 23 | PH6 | 37 |
+
+Pinos fixos do conector: +5V no 24 e no 25 (slot 27 e 58, 5 V fixo), GND no 1, no 38, no 47 e no 48 (slot 5 e 36). Sem ligação: NC do 39 ao 46.
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 48 pinos a 1,25 mm (quadro do núcleo), o mesmo do WonderSwan; medir a borda do cartucho antes de escolher a peça.
+- **Tamanho:** o cartucho não informa. Ler a mais repete a ROM (espelho) e o CRC32 não bate; a base `lj.json` não tem CRC32, só o nome e o tamanho.
+- **/RESET e /WE altos:** o núcleo nunca os baixa; conferir que o cartucho responde com o /RESET alto desde o `cartOn`.
+- A sondagem do firmware (32 bytes de 0 com o `readData` do núcleo) só separa slot vazio de cartucho: a ROM não tem assinatura que o núcleo confira.
