@@ -83,7 +83,7 @@ def main() -> int:
             errs.append(f"{sig}: pino {slot} do slot SNES é {got} no pinmap (tabela diz {port})")
     fixed = {45: "+5V", 47: "+5V", 41: "GND", 43: "GND",
              5: "RSV(NC)", 16: "RSV(NC)", 7: "/WAIT", 8: "/INT", 10: "/BUSDIR", 44: "SW1", 46: "SW2", 48: "+12V", 49: "SOUNDIN", 50: "-12V",
-             42: "CLOCK", 11: "/IORQ", 9: "/M1", 6: "/RFSH"}   # CLOCK no pino 57 (CLK1 do Si5351, D230); /IORQ, /M1 e /RFSH: PENDENTE no plano
+             42: "CLOCK", 11: "/IORQ", 9: "/M1", 6: "/RFSH"}   # CLOCK no pino 57 (CLK1 do Si5351, D230); /IORQ, /M1 e /RFSH sem ligação, como no PCB do OSCR (D261)
     for c, want in fixed.items():
         used.append(c)
         if cp.get(c) != want:
@@ -94,6 +94,8 @@ def main() -> int:
         errs.append("PH1 apareceu no slot SNES: rever a ligação do CLOCK no plano")
     if "CLK1" not in pins.get(57, ("?", "?"))[0]:
         errs.append(f"pino 57 do slot SNES não é o CLK1 do Si5351 no pinmap ({pins.get(57)})")
+    if "**/IORQ (11), /M1 (9) e /RFSH (6): sem ligação" not in DOC.read_text(encoding="utf-8"):
+        errs.append("o plano não diz mais que /IORQ, /M1 e /RFSH ficam sem ligação (D261)")
     if "**CLOCK (42) no pino 57 do slot SNES**" not in DOC.read_text(encoding="utf-8"):
         errs.append("o plano não liga o CLOCK (42) ao pino 57 do slot SNES")
     for p, want in ((5, "GND"), (36, "GND"), (27, "5V (fixo)"), (58, "5V (fixo)")):

@@ -933,7 +933,7 @@ Pinos fixos do conector: VCC no 24, no 25 e no 27 (3,3 V do LDO do adaptador, ve
 
 ## Adaptador do MSX para o slot SNES (F-20, D230)
 
-O núcleo `MSX.cpp` do OSCR usa o barramento do slot SNES em bytes: endereço A0 a A15 em PF e PK, dados D0 a D7 em PC. O `cartOn` deixa **/SLTSL** (PH3) baixo o tempo todo (cartucho selecionado) e **/RESET** (PH0) alto; o `readData` põe o endereço, desce **/RD** (PH6), lê PC e sobe /RD; o `writeData` (troca de banco dos mappers e escrita da SRAM) põe o dado em PC e dá um pulso em **/WR** (PH5). Os chip selects **/CS1** ($4000 a $7FFF), **/CS2** ($8000 a $BFFF) e **/CS12** ($4000 a $BFFF) vão em PL0, PL1 e PL2 (A16, A17 e A18 do slot SNES); **/MERQ** vai em PH4 e só desce nos mappers HAL Note, MSX-DOS2 e Super Lode Runner. Os sinais de controle são ativos em nível baixo. O cartucho não diz o mapper nem o tamanho: vêm sempre do PC (faixas em `firmware/oscr/include/dumper/MsxCore.h`). O adaptador não foi desenhado: falta o PCB.
+O núcleo `MSX.cpp` do OSCR usa o barramento do slot SNES em bytes: endereço A0 a A15 em PF e PK, dados D0 a D7 em PC. O `cartOn` deixa **/SLTSL** (PH3) baixo o tempo todo (cartucho selecionado) e **/RESET** (PH0) alto; o `readData` põe o endereço, desce **/RD** (PH6), lê PC e sobe /RD; o `writeData` (troca de banco dos mappers e escrita da SRAM) põe o dado em PC e dá um pulso em **/WR** (PH5). Os chip selects **/CS1** ($4000 a $7FFF), **/CS2** ($8000 a $BFFF) e **/CS12** ($4000 a $BFFF) vão em PL0, PL1 e PL2 (A16, A17 e A18 do slot SNES); **/MERQ** vai em PH4 e só desce nos mappers HAL Note, MSX-DOS2 e Super Lode Runner. Os sinais de controle são ativos em nível baixo. O cartucho não diz o mapper nem o tamanho: vêm sempre do PC (faixas em `firmware/oscr/include/dumper/MsxCore.h`). O adaptador não foi desenhado aqui; o do OSCR (abaixo) serve sem mudança.
 
 ### Tensão: 5 V
 
@@ -941,7 +941,7 @@ O núcleo pede 5 V (`setVoltage(k5V)`), o mesmo VCC fixo do slot SNES: o +5V do 
 
 ### Fonte (conferida)
 
-Pinagem do cartucho: o quadro "Cartridge Pinout, 50P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/MSX.cpp` (pinos pares do lado da frente, ímpares do lado de trás), com a lista "CONTROL PINS" logo abaixo (sinal do MSX, porta AVR e pino do slot SNES). As portas de controle vêm do `cartOn` e dos `#define` do mesmo arquivo. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_msx.py` confere o quadro, a lista de controle, o pinmap e as portas que o núcleo usa. Adaptador da comunidade: `docs/historico/pesquisa-comunidade.md` (`msx`).
+Pinagem do cartucho: o quadro "Cartridge Pinout, 50P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/MSX.cpp` (pinos pares do lado da frente, ímpares do lado de trás), com a lista "CONTROL PINS" logo abaixo (sinal do MSX, porta AVR e pino do slot SNES). As portas de controle vêm do `cartOn` e dos `#define` do mesmo arquivo. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_msx.py` confere o quadro, a lista de controle, o pinmap e as portas que o núcleo usa. **Cruzada com o PCB do OSCR** (`MSX.Adapter.zip`, "MSX Plug-in v0.2, 05-28-2023", link em `docs/historico/pesquisa-comunidade.md`; D261): as ligações extraídas dos gerbers de cobre com `tools/gerber_net.py` batem com as 32 linhas da tabela; o CLOCK (42) vai ao pino 57 do slot SNES; +5V (45 e 47) ao 27 e ao 58; GND (41 e 43) ao 36 (o 5 pelo plano de terra, que o script não segue). O PCB é passivo (fotos: só o conector de borda AMP/TE 5530843-5, alternativa Sullins EBC25DCWN, sem resistor).
 
 | Sinal | Pino do slot SNES | Porta AVR | Pino do conector (50P) |
 |---|---|---|---|
@@ -984,11 +984,11 @@ Sem ligação: RSV (5 e 16), /WAIT (7, saída do cartucho que o núcleo não lê
 
 **CLOCK (42): pino 57 do slot SNES, CLK1 do Si5351 (D230, como o PHI2 do Atari 8 bits na D213).** A lista do núcleo diz "CLOCK(PH1) - SNES CPUCLK", mas nas nossas placas (e no HW5) o pino 57 do slot SNES (CPU clock) vem do **Si5351 CLK1**, e o PH1 não chega ao slot SNES (vai ao Mega Drive B19 e ao NES 2). O núcleo só põe PH1 como saída em nível alto. O Si5351 é parte fixa das placas (decisão do usuário, 2026-11-27, D231): a costura do firmware programa o CLK1 em 3,579545 MHz (o relógio do Z80 do MSX) enquanto o núcleo lê ou grava, e o desliga depois. A maioria dos cartuchos de ROM não usa o clock; os de som (SCC, FM) podem usar.
 
-**PENDENTE: /IORQ (11), /M1 (9) e /RFSH (6).** São entradas do cartucho que o núcleo não conduz; soltas, podem flutuar. Candidato: resistor de pull-up de 10 kΩ para o +5V em cada um (nível alto, inativo). Conferir com o adaptador da comunidade.
+**/IORQ (11), /M1 (9) e /RFSH (6): sem ligação, como no PCB do OSCR (D261).** Os gerbers não têm trilha nesses pinos (nem em 5, 7, 8, 10, 16, 44, 46, 48, 49 e 50), e não há resistor no adaptador. São entradas do cartucho que o núcleo não conduz. Os cartuchos de ROM e os mappers de banco do núcleo decodificam pela memória (/SLTSL, /RD, /WR, /CS1, /CS2, /MERQ), não por porta de E/S; quem usa /IORQ é o chip de som de E/S (o OPLL do FM-PAC nas portas `$7C`/`$7D`), que a leitura não toca. Se um cartucho na bancada mostrar leitura instável com esses pinos soltos, o remédio é um pull-up de 10 kΩ para o +5V em cada um; até lá o adaptador segue o do OSCR.
 
 ### Pontos a conferir com o cartucho na mão
 
-- **/IORQ, /M1 e /RFSH:** ver acima. **CLOCK:** conferir no osciloscópio os 3,58 MHz no pino 42 do conector.
+- **CLOCK:** conferir no osciloscópio os 3,58 MHz no pino 42 do conector.
 - **Conector:** 50 pinos a 2,54 mm (quadro do núcleo); medir a borda do cartucho antes de escolher a peça.
 - **Mapper e tamanho:** o cartucho não informa. A base do OSCR (`database/oscr/json/msx.json`) traz o mapper e o índice do tamanho de cada jogo, sem CRC32.
 - **SRAM:** só os mappers ASCII8, ASCII16, Game Master 2, HAL Note, Koei e PAC/FM-PAC têm save; o tamanho também vem do PC. A gravação nunca rodou em hardware: fazer backup do save antes.
