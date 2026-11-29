@@ -124,6 +124,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     var clkTarget by remember { mutableStateOf("4000000") }
     var gbaType by remember { mutableStateOf("3") }
     var jagSave by remember { mutableStateOf("0") }          // Jaguar (D212): tipo do save, 0 a 5
+    var pceBank by remember { mutableStateOf("0") }          // PC Engine (D267): banco do Tennokoe Bank, 0 a 3 (o `mapper` do save)
     var jagMemRom by remember { mutableStateOf(false) }      // Jaguar: ler a ROM U1 do Memory Track em vez da ROM do cartucho
     var prgKb by remember { mutableStateOf("0") }
     var chrKb by remember { mutableStateOf("0") }
@@ -219,6 +220,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.VIC20 -> Rules.vic20(mapN, prgN, chrN)
         system == CartSystem.C64 -> Rules.c64(mapN, prgN)
         system == CartSystem.INTELLIVISION -> Rules.intv(mapN, prgN)
+        system == CartSystem.PCE -> Rules.pce(mapN, prgN)
         system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
@@ -267,8 +269,8 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         }
     }
 
-    fun mapperArg() = (if (system == CartSystem.GBA) gbaType else if (system == CartSystem.JAGUAR) jagSave else mapper).toIntOrNull() ?: 0
-    fun ramArg() = if (isNes || system == CartSystem.MSX) ramN else 0
+    fun mapperArg() = (if (system == CartSystem.GBA) gbaType else if (system == CartSystem.JAGUAR) jagSave else if (system == CartSystem.PCE) pceBank else mapper).toIntOrNull() ?: 0
+    fun ramArg() = if (isNes || system == CartSystem.MSX) ramN else if (system == CartSystem.PCE) 2 else 0     // PC Engine: 2 KB por banco do Tennokoe Bank
     fun snesTypeArg() = if (system == CartSystem.SNES) snesTypeSel else 0
     val accGpc = system == CartSystem.SNES && Proto.SNES_SAVE_ACCESSORIES.keys.any { snesTypeSel == Proto.SNES_ACCESSORIES.getValue(it) }                  // acessórios do SNES (F-10, D178), no mesmo campo do tipo de ROM
     val accSufami = system == CartSystem.SNES && snesTypeSel in Proto.SNES_ACCESSORIES.filterKeys { it !in Proto.SNES_SAVE_ACCESSORIES }.values
@@ -1131,6 +1133,22 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                     }
                 }
                 OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(3) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
+                problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
+            }
+            if (stub == null && system == CartSystem.PCE) {
+                Callout(t(S.PCE_HINT), Tone.INFO)
+                LabeledField(t(S.PCE_MODE)) {
+                    ComboBox(value = t(if (mapN == 1) S.PCE_MODE_TURBOCHIP else S.PCE_MODE_HUCARD), modifier = Modifier.fillMaxWidth()) { close ->
+                        DropdownMenuItem(text = { Text(t(S.PCE_MODE_HUCARD)) }, onClick = { close(); mapper = "0" })
+                        DropdownMenuItem(text = { Text(t(S.PCE_MODE_TURBOCHIP)) }, onClick = { close(); mapper = "1" })
+                    }
+                }
+                CheckRow(prgN == 1024, { prgKb = if (it) "1024" else "0" }, t(S.PCE_FORCE))
+                LabeledField(t(S.PCE_BANK)) {
+                    ComboBox(value = ((pceBank.toIntOrNull() ?: 0) + 1).toString(), modifier = Modifier.fillMaxWidth()) { close ->
+                        (0..3).forEach { b -> DropdownMenuItem(text = { Text((b + 1).toString()) }, onClick = { close(); pceBank = b.toString() }) }
+                    }
+                }
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }
             if (stub == null && system == CartSystem.INTELLIVISION) {

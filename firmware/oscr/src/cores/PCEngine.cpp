@@ -866,9 +866,21 @@ namespace OSCR::Cores::PCEngine
     OSCR::UI::waitButton();
   }
 
+# if OSCR_DUMPER
+  // fork oscr_minimal: o menu escolhe o modo (HuCard, TurboChip, Flash); no dumper ele vem do PC (D267).
+  void setMode(uint8_t m)
+  {
+    mode = static_cast<Mode>(m);
+  }
+# endif /* OSCR_DUMPER */
+
   void readROM()
   {
+# if OSCR_DUMPER
+    bool forcedSize = (romSize != 0);   // fork oscr_minimal: o original testa `romSize == 0` e com isso não detecta o tamanho nem lê nada sem o tamanho forçado (o PCE.ino legado detecta quando não há tamanho forçado; D267)
+# else
     bool forcedSize = (romSize == 0);
+# endif /* OSCR_DUMPER */
 
     printHeader();
 
@@ -927,7 +939,9 @@ namespace OSCR::Cores::PCEngine
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D267)
     OSCR::Databases::Standard::matchCRC();
+# endif /* !OSCR_DUMPER */
 
     OSCR::UI::waitButton();
   }

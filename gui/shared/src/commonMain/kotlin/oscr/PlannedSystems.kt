@@ -11,7 +11,7 @@ val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
     PlannedSystem("loopy", "Casio Loopy"),
     PlannedSystem("cps3", "Capcom CPS3"), PlannedSystem("leapster", "Leapster", true),
     PlannedSystem("jammerpro", "Little Jammer Pro", true),
-    PlannedSystem("pce", "PC Engine / TurboGrafx-16"), PlannedSystem("pcw", "Pocket Challenge W"),
+    PlannedSystem("pcw", "Pocket Challenge W"),
     PlannedSystem("satellaview", "Satellaview (BS-X)"), PlannedSystem("sfm", "SF Memory"),
     PlannedSystem("supercan", "Super A'can"),
     PlannedSystem("ti99", "TI-99/4A"),

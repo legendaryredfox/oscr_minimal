@@ -32,6 +32,7 @@ Regras que valem para todos:
 - [Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)](#adaptador-jammer)
 - [Adaptador do Nintendo Virtual Boy para o slot SNES (F-20, D264)](#adaptador-vb)
 - [Adaptador do Mattel Intellivision para o slot SNES (F-20, D265)](#adaptador-intv)
+- [Adaptador do PC Engine / TurboGrafx-16 para o slot SNES (F-20, D267)](#adaptador-pce)
 
 <a id="adaptador-coleco"></a>
 
@@ -1314,3 +1315,68 @@ Pinos fixos do conector: +5V no 43 (slot 27 e 58, 5 V fixo); GND no 1, no 2, no 
 - **Mapper e tamanho:** o cartucho não diz nenhum dos dois; vêm do PC ou da busca na base `int.json`. Com o par errado o arquivo sai com trechos vazios ou repetidos.
 - **Tempo do barramento:** o `readData` espera cinco NOPs (cerca de 312 ns) entre os comandos; conferir o CRC32 com a base no primeiro dump.
 - **WSML Baseball (mapper 1, 48 KB):** o núcleo troca o banco do ECS com uma escrita (`ecsBank`); é a única escrita no cartucho.
+
+<a id="adaptador-pce"></a>
+
+## Adaptador do PC Engine / TurboGrafx-16 para o slot SNES (F-20, D267)
+
+O núcleo `PCEngine.cpp` do OSCR usa o barramento do próprio slot SNES, sem nada multiplexado: **A0 a A7 em PF, A8 a A15 em PK e A16 a A19 em PL0 a PL3**, **/CS no PL4**, D0 a D7 em PC, **RD no PH3** (o pino 49 do slot, o /CART do SNES), **WR no PH5**, RESET no PH0 e /IRQ no PH4 (entrada com pull-up). O `cartOn` deixa PL5, PL6 e PL7 como entradas com pull-up e o `set_address` não mexe neles: as três posições ligadas a eles ficam em nível alto. O cartão é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo, sem regulador no adaptador). O PG1 (reset do CIC) fica alto no `cartOn` e não vai ao cartão. O modo **HuCard** inverte a ordem dos bits do dado em software (`read_byte`), o **TurboChip** lê como vem: a placa corrigida liga D0 a D7 na ordem, e os cartões japoneses (HuCard) são lidos no modo HuCard.
+
+### Fonte (conferida)
+
+O núcleo não tem quadro de pinagem: a tabela saiu **dos gerbers dos PCBs da comunidade** na discussão `sanni/cartreader#345` ("Made SEGA MARK3 to MD adapter and PCE adapter GERBER data for V3", lida em 2026-11-29), com `tools/gerber_net.py` e o mapeamento pela posição (dedos do SNES em cima 1 a 31 e embaixo 32 a 62, da esquerda para a direita, pulando os dois entalhes; o 5 e o 36 dão GND e o 27 e o 58 dão +5V, o que confirma o sentido). Três arquivos:
+
+- `PCE_adapter_GERBER.zip` (Ryurron, 2022-03-14, SHA-256 `b73361158ce4f2d7aa40844489abf6a322553afa3e03f3d3bc215f7c5dd6a5a6`): **D0 a D7 invertidos** (posições 16 a 24 ligadas a D7 até D0). A discussão registra o efeito: com esse PCB o HuCard só lia no modo "TurboChip" (higashis, 2022-04-29).
+- `PCE_adapter_GERBER_2.zip` (higashis, 2022-04-30, "I fixed it", SHA-256 `cf269feaf02bd4f6f78084f46b58c80edb6778b4d98645f9c7910b4998663a91`): a correção. **As 38 posições batem com a tabela abaixo**, com o GND (21) ligado por trilha ao 5 e ao 36.
+- `PCE_GERBER_220823.zip` (SAVE-THE-HERO, 2022-08-23, CC BY 4.0, "tested OK" em 2022-10-04, SHA-256 `4207ec3c111520e893beee814517c13d3dfc55f1032fce944a891cc47097f2e1`): **as mesmas 37 ligações por trilha**; o GND (21) vai pelo plano de terra, que o script não segue.
+
+A conferência também cruzou cada posição com o `pinmap.md` do slot SNES e com as portas que o núcleo usa (`cartOn`, `pin_read_write`, `set_address`, `read_byte`, `write_byte`): todo pino ligado é um que o núcleo conduz ou lê. O conector é o de **38 contatos** do console (furos de 1,0 mm em duas fileiras defasadas, 1,27 mm entre posições vizinhas); a numeração da tabela é a **posição no PCB**, 1 = o furo da esquerda com o PCB visto de cima e os dedos do SNES para baixo (o do +5V); a numeração oficial do HuCard não foi conferida e não é usada aqui. `python3 tools/check_adaptador_pce.py` confere a tabela contra o pinmap e o núcleo; com `--gerbers DIR` (os gerbers do higashis) refaz a extração. Os nomes dos sinais são os do uso no núcleo (por exemplo, RD é a linha que o núcleo leva a 0 para ler); PL5, PL6 e PL7 são só o nome da porta.
+
+| Sinal | Pino do slot SNES | Porta AVR | Posição no conector (38) |
+|---|---|---|---|
+| /IRQ | 18 | PH4 | 2 |
+| RESET | 26 | PH0 | 3 |
+| PL5 | 46 | PL5 | 4 |
+| WR | 54 | PH5 | 5 |
+| A18 | 43 | PL2 | 6 |
+| A17 | 42 | PL1 | 7 |
+| A14 | 39 | PK6 | 8 |
+| A13 | 38 | PK5 | 9 |
+| A8 | 9 | PK0 | 10 |
+| A9 | 8 | PK1 | 11 |
+| A11 | 6 | PK3 | 12 |
+| RD | 49 | PH3 | 13 |
+| A10 | 7 | PK2 | 14 |
+| /CS | 45 | PL4 | 15 |
+| D0 | 19 | PC0 | 16 |
+| D1 | 20 | PC1 | 17 |
+| D2 | 21 | PC2 | 18 |
+| D3 | 22 | PC3 | 19 |
+| D4 | 50 | PC4 | 20 |
+| D5 | 51 | PC5 | 22 |
+| D6 | 52 | PC6 | 23 |
+| D7 | 53 | PC7 | 24 |
+| A0 | 17 | PF0 | 25 |
+| A1 | 16 | PF1 | 26 |
+| A2 | 15 | PF2 | 27 |
+| A3 | 14 | PF3 | 28 |
+| A4 | 13 | PF4 | 29 |
+| A5 | 12 | PF5 | 30 |
+| A6 | 11 | PF6 | 31 |
+| A7 | 10 | PF7 | 32 |
+| A12 | 37 | PK4 | 33 |
+| A15 | 40 | PK7 | 34 |
+| A16 | 41 | PL0 | 35 |
+| A19 | 44 | PL3 | 36 |
+| PL6 | 47 | PL6 | 37 |
+| PL7 | 48 | PL7 | 38 |
+
+Pinos fixos: +5V na posição 1 (slot 27 e 58, 5 V fixo); GND na 21 (slot 5 e 36). Todas as 38 posições têm ligação.
+
+### Pontos a conferir com o cartão na mão
+
+- **Conector:** o de 38 contatos do PC Engine (a discussão cita o da JT Studios e o de um adaptador da GAMEBANK-web); PCB de 1,2 mm, como os outros do slot SNES.
+- **Modo:** HuCard japonês no modo HuCard e TurboChip americano no TurboChip, com a placa corrigida. Se o CRC32 não bater com a base `pce.json`, tente o outro modo: a placa pode ser a de dados invertidos.
+- **Tamanho:** o `detect_rom_size` do núcleo acha 16, 32, 128, 256, 384, 512, 768 ou 1024 KB pelo espelhamento e reconhece o Street Fighter II' (2560 KB, com troca de banco), o Populous, o Dinoforce e a Super System Card 3.0; se o CRC32 não bater, `--prg 1024` força o tamanho, como no menu do OSCR.
+- **Tennokoe Bank:** a leitura e a gravação desligam as interrupções e destravam a RAM com a sequência do núcleo; nunca rodou.
+- **Repro de flash (HuCard regravável):** o núcleo tem a função `flash`, que este fork ainda não liga (espera sem limite de tempo e pede botão); fica para outro incremento.

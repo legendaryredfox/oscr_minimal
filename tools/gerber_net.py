@@ -10,10 +10,12 @@ import re, sys, math
 from collections import defaultdict
 
 def parse(path):
-    ap = {}; cur = None; x = y = 0; flashes = []; segs = []; region = False
+    ap = {}; cur = None; x = y = 0; flashes = []; segs = []; region = False; div = 1e5
     for raw in open(path).read().replace('\n', '').split('*'):
         s = raw.strip().strip('%')
-        m = re.match(r'ADD(\d+)([RC]),([\d.]+)(?:X([\d.]+))?', s)
+        m = re.match(r'FSLAX(\d)(\d)Y', s)
+        if m: div = 10.0 ** int(m.group(2)); continue          # casas decimais do formato (KiCad 4.6 ou 4.5, EAGLE 3.4)
+        m = re.match(r'ADD(\d+)([RCO]),([\d.]+)(?:X([\d.]+))?', s)
         if m:
             w = float(m.group(3)); h = float(m.group(4)) if m.group(4) else w
             ap[int(m.group(1))] = (m.group(2), w, h); continue
@@ -23,8 +25,8 @@ def parse(path):
         if m and int(m.group(1)) >= 10: cur = int(m.group(1)); continue
         m = re.fullmatch(r'(?:G0?1)?(?:X(-?\d+))?(?:Y(-?\d+))?D0?([123])', s)
         if m:
-            nx = int(m.group(1)) / 1e5 if m.group(1) else x
-            ny = int(m.group(2)) / 1e5 if m.group(2) else y
+            nx = int(m.group(1)) / div if m.group(1) else x
+            ny = int(m.group(2)) / div if m.group(2) else y
             op = m.group(3)
             if op == '3': flashes.append((cur, nx, ny))
             elif op == '1' and not region: segs.append((cur, x, y, nx, ny))
@@ -72,7 +74,7 @@ def main(top, bot, pad_aps):
                 for p, x, y, w, h in pads:
                     if abs(px - x) <= w / 2 + tol and abs(py - y) <= h / 2 + tol: union(i, p)
                 for v, x, y, r in vnodes.values():
-                    if math.hypot(px - x, py - y) <= r + tol: union(i, v)
+                    if math.hypot(px - x, py - y) <= r + hw + tol: union(i, v)   # a ponta redonda da trilha encosta no anel
                 for j, a1, b1, a2, b2, hw2 in segs:
                     if j != i and pseg(px, py, a1, b1, a2, b2) <= hw + hw2 - 0.0005: union(i, j)
     return nodes, find, layers

@@ -142,6 +142,9 @@ object Rules {
     /** Commodore 64 (D257): mapper 0 a 21 do núcleo e KB que o `readROM` lê nele (C64.kt, igual a C64Core.h). */
     fun c64(mapper: Int, kb: Int): Problem? = if (C64.mapper(mapper) == null) Problem(S.V_UNSUPPORTED_MAPPER, mapper) else if (C64.valid(mapper, kb)) null else Problem(S.V_C64_SIZE)
 
+    /** PC Engine (D267): modo 0 (HuCard) ou 1 (TurboChip) e tamanho 0 (o núcleo detecta) ou 1024 (forçado), como PceCore.h. */
+    fun pce(mode: Int, kb: Int): Problem? = if (mode != 0 && mode != 1) Problem(S.V_UNSUPPORTED_MAPPER, mode) else if (kb == 0 || kb == 1024) null else Problem(S.V_PCE_SIZE)
+
     fun intv(mapper: Int, kb: Int): Problem? = if (Intv.mapper(mapper) == null) Problem(S.V_UNSUPPORTED_MAPPER, mapper) else if (Intv.valid(mapper, kb)) null else Problem(S.V_INTV_SIZE)
 
     fun atari8(slot: Int, kb: Int): Problem? = if (Atari.a8Kb(slot, kb) != 0) null else Problem(S.V_A8_SIZE)

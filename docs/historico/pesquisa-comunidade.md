@@ -89,7 +89,7 @@ Origem: discussão `sanni/cartreader#354` ("User-contributed PCBs and adapters",
 | `pokemini` | Pokémon Mini | **3,3 V** | https://github.com/sanni/cartreader/files/11717129/Pokemon.Mini.Adapter.zip (usa conector de console doador) |
 | `ngp` | Neo Geo Pocket | — | só índice (não aberto): https://github.com/sanni/cartreader/discussions/614 |
 | `odyssey2` | Odyssey 2 / Videopac | — | https://github.com/sanni/cartreader/files/10367706/Magnavox.Odyssey.2.Adapter.zip |
-| `pce` | PC Engine / TurboGrafx-16 | — | só índice (não aberto): https://github.com/sanni/cartreader/discussions/345 ; também no 3 em 1 acima |
+| `pce` | PC Engine / TurboGrafx-16 | 5 V | discussão https://github.com/sanni/cartreader/discussions/345 (lida em 2026-11-29, D267): https://github.com/sanni/cartreader/files/8242599/PCE_adapter_GERBER.zip (Ryurron, D0 a D7 invertidos), https://github.com/sanni/cartreader/files/8596209/PCE_adapter_GERBER_2.zip (higashis, corrigido), https://github.com/sanni/cartreader/files/9400217/PCE_GERBER_220823.zip (SAVE-THE-HERO, CC BY 4.0, testado); o 3 em 1 acima (`ctvintv`) não tem o conector de 38 contatos |
 | `pcw` | Pocket Challenge W | — | https://github.com/sanni/cartreader/files/10367699/Benesse.Pocket.Challenge.W.Adapter.zip |
 | `rca2` | RCA Studio II | — | **nenhum adaptador encontrado** (o firmware tem o núcleo) |
 | `satellaview` | Satellaview (BS-X) | 5 V | sem adaptador: usa o slot de SNES (cartucho BS-X; precisa do gerador de clock). Regravar 8M: wiki `Reflashing-BSX-8M-carts` |

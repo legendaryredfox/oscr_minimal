@@ -43,6 +43,9 @@ namespace OSCR::Cores::PCEngine
   void read_tennokoe_bank(int bank_index);
   void write_tennokoe_bank(int bank_index);
   void readROM();
+#if OSCR_DUMPER
+  void setMode(uint8_t m);   // fork oscr_minimal (D267): 0 HuCard, 1 TurboChip, 2 Flash (enum `Mode` de PCEngine.cpp)
+#endif
   void flash_mode();
   void flash_wait_status(uint8_t expected);
   void flash();
