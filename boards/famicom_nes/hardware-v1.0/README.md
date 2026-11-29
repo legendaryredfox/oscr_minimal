@@ -10,7 +10,7 @@ Versão **v1.0** da placa [`famicom_nes`](../README.md): shield 100% THT para Ar
 |---|---|
 | Slots | Famicom (60p) e NES (72p) em paralelo, 5 V; **um cartucho por vez, em um slot só** |
 | Circuitos | Si5351, sem PIC. |
-| Tamanho | 117,1 × 89,1 mm |
+| Tamanho | 117,1 × 79,1 mm (F1 na faixa da esquerda, sem a faixa de 10 mm de baixo, D266) |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |

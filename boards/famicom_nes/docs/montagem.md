@@ -123,7 +123,7 @@ Use um cartucho simples: NES ou Famicom mapper 0 (NROM), de pouco valor. Escolha
 
 <!-- d138 -->
 
-1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na faixa de 10 mm acrescentada à borda de baixo da placa; solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
+1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na v1.0 em pé na faixa da esquerda da placa, fora da área do Mega e do USB-B (D266; na v1.1, na faixa de 10 mm acrescentada à borda de baixo); solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
 2. Teste antes de ligar, com o fusível encaixado: continuidade entre os dois clipes (menos de 2 Ω) e nenhuma entre 5 V e GND.
 3. **Seletor (v1.1)**: solde os resistores comuns, os capacitores, o Q5, o LDO e o Q4 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**).
 4. Gravar `pio run -e SerialASCII_Volt -t upload` (firmware com o seletor no D18). A placa sobe em 3,3 V (estado seguro) e os comandos de cartucho passam a **5 V** sozinhos (padrão); `dumper voltage 3v3` escolhe 3,3 V.

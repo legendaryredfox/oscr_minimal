@@ -7,7 +7,7 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 117,1 × 89,1 mm (v1.0); 117,1 × 109,1 mm (v1.1) |
+| Dimensões | 117,1 × 79,1 mm (v1.0, D266); 117,1 × 109,1 mm (v1.1) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | v1.0: 4 (M3 de canto, 3,2 mm); v1.1: 10 (4 de canto e 6 do Mega, 3,2 mm) |
@@ -22,7 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 89,1 mm | `5477b91f25c2b46428775cdfff7de8383b34627445d9d128594b32c48aae7df1` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `d03f03bc931f8dc25142c72bbca9f84a44cd64b3b1451d9d0705a0f726816f29` |
 | v1.1 | `dumper-v1.1-jlcpcb.zip` | 117,1 × 109,1 mm | `f4bfba2368771edc1e2338f6b3176a999f426e1cc8e0a872fdd26aed066aee35` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom_nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom_nes v1.1`.
