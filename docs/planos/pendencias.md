@@ -28,7 +28,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | F-17 | GB/GBC: acessórios (Pelican, Mega Memory, GameShark, GB Memory, GB Smart), RTC do MBC3 | feito (D186, D188, D189, D192, D193) |
 | F-18 | GBA: 369-in-1; repro pelo slot GB | feito (D174, D175) |
 | F-19 | N64: flash repro, Gameshark, Xplorer 64 | feito (D176, D177) |
-| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 29 feitos (D201 a D230, D248 a D251, D256, D257, D263 a D265 e D267, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
+| F-20 | Outros sistemas do OSCR, um por vez, só os que cabem num slot existente com adaptador (D-C) | 30 feitos (D201 a D230, D248 a D251, D256, D257, D263 a D265, D267 e D268, `docs/planos/adaptadores.md`); faltam os da seção abaixo |
 | F-21 | Gerbers dos adaptadores da comunidade no repositório (D262). **Depois que a F-20 terminar** (decisão do usuário, 2026-11-28). Todos os links de `docs/historico/pesquisa-comunidade.md` seção 3, com autor, origem, SHA-256 e licença de cada um (os anexos da discussão #354 não declaram licença: entram com crédito, D262). Cada adaptador segue a filosofia das placas: **v1.0** é o mínimo que funciona com as nossas placas (o PCB original, sem mudança, quando a conferência pino a pino com `tools/gerber_net.py` passar, como no C64 e no MSX) e **v1.1** traz os opcionais; adaptar só onde for preciso (por exemplo, os de 3,3 V no slot SNES de 5 V fixo) | **pendente** |
 | H-0, H-0b | Dispositivo falso na CLI Kotlin; `tools/gui_smoke.sh` | feito (D157, D161) |
 | H-1 | `save-convert` | feito (D163); qual operação cada emulador pede não foi conferido |
@@ -48,8 +48,9 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 
 ## O que falta sem placa
 
-- **F-20, sistemas restantes (10):** Casio Loopy, Capcom CPS3, Leapster (3,3 V), Little Jammer Pro (3,3 V), Pocket Challenge W, Satellaview e SF Memory como sistemas próprios (os cartuchos já são lidos pelo SNES, F-11), Super A'can, TI-99/4A, WonderSwan. Lista idêntica em `host/oscr_host/planned.py` e `PlannedSystems.kt` (`test_planned.py`). A máscara `systems()` do firmware tem 64 bits desde a D232: o próximo id é 41, e cabem até o 63.
+- **F-20, sistemas restantes (9):** Casio Loopy, Capcom CPS3, Leapster (3,3 V), Little Jammer Pro (3,3 V), Pocket Challenge W, Satellaview e SF Memory como sistemas próprios (os cartuchos já são lidos pelo SNES, F-11), Super A'can, TI-99/4A. Lista idêntica em `host/oscr_host/planned.py` e `PlannedSystems.kt` (`test_planned.py`). A máscara `systems()` do firmware tem 64 bits desde a D232: o próximo id é 42, e cabem até o 63.
 - **PC Engine, repro de HuCard (flash):** a função `flash` do núcleo (SST39SF0x0, MX29F0x0) espera sem limite de tempo (`flash_wait_status`) e pede botão e arquivo do SD; ligar ao `WRITE_ROM` com uma costura de espera limitada, como as das outras flashes (D267).
+- **WonderSwan, gravar o WonderWitch:** o `writeWitchOS` do núcleo (apaga quatro setores da MBM29DL400TC e grava o sistema operacional com a chave XOR do arquivo) espera sem limite de tempo (`fastProgramWitchFlash`, `eraseWitchFlashSector`) e lê o arquivo com `getSize`; ligar ao `WRITE_ROM` com espera limitada (D268).
 - **F-16, resto:** dois chips no mesmo cartucho e detectar o limite de 2 MiB pelo padrão de leitura (resto do MD-13).
 - **D-4** (acima).
 - Teste automático do diálogo de troca de firmware da GUI; dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).

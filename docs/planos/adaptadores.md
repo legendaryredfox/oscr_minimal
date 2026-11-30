@@ -3,7 +3,7 @@
 Um adaptador por sistema, na ordem em que entraram no firmware (D201 a D228). Cada seção diz como o núcleo do OSCR usa o barramento, a tensão, a fonte conferida, a tabela "sinal → pino do slot SNES → porta AVR → pino do conector" e o que falta conferir com o cartucho na mão. **Nenhum adaptador foi desenhado nem montado; nenhum núcleo rodou em hardware.**
 
 Regras que valem para todos:
-- Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). O VCC do slot SNES é **5 V fixo em todas as placas**: os sistemas de 3,3 V (Neo Geo Pocket, Supervision, Pokémon Mini e V.Smile) precisam de regulador próprio no adaptador, alimentado pelo 5 V do slot (27 e 58).
+- Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). O VCC do slot SNES é **5 V fixo em todas as placas**: os sistemas de 3,3 V (Neo Geo Pocket, Supervision, Pokémon Mini, V.Smile e WonderSwan) precisam de regulador próprio no adaptador, alimentado pelo 5 V do slot (27 e 58).
 - Cada tabela é conferida por `tools/check_adaptador_<sistema>.py` contra o quadro de pinagem no cabeçalho do núcleo, o pinmap e as portas que o código usa; o verificador lê só a sua seção (a âncora `adaptador-<chave>` antes de cada uma). Atari 5200 e 7800 usam `check_adaptador_atari.py`; Atari 8 bits e Lynx, `check_adaptador_atari8_lynx.py`.
 
 - [Adaptador do ColecoVision para o slot SNES (F-20, D204)](#adaptador-coleco)
@@ -33,6 +33,7 @@ Regras que valem para todos:
 - [Adaptador do Nintendo Virtual Boy para o slot SNES (F-20, D264)](#adaptador-vb)
 - [Adaptador do Mattel Intellivision para o slot SNES (F-20, D265)](#adaptador-intv)
 - [Adaptador do PC Engine / TurboGrafx-16 para o slot SNES (F-20, D267)](#adaptador-pce)
+- [Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)](#adaptador-ws)
 
 <a id="adaptador-coleco"></a>
 
@@ -1380,3 +1381,76 @@ Pinos fixos: +5V na posição 1 (slot 27 e 58, 5 V fixo); GND na 21 (slot 5 e 36
 - **Tamanho:** o `detect_rom_size` do núcleo acha 16, 32, 128, 256, 384, 512, 768 ou 1024 KB pelo espelhamento e reconhece o Street Fighter II' (2560 KB, com troca de banco), o Populous, o Dinoforce e a Super System Card 3.0; se o CRC32 não bater, `--prg 1024` força o tamanho, como no menu do OSCR.
 - **Tennokoe Bank:** a leitura e a gravação desligam as interrupções e destravam a RAM com a sequência do núcleo; nunca rodou.
 - **Repro de flash (HuCard regravável):** o núcleo tem a função `flash`, que este fork ainda não liga (espera sem limite de tempo e pede botão); fica para outro incremento.
+
+<a id="adaptador-ws"></a>
+
+## Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)
+
+O núcleo `WonderSwan.cpp` do OSCR (WonderSwan, WonderSwan Color e Benesse Pocket Challenge V2) usa o barramento do slot SNES com **dados de 16 bits**: o endereço de byte sai por PF (A-1 a A6), PK (A7 a A14) e PL0 a PL3 (A15 a A18), D0 a D7 entram por PC e **D8 a D15 por PA** (as linhas PA0 a PA7 do slot, que no SNES são o barramento B). Os controles: **/RST** no PH0, **/CART** no PH3, **/MMC** no PH4 (acesso às portas do MMC, com /CART baixo junto), **/WE** no PH5, **/OE** no PH6, **CLK** no PE5 (o núcleo gera os 384 kHz do console em software, `pulseCLK`), **/IO** no PE4 (entrada com pull-up; o MMC de 2003 responde nele durante o destrave) e **INT** no PG5 (entrada com pull-up, alarme do relógio). PL4 a PL7 saem do `cartOn` como saídas (em nível baixo, pelo `PORTL = (addr >> 16) & 0x0F`) e **não chegam ao cartucho**. O cartucho tem MMC: o `cartOn` faz o destrave do MMC2003 e confere o cabeçalho do fim da ROM antes de qualquer leitura; a ROM é lida em bancos de 64 KB pela porta `$C2`, a SRAM em bancos de 64 KB pela porta `$C1` (8 bits, em D0 a D7) e a EEPROM serial pelas portas `$C4` a `$C8` do MMC.
+
+**CLK no PE5:** o upstream novo usa o PE3 se `OPTION_WS_ADAPTER_V2` não estiver definida, e o `config.d` dele nunca a define; o `Config.h` legado a liga no HW4 e no HW5 ("USE PE5 as CLK"). O slot SNES das placas daqui (como o do HW5) tem o PE5 no pino 33 e não tem o PE3: o fork usa o PE5 (D268).
+
+### Tensão: 3,3 V (mesmo problema do Neo Geo Pocket, do Supervision, do Pokémon Mini e do V.Smile)
+
+O núcleo pede 3,3 V (`setVoltage(k3V3)`) e o quadro do cartucho rotula C24 e C25 como "VDD (+3.3v)". O VCC do slot SNES é **5 V fixo em todas as placas**: ligar o VDD do cartucho direto a ele pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado a C24 e C25. Os sinais do Mega são de 5 V em qualquer caso (D140), como anotado para o Neo Geo Pocket.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge pinout, 48P 1.25mm pitch connector" no começo de `firmware/oscr/src/cores/WonderSwan.cpp` (igual ao do `WS.ino` legado), com os controles tirados do próprio código: `cartOn` (direções e pull-ups), `writeBytePort`/`readBytePort` (`CART(PH3)`, `MMC(PH4)`, `WE(PH5)`, `OE(PH6)`), `unlockMMC2003` (`RST(PH0)`) e `readWord` (`PORTF`, `PORTK`, `PORTL & 0x0F`, `PINA << 8 | PINC`). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES); as placas `snes`, `16_bits` e `completa` têm os mesmos pinos 2, 32 e 33. Não abri o adaptador da comunidade (`ws` em `docs/historico/pesquisa-comunidade.md`, PR `sanni/cartreader#337`): a tabela vem só do núcleo e do pinmap, e o PCB dele entra na F-21. `python3 tools/check_adaptador_ws.py` confere o quadro, os controles no código, o CLK no PE5 e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (48P) |
+|---|---|---|---|
+| A-1 | 17 | PF0 | C26 |
+| A0 | 16 | PF1 | C27 |
+| A1 | 15 | PF2 | C28 |
+| A2 | 14 | PF3 | C29 |
+| A3 | 13 | PF4 | C13 |
+| A4 | 12 | PF5 | C12 |
+| A5 | 11 | PF6 | C11 |
+| A6 | 10 | PF7 | C10 |
+| A7 | 9 | PK0 | C6 |
+| A8 | 8 | PK1 | C5 |
+| A9 | 7 | PK2 | C3 |
+| A10 | 6 | PK3 | C4 |
+| A11 | 37 | PK4 | C9 |
+| A12 | 38 | PK5 | C7 |
+| A13 | 39 | PK6 | C8 |
+| A14 | 40 | PK7 | C2 |
+| A15 | 41 | PL0 | C33 |
+| A16 | 42 | PL1 | C32 |
+| A17 | 43 | PL2 | C31 |
+| A18 | 44 | PL3 | C30 |
+| D0 | 19 | PC0 | C23 |
+| D1 | 20 | PC1 | C22 |
+| D2 | 21 | PC2 | C21 |
+| D3 | 22 | PC3 | C20 |
+| D4 | 50 | PC4 | C19 |
+| D5 | 51 | PC5 | C18 |
+| D6 | 52 | PC6 | C17 |
+| D7 | 53 | PC7 | C16 |
+| D8 | 28 | PA0 | C34 |
+| D9 | 59 | PA1 | C35 |
+| D10 | 29 | PA2 | C36 |
+| D11 | 60 | PA3 | C37 |
+| D12 | 30 | PA4 | C38 |
+| D13 | 61 | PA5 | C39 |
+| D14 | 3 | PA6 | C15 |
+| D15 | 34 | PA7 | C14 |
+| /RST | 26 | PH0 | C40 |
+| /IO | 32 | PE4 | C41 |
+| /MMC | 18 | PH4 | C42 |
+| /OE | 23 | PH6 | C43 |
+| /WE | 54 | PH5 | C44 |
+| /CART | 49 | PH3 | C45 |
+| INT | 2 | PG5 | C46 |
+| CLK | 33 | PE5 | C47 |
+
+Pinos fixos do conector: VDD (3,3 V do LDO do adaptador, ver acima) no C24 e no C25; GND no C1 e no C48 (slot 5 e 36). Todos os 48 pinos têm ligação.
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 48 pinos a 1,25 mm (quadro do núcleo), o mesmo formato do Little Jammer, do Little Jammer Pro e do Pocket Challenge V2, **com outra ligação**: não use o adaptador de um no outro. Medir a borda do cartucho antes de escolher a peça e conferir de que lado fica o C1.
+- **Dados de 16 bits:** D8 a D15 vão para PA0 a PA7 (pinos 28, 59, 29, 60, 30, 61, 3 e 34 do slot), espalhados pelas duas fileiras; conferir a ordem com o multímetro antes do primeiro cartucho.
+- **Nível de 5 V nos sinais:** o cartucho é de 3,3 V e o Mega conduz 5 V (D140), como no Neo Geo Pocket; medir a corrente do LDO com o cartucho no primeiro teste.
+- **Sem cartucho** o `cartOn` tenta 32 vezes destravar o MMC e ler o cabeçalho e termina em erro: o `DETECT` dá `status` 1 e a leitura `ERRO 0x0003`.
+- **WonderWitch:** o núcleo reconhece o cartucho e o `readROM` confere o checksum só dos dois últimos bancos; a gravação do sistema operacional (`writeWitchOS`) não está ligada.

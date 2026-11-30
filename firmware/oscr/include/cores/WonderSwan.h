@@ -8,7 +8,7 @@
 #   include "syslibinc.h"
 #   include "common/Types.h"
 
-#   ifdef OPTION_WS_ADAPTER_V2
+#   if defined(OPTION_WS_ADAPTER_V2) || OSCR_DUMPER   // fork oscr_minimal: o Config.h legado liga OPTION_WS_ADAPTER_V2 no HW4 e no HW5, e o firmware novo não a define; o slot SNES do HW5 tem o PE5 (pino 33), não o PE3 (D268)
 #     define WS_CLK_BIT 5  // USE PE5 as CLK
 #   else
 #     define WS_CLK_BIT 3  // USE PE3 as CLK

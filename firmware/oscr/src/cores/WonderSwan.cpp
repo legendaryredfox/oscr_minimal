@@ -180,11 +180,20 @@ namespace OSCR::Cores::WonderSwan
     //  if (!unlockMMC2003())
     //    OSCR::UI::fatalError(F("Can't initial MMC"));
 
+# if OSCR_DUMPER   // fork oscr_minimal: com o slot vazio (ou o cabeçalho inválido) o laço original não termina; 32 tentativas e erro fatal (D268)
+    for (uint8_t t = 0; ; t++)
+    {
+      unlockMMC2003();
+      if (headerCheck()) break;
+      if (t >= 31) OSCR::UI::fatalError(FS(OSCR::Strings::Errors::TimedOut));
+    }
+# else
     do
     {
       unlockMMC2003();
     }
     while (!headerCheck());
+# endif /* OSCR_DUMPER */
   }
 
   void cartOff()
@@ -367,11 +376,13 @@ namespace OSCR::Cores::WonderSwan
 
     snprintf_P(cartID, 5, PSTR("%c%02X"), (romType ? 'C' : '0'), OSCR::Storage::Shared::buffer[8]);
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há a base `ws-mappers` no cartão SD (o ponteiro do banco é nulo); o nome fica com o código da empresa em hexadecimal, como no OSCR quando o código não está na base (D268)
     if (OSCR::Databases::Basic::matchMapper(OSCR::Storage::Shared::buffer[6]))
     {
       snprintf_P(fileName, 17, PSTR("%s%s"), mapperDetail->name, cartID);
     }
     else
+# endif /* !OSCR_DUMPER */
     {
       snprintf_P(fileName, 17, PSTR("%02X%s"), OSCR::Storage::Shared::buffer[6], cartID);
     }
@@ -570,7 +581,9 @@ namespace OSCR::Cores::WonderSwan
       OSCR::UI::print(FS(OSCR::Strings::Symbol::Arrow));
       OSCR::UI::printLine(FS(OSCR::Strings::Common::OK));
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D268)
       OSCR::Databases::Basic::matchCRC();
+# endif /* !OSCR_DUMPER */
     }
     else
     {
@@ -683,6 +696,10 @@ namespace OSCR::Cores::WonderSwan
     if (bank_size > 0x10000)
       bank_size = 0x10000;
 
+# if OSCR_DUMPER   // fork oscr_minimal: o `getCartInfo` termina com `cartOff`, que solta todos os pinos; sem `cartOn` o endereço não sai (o `readSRAM` liga e desliga) (D268)
+    cartOn();
+# endif /* OSCR_DUMPER */
+
     //dataOut();
 
     do
@@ -731,6 +748,10 @@ namespace OSCR::Cores::WonderSwan
       }
     }
     while (++bank < end_bank);
+
+# if OSCR_DUMPER
+    cartOff();
+# endif /* OSCR_DUMPER */
 
     OSCR::Storage::Shared::close();
 
@@ -798,6 +819,11 @@ namespace OSCR::Cores::WonderSwan
 
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Writing));
 
+# if OSCR_DUMPER   // fork oscr_minimal: como no `writeSRAM`, os pinos estão soltos depois do `getCartInfo`; o `unprotectEEPROM` repete o que o `getCartInfo` faz logo depois do `cartOn` (D268)
+    cartOn();
+    unprotectEEPROM();
+# endif /* OSCR_DUMPER */
+
     for (uint32_t i = 0; i < eepromSize; i += bufSize)
     {
       OSCR::Storage::Shared::readBuffer(bufSize);
@@ -818,15 +844,31 @@ namespace OSCR::Cores::WonderSwan
 
         //dataIn();
 
+# if OSCR_DUMPER   // fork oscr_minimal: sem EEPROM (ou sem o MMC respondendo) o bit de pronto nunca sobe e o laço original não termina; 128 pulsos são ~0,33 ms a 384 kHz, 300 voltas passam dos 10 ms do ciclo de escrita das 93Cx6 (D268)
+        uint16_t tries = 0;
+        do
+        {
+          pulseCLK(128);
+          if (++tries > 300) OSCR::UI::fatalError(FS(OSCR::Strings::Errors::TimedOut));
+        }
+        while ((readBytePort(0xC8) & 0x02) == 0x00);
+# else
         do
         {
           pulseCLK(128);
         }
         while ((readBytePort(0xC8) & 0x02) == 0x00);
+# endif /* OSCR_DUMPER */
       }
     }
 
     OSCR::UI::printLine(FS(OSCR::Strings::Common::DONE));
+
+# if OSCR_DUMPER   // fork oscr_minimal: a conferência abaixo relê o arquivo, e o fluxo não volta ao começo (o buffer velho daria erro falso): o PC relê o save e compara (D268)
+    cartOff();
+    OSCR::Storage::Shared::close();
+    return;
+# endif /* OSCR_DUMPER */
 
     OSCR::UI::printSync(FS(OSCR::Strings::Status::Verifying));
 
