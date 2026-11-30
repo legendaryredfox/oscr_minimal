@@ -36,6 +36,11 @@ namespace OSCR::Cores::PocketChallengeW
   void switchBank(int bank);
   void readSRAM();
   void writeSRAM();
+#   if OSCR_DUMPER
+  // fork oscr_minimal (D269): a sondagem do dumper lê os primeiros bytes e quer saber se o `check_multi` achou um multi-pack
+  uint8_t read_rom_byte(uint32_t address);
+  extern bool multipack;
+#   endif /* OSCR_DUMPER */
 } /* namespace OSCR::Cores::PocketChallengeW */
 
 # endif /* HAS_PCW */

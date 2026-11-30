@@ -34,6 +34,7 @@ Regras que valem para todos:
 - [Adaptador do Mattel Intellivision para o slot SNES (F-20, D265)](#adaptador-intv)
 - [Adaptador do PC Engine / TurboGrafx-16 para o slot SNES (F-20, D267)](#adaptador-pce)
 - [Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)](#adaptador-ws)
+- [Adaptador do Benesse Pocket Challenge W para o slot SNES (F-20, D269)](#adaptador-pcw)
 
 <a id="adaptador-coleco"></a>
 
@@ -1454,3 +1455,52 @@ Pinos fixos do conector: VDD (3,3 V do LDO do adaptador, ver acima) no C24 e no 
 - **Nível de 5 V nos sinais:** o cartucho é de 3,3 V e o Mega conduz 5 V (D140), como no Neo Geo Pocket; medir a corrente do LDO com o cartucho no primeiro teste.
 - **Sem cartucho** o `cartOn` tenta 32 vezes destravar o MMC e ler o cabeçalho e termina em erro: o `DETECT` dá `status` 1 e a leitura `ERRO 0x0003`.
 - **WonderWitch:** o núcleo reconhece o cartucho e o `readROM` confere o checksum só dos dois últimos bancos; a gravação do sistema operacional (`writeWitchOS`) não está ligada.
+
+<a id="adaptador-pcw"></a>
+
+## Adaptador do Benesse Pocket Challenge W para o slot SNES (F-20, D269)
+
+O núcleo `PocketChallengeW.cpp` do OSCR usa o barramento do slot SNES com o **endereço baixo multiplexado**: o `read_rom_byte` põe A16 a A21 em PL0 a PL5 e A8 a A15 em PK, põe A0 a A7 em PC com **LE** (PH0) alto e baixa o LE (o HC573 do cartucho trava o byte baixo); depois baixa **OE** (PH6), solta PC como entrada com pull-up, espera 5 µs e lê D0 a D7 em PC. As entradas **1A** (PH3) e **1B** (PH4) vão à porta NAND 7W00F do cartucho: as duas altas = ROM; 1A baixo = SRAM (LH5164A); 1B baixo = RAM interna e I/O da CPU, onde o multi-pack troca o banco (escrita em $FFFF). **WE** (PH5) grava a SRAM e o registrador de banco. `PH1` e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**; PL6, PL7 e PA também não. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo, sem regulador no adaptador). O tamanho o núcleo acha sozinho: o `check_multi` lê os valores de troca de banco em $3FFA a $3FFF (multi-pack de etiqueta amarela, 2 ou 4 MB) e o `detect_rom_size` procura o espelho em 1 ou 2 MB (single-pack de 1, 2 ou 4 MB).
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 38P 1.27mm pitch connector" no começo de `firmware/oscr/src/cores/PocketChallengeW.cpp` e a lista "CONTROL PINS" logo abaixo (LE no RST, 1A no /CS, 1B no /IRQ, WE no /WR e OE no /RD do slot SNES). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). Não vi desenho de adaptador da comunidade para o Pocket Challenge W: a tabela vem só do núcleo e do pinmap. `python3 tools/check_adaptador_pcw.py` confere o quadro, a lista de controles, o `read_rom_byte` do núcleo e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do conector (38P) |
+|---|---|---|---|
+| AD0 | 19 | PC0 | 3 |
+| AD1 | 20 | PC1 | 4 |
+| AD2 | 21 | PC2 | 5 |
+| AD3 | 22 | PC3 | 6 |
+| AD4 | 50 | PC4 | 7 |
+| AD5 | 51 | PC5 | 8 |
+| AD6 | 52 | PC6 | 9 |
+| AD7 | 53 | PC7 | 10 |
+| A8 | 9 | PK0 | 11 |
+| A9 | 8 | PK1 | 12 |
+| A10 | 7 | PK2 | 13 |
+| A11 | 6 | PK3 | 14 |
+| A12 | 37 | PK4 | 15 |
+| A13 | 38 | PK5 | 16 |
+| A14 | 39 | PK6 | 17 |
+| A15 | 40 | PK7 | 18 |
+| A16 | 41 | PL0 | 19 |
+| A17 | 42 | PL1 | 20 |
+| A18 | 43 | PL2 | 21 |
+| A19 | 44 | PL3 | 22 |
+| A20 | 45 | PL4 | 23 |
+| A21 | 46 | PL5 | 24 |
+| 1B | 18 | PH4 | 26 |
+| 1A | 49 | PH3 | 27 |
+| OE | 23 | PH6 | 28 |
+| WE | 54 | PH5 | 29 |
+| LE | 26 | PH0 | 30 |
+
+Pinos fixos do conector: VCC no 1 e no 33 (slot 27 e 58, 5 V fixo), GND no 2 e no 34 (slot 5 e 36). Sem ligação: 25, 31, 32 e 35 a 38 (NC no quadro; 25, 31 e 32 são pinos da CPU do console, 36 e 37 o VCC da CPU e o GND do console).
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 38 pinos a 1,27 mm (quadro do núcleo); medir a borda do cartucho e conferir de que lado fica o pino 1 (o quadro desenha o lado de cima do cartucho à esquerda e a borda à direita).
+- **SRAM:** o núcleo lê e grava sempre 32 KB (0 a $7FFF), mas a LH5164A é de 8 KB (64 Kbit): o arquivo pode vir com o mesmo conteúdo quatro vezes. O cartucho não diz se tem SRAM.
+- **Multi-pack:** valores de troca de banco que o núcleo não conhece (fora de $28/$2E e $20/$31) viram 4 MB com aviso, como no OSCR; conferir o CRC32 com a base `pcw.json` (80 jogos).
+- A sondagem do firmware (32 bytes de 0 com o `read_rom_byte` do núcleo) só separa slot vazio de cartucho.

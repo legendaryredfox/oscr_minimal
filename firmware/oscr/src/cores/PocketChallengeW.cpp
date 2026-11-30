@@ -472,8 +472,10 @@ namespace OSCR::Cores::PocketChallengeW
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D269)
     // Compare CRC32 to database and rename ROM if found
     OSCR::Databases::Basic::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   //******************************************
@@ -630,8 +632,10 @@ namespace OSCR::Cores::PocketChallengeW
     // Reset Bank
     switchBank(0);
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D269)
     // Compare CRC32 to database and rename ROM if found
     OSCR::Databases::Basic::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   //******************************************
@@ -670,6 +674,10 @@ namespace OSCR::Cores::PocketChallengeW
 
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Writing));
 
+# if OSCR_DUMPER   // fork oscr_minimal: o menu só liga o barramento no `check_multi` e no `readSRAM`, e o `readSRAM` termina com `cartOff` (pinos soltos); sem `cartOn` o endereço não sai (D269)
+    cartOn();
+# endif /* OSCR_DUMPER */
+
     read_setup();
 
     for (uint16_t address = 0x0; address < 0x8000; address += 512) // 32K
@@ -683,6 +691,12 @@ namespace OSCR::Cores::PocketChallengeW
     }
 
     OSCR::UI::printLine(FS(OSCR::Strings::Common::DONE));
+
+# if OSCR_DUMPER   // fork oscr_minimal: a conferência abaixo relê o arquivo, e o fluxo não volta ao começo (cada `read` daria -1 e 32768 erros falsos): o PC relê o save e compara (D269)
+    cartOff();
+    OSCR::Storage::Shared::close();
+    return;
+# endif /* OSCR_DUMPER */
 
     writeErrors = 0;
 

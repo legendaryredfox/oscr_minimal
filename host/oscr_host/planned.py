@@ -9,7 +9,6 @@ PLANNED: tuple[tuple[str, str], ...] = (
     ("loopy", "Casio Loopy"),
     ("cps3", "Capcom CPS3"), ("leapster", "Leapster"),
     ("jammerpro", "Little Jammer Pro"),
-    ("pcw", "Pocket Challenge W"),
     ("satellaview", "Satellaview (BS-X)"), ("sfm", "SF Memory"),
     ("supercan", "Super A'can"),
     ("ti99", "TI-99/4A"),
