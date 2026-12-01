@@ -36,6 +36,9 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | H-4 | `tools/check_adaptadores.py` (adaptadores de 3,3 V da comunidade) | feito (D172), sem cruzar pino a pino |
 | H-5 | Paridade dos guias nos 4 idiomas (`test_guia_sync.py`) | feito (D161) |
 | H-6, H-7 | Instalador com as imagens do firmware e o avrdude; `.deb` e AppImage | feito em parte (D169): `.deb` gerado e nunca instalado; dmg e msi só com CI |
+| H-8 | GUI: ler ROM de um sistema com cartucho de outro (relato do usuário, 2026-12-01: fita de SNES no slot, leitura de Mega Drive pedida por engano) termina oferecendo salvar um `.md`. O `actDumpRom` (`gui/desktopApp/src/main/kotlin/oscr/Main.kt`) não roda `DETECT` antes do `DUMP_ROM`, e a extensão sai só do sistema escolhido (`system.ext`); o checksum errado aparece no log, mas o diálogo de salvar abre igual. Conferir também a CLI (Kotlin e Python) | **pendente** (registrado, sem correção) |
+| H-9 | Mega Drive: aceitar `.bin` além de `.md` na GUI e nas duas CLIs (salvar com `.bin` por escolha do usuário e reconhecer `.bin` de Mega Drive na entrada: `save-convert`, `rom-write`, base de dados; hoje `host/oscr_host/cli/cmd_db.py` `_EXT_SYSTEM` só conhece `.md`, `.gen` e `.smd`). Cuidado: `.bin` já é a extensão do programador de flash e de vários sistemas da F-20, então não dá para deduzir o sistema só pela extensão | **pendente** |
+| H-10 | Conferir a função da GUI de identificar o chip de flash (botão `FP_ID` do programador de flash, sistema 7, barramentos `8`, `plcc32`, `16`, `eprom` e `md`; `FlashProg` em `gui/shared/src/commonMain/kotlin/oscr/RomImage.kt`): fluxo, mensagens e resultado contra a CLI, primeiro no `--simulate` e depois com chip real | **pendente** |
 | K-1, K-2, K-4 | `tools/check_all_boards.py`; ligações abertas; resumo das placas no `CLAUDE.md` | feito (D161) |
 | K-3 | Corrente do U3 com GBA e N64 | estimativa (D171, `docs/historico/pesquisas-2026-11.md#estimativa-corrente-u3`); medir na bancada |
 | K-5 | Área livre sobre o USB-B do Mega: R1.1 (LED) e, na `16_bits` e na `snes`, R2.1 (**+5V**) ficam sobre a carcaça do USB-B (GND); na `megadrive` e na `megadrive_sms`, C4.1 (5V) também. Eram 16 das 22 versões (D238). **Feito na `famicom_nes` v1.0 e v1.1** (R1 movido, D251) **e na `16_bits` v1.0** (R1 e R2 movidos, D253; a v1.2 e a v1.3 continuam com o defeito) e a verificação já está no `tools/check_all_boards.py` (`tools/check_usb_mega.py`: erro nas placas livres, aviso nas de `K5_PENDENTE`). Faltam `16_bits` v1.2 e v1.3, `8_bits`, `famicom`, `megadrive`, `megadrive_sms`, `n64`, `nes`, `snes` | **pendente** (parcial) |
@@ -53,6 +56,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **WonderSwan, gravar o WonderWitch:** o `writeWitchOS` do núcleo (apaga quatro setores da MBM29DL400TC e grava o sistema operacional com a chave XOR do arquivo) espera sem limite de tempo (`fastProgramWitchFlash`, `eraseWitchFlashSector`) e lê o arquivo com `getSize`; ligar ao `WRITE_ROM` com espera limitada (D268).
 - **F-16, resto:** dois chips no mesmo cartucho e detectar o limite de 2 MiB pelo padrão de leitura (resto do MD-13).
 - **D-4** (acima).
+- **H-8, H-9 e H-10** (acima): extensão errada quando o cartucho não é do sistema pedido, `.bin` para o Mega Drive e conferência da identificação do chip de flash na GUI.
 - Teste automático do diálogo de troca de firmware da GUI; dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
 
 ## Só com hardware, cartucho, medição, pessoa ou CI
