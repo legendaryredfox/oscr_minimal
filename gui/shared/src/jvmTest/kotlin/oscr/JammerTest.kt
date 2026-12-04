@@ -21,7 +21,6 @@ class JammerTest {
 
     @Test fun saiuDosPlanejados() {
         assertFalse(PLANNED_SYSTEMS.any { it.key == "jammer" })
-        assertTrue(PLANNED_SYSTEMS.any { it.key == "jammerpro" })
     }
 
     @Test fun opcoesEComAdaptador() {

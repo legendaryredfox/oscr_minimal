@@ -25,7 +25,6 @@ def test_id_e_extensao():
 def test_saiu_dos_planejados():
     assert "jammer" not in {k for k, _ in PLANNED}
     assert "jammer" not in NEEDS_3V3
-    assert "jammerpro" in {k for k, _ in PLANNED}
 
 
 def test_opcao_de_tamanho():

@@ -1097,6 +1097,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             if (stub == null && system == CartSystem.VB) Callout(t(S.VB_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.WS) Callout(t(S.WS_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.PCW) Callout(t(S.PCW_HINT), Tone.INFO)
+            if (stub == null && system == CartSystem.JAMMERPRO) Callout(t(S.JAMMERPRO_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.VIC20) {
                 Callout(t(S.VIC20_HINT), Tone.INFO)
                 LabeledField(t(S.VIC20_MAP)) {

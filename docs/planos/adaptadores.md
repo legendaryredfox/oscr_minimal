@@ -1504,3 +1504,63 @@ Pinos fixos do conector: VCC no 1 e no 33 (slot 27 e 58, 5 V fixo), GND no 2 e n
 - **SRAM:** o núcleo lê e grava sempre 32 KB (0 a $7FFF), mas a LH5164A é de 8 KB (64 Kbit): o arquivo pode vir com o mesmo conteúdo quatro vezes. O cartucho não diz se tem SRAM.
 - **Multi-pack:** valores de troca de banco que o núcleo não conhece (fora de $28/$2E e $20/$31) viram 4 MB com aviso, como no OSCR; conferir o CRC32 com a base `pcw.json` (80 jogos).
 - A sondagem do firmware (32 bytes de 0 com o `read_rom_byte` do núcleo) só separa slot vazio de cartucho.
+
+<a id="adaptador-jammerpro"></a>
+
+## Adaptador do Bandai Little Jammer Pro para o slot SNES (F-20, D272)
+
+O núcleo `LittleJammerPro.cpp` do OSCR lê duas flashes SPI do cartucho (U1 e U2: MX25L4005, MX25L1605, MX25L3205 ou MX25L6405) sem barramento de endereço: cada chip tem /CS, SI (comando e endereço, um bit por vez) e oito saídas PO0 a PO7, e os dois dividem o **SCLK**, que o núcleo pulsa por software. O `readROM` manda o RDID (0x9F) em modo serial e lê a resposta no SO (PO7); se o chip não responde, manda 0x55 (modo paralelo) e lê o ID pelas oito saídas. Depois lê U1 e então U2 num arquivo só: o MX25L4005 em modo serial (512 KB, um bit por pulso no SO), os outros em modo paralelo (2, 4 ou 8 MB, um byte por pulso). O U1 entra por **PF** (as linhas A0 a A7 do slot SNES) e o U2 por **PC** (D0 a D7). Controles do U1: /CS no PK0, SI no PK1, WP#/ACC no PK2 e HOLD# no PH4; do U2: HOLD# no PH0, SI no PH3, WP#/ACC no PH5 e /CS no PH6. S1 a S4 (PK4 a PK7, entradas com pull-up) são ligados ao GND no cartucho e o núcleo não os lê. HOLD# e WP#/ACC ficam altos (o cartucho tem pull-up no HOLD# e pull-down no WP#). `PK3`, `TIME` (PJ0), PL e PA1 a PA7 saem do `cartOn` como saídas altas e **não chegam ao cartucho**.
+
+### Achado: o SCLK do núcleo não chega ao slot SNES (D272)
+
+O núcleo pulsa o SCLK no **PH1** ("SCLK(PH1) - SNES CPUCLK"), e o adaptador da comunidade liga os quatro pinos de SCLK do conector (6, 7, 27 e 28) ao **pino 57** do slot SNES. Aqui o pino 57 é o `CPU_Clock_57`, ligado ao **CLK1 do Si5351** (`boards/16_and_8_bits/docs/pinmap.md`), e o PH1 só está nos slots Mega Drive (B19) e GBA (pino 2), como no HW5 (no esquema do HW5 o D16 vai só ao J3.29 e ao slot GBA; o CLK1 vai ao J4.31). É o mesmo caso do `/OE` do Vectrex (D205), mas aqui o sinal não é fixo: sem ele nada é lido. **Decisão do usuário (2026-12-04): o fork pulsa o SCLK no PA0** (pino 28 do slot SNES, uma das linhas de dados altas que este núcleo deixa sem uso), sob `#if OSCR_DUMPER` (macros `SCLK_LOW`, `SCLK_HIGH` e `SCLK_TOGGLE` do núcleo). O adaptador daqui liga os pinos 6, 7, 27 e 28 do conector ao pino 28 do slot; **o pino 57 fica sem ligação**. O adaptador da comunidade não serve nas placas daqui sem cortar a trilha do pino 57 e ligar um fio ao 28 (e também lhe falta o regulador, ver abaixo).
+
+### Tensão: 3,3 V (mesmo problema do Neo Geo Pocket, do Supervision, do Pokémon Mini, do V.Smile e do WonderSwan)
+
+O núcleo pede 3,3 V (`setVoltage(k3V3)`) e o quadro do cartucho rotula os quatro VCC como "VCC (+3V)". O VCC do slot SNES é **5 V fixo em todas as placas**: ligar os VCC do cartucho direto a ele pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado aos pinos 23 a 26 do conector. O adaptador da comunidade liga esses pinos direto ao 27 e ao 58 (o HW5 põe 3,3 V ali pelo VSelect). Os sinais do Mega são de 5 V em qualquer caso (D140), como anotado para o Neo Geo Pocket; as MX25L não toleram 5 V nas entradas pela folha de dados, então este é o adaptador de 3,3 V com mais risco: medir antes do primeiro cartucho.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 48P 1.25mm pitch connector" no começo de `firmware/oscr/src/cores/LittleJammerPro.cpp` (um pino por linha, do lado esquerdo ao direito) e a lista "CONTROL PINS" e "DATA PINS" logo abaixo. O formato é o do WonderSwan, do Pocket Challenge V2 e do Little Jammer, **com outra ligação**: não use o adaptador de um no outro. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). **Cruzada com o PCB da comunidade** (`jammerpro` em `docs/historico/pesquisa-comunidade.md`, `Bandai.Little.Jammer.Pro.Adapter.zip`, SHA-256 `8b3f593c886f2c45c860e79177599217e7d5cde41f250d7e80febacab6acef21`; gerbers `littlejammerpro.GTL` e `.GBL` lidos com `tools/gerber_net.py`, aberturas 10 e 11): todas as ligações batem, menos o SCLK (57 lá, 28 aqui) e o VCC (5 V direto lá, LDO aqui). O conector desse PCB é o de um WonderSwan desmontado ("Cart Connector Info.txt"). `python3 tools/check_adaptador_jammerpro.py` confere o quadro, as listas de controle e dados, o SCLK do fork e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pinos do conector (48P) |
+|---|---|---|---|
+| U1_WP#/ACC | 7 | PK2 | 5 |
+| SCLK | 28 | PA0 | 6, 7, 27, 28 |
+| U1_SI | 8 | PK1 | 8, 9 |
+| U1_SO/PO7 | 10 | PF7 | 10, 11 |
+| U1_PO6 | 11 | PF6 | 12 |
+| U1_PO5 | 12 | PF5 | 13 |
+| U1_PO4 | 13 | PF4 | 14 |
+| U1_PO3 | 14 | PF3 | 15 |
+| U1_PO2 | 15 | PF2 | 16 |
+| U1_PO1 | 16 | PF1 | 17 |
+| U1_PO0 | 17 | PF0 | 18 |
+| U1_CS# | 9 | PK0 | 19, 20 |
+| U1_HOLD# | 18 | PH4 | 21, 22 |
+| U2_SI | 49 | PH3 | 29, 30 |
+| U2_SO/PO7 | 53 | PC7 | 31, 32 |
+| U2_PO6 | 52 | PC6 | 33 |
+| U2_PO5 | 51 | PC5 | 34 |
+| U2_PO4 | 50 | PC4 | 35 |
+| U2_PO3 | 22 | PC3 | 36 |
+| U2_PO2 | 21 | PC2 | 37 |
+| U2_PO1 | 20 | PC1 | 38 |
+| U2_PO0 | 19 | PC0 | 39 |
+| U2_CS# | 23 | PH6 | 40, 41 |
+| U2_HOLD# | 26 | PH0 | 42, 43 |
+| U2_WP#/ACC | 54 | PH5 | 44 |
+| S1 | 37 | PK4 | 3 |
+| S2 | 38 | PK5 | 4 |
+| S3 | 39 | PK6 | 45 |
+| S4 | 40 | PK7 | 46 |
+
+Pinos fixos do conector: VCC no 23, no 24, no 25 e no 26 (3,3 V do LDO do adaptador, ver acima); GND no 1, no 2, no 47 e no 48 (slot 5 e 36). Todos os 48 pinos têm ligação. Sem ligação no slot: o pino 57 (CLK1 do Si5351).
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 48 pinos a 1,25 mm (quadro do núcleo), o mesmo formato do WonderSwan; o da comunidade usa o conector tirado de um WonderSwan. Medir a borda do cartucho e conferir de que lado fica o pino 1.
+- **SCLK no PA0:** conferir com o multímetro que os pinos 6, 7, 27 e 28 do conector vão ao pino 28 do slot e que o 57 está solto.
+- **Nível de 5 V nos sinais:** o cartucho é de 3,3 V e o Mega conduz 5 V (D140); medir a corrente do LDO com o cartucho no primeiro teste.
+- **Tamanho:** o firmware acha os dois chips pelo ID antes de ler (o `DETECT` mostra o tamanho total, de 512 KB a 16 MB). Os cartuchos de teste do OSCR têm só um 25L1605 (2 MB) na PCB B1043-02A; a B1043-03B tem 25L4005 (512 KB) e 25L6405 (8 MB). Sem ID nos dois chips o `DETECT` dá `status` 1; só o U2 com ID dá `status` 4 e a leitura segue (2 MB do U1 pelo modo paralelo, como o OSCR, e depois o U2).
+- Não há base de jogos com CRC32 para o Little Jammer Pro: conferir lendo duas vezes (`dump --twice`).

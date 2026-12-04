@@ -101,6 +101,15 @@ namespace OSCR::Cores::LittleJammerPro
   #define CS1_HIGH  PORTK |= (1 << 0)
   #define CS2_LOW   PORTH &= ~(1 << 6)
   #define CS2_HIGH  PORTH |= (1 << 6)
+# if OSCR_DUMPER   // fork oscr_minimal (D272): o PH1 ("SNES CPUCLK") não chega ao slot SNES (o pino 57 é o CLK1 do Si5351, aqui e no HW5); o SCLK sai no PA0 (pino 28 do slot), que este núcleo não usa
+  #define SCLK_LOW    PORTA &= ~(1 << 0)
+  #define SCLK_HIGH   PORTA |= (1 << 0)
+  #define SCLK_TOGGLE PORTA ^= (1 << 0)
+# else
+  #define SCLK_LOW    PORTH &= ~(1 << 1)
+  #define SCLK_HIGH   PORTH |= (1 << 1)
+  #define SCLK_TOGGLE PORTH ^= (1 << 1)
+# endif /* OSCR_DUMPER */
 
   //******************************************
   // VARIABLES
@@ -228,7 +237,7 @@ namespace OSCR::Cores::LittleJammerPro
   {
     for (int i = 0; i < 8; i++)
     {
-      PORTH &= ~(1 << 1); // SCLK LOW
+      SCLK_LOW; // SCLK LOW
 
       if ((data >> 7) & 0x1) // Bit is HIGH
       {
@@ -239,7 +248,7 @@ namespace OSCR::Cores::LittleJammerPro
         PORTK &= ~(1 << 1); // U1_SI LOW;
       }
 
-      PORTH |= (1 << 1); // SCLK HIGH
+      SCLK_HIGH; // SCLK HIGH
 
       // rotate to the next bit
       data <<= 1;
@@ -250,7 +259,7 @@ namespace OSCR::Cores::LittleJammerPro
   {
     for (int i = 0; i < 8; i++)
     {
-      PORTH &= ~(1 << 1); // SCLK LOW
+      SCLK_LOW; // SCLK LOW
 
       if ((data >> 7) & 0x1) // Bit is HIGH
       {
@@ -261,7 +270,7 @@ namespace OSCR::Cores::LittleJammerPro
         PORTH &= ~(1 << 3); // U2_SI LOW;
       }
 
-      PORTH |= (1 << 1); // SCLK HIGH
+      SCLK_HIGH; // SCLK HIGH
 
       // rotate to the next bit
       data <<= 1;
@@ -415,7 +424,7 @@ namespace OSCR::Cores::LittleJammerPro
     for (uint16_t i = 0; i < (times * 2); i++)
     {
       // Switch the clock pin to 0 if it's 1 and 0 if it's 1
-      PORTH ^= (1 << 1);
+      SCLK_TOGGLE;
       // without the delay the clock pulse would be 1.5us and 666kHz
       //__asm__("nop\n\t""nop\n\t""nop\n\t""nop\n\t"));
     }
@@ -519,7 +528,11 @@ namespace OSCR::Cores::LittleJammerPro
 
     // Flash ID
     OSCR::UI::printLabel(OSCR::Strings::Common::ID);
+# if OSCR_DUMPER   // fork oscr_minimal: o upstream guardava o ID do U2 em `flash1size`: o U2 em modo paralelo nunca era lido e o tamanho do U1 era trocado pelo do U2 (D272)
+    flash2size = deviceID(id1, id2);
+# else
     flash1size = deviceID(id1, id2);
+# endif /* OSCR_DUMPER */
 
     OSCR::UI::update();
   }
@@ -678,8 +691,42 @@ namespace OSCR::Cores::LittleJammerPro
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D272)
     OSCR::Databases::Standard::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
+
+# if OSCR_DUMPER
+  // fork oscr_minimal (D272): só a identificação dos dois chips, igual ao começo do `readROM` acima (liga o cartucho; quem chama desliga).
+  // O DETECT e a sondagem do dumper precisam do tamanho antes de ler, e o `readROM` só o acha no meio da leitura.
+  void identify()
+  {
+    cartOn();
+
+    flash1size = 0;
+    flash2size = 0;
+
+    readSerialID_U1();
+
+    if (!flash1size)
+    {
+      CS1_LOW; // U1 LOW
+      sendSerial_U1(0x55); // Parallel Mode
+      CS1_HIGH; // U1 HIGH
+      readID_U1(); // Read ID using Parallel Mode
+    }
+
+    readSerialID_U2();
+
+    if (!flash2size)
+    {
+      CS2_LOW; // U2 LOW
+      sendSerial_U2(0x55); // Parallel Mode
+      CS2_HIGH; // U2 HIGH
+      readID_U2(); // Read ID using Parallel Mode
+    }
+  }
+# endif /* OSCR_DUMPER */
 } /* namespace OSCR::Cores::LittleJammerPro */
 
 #endif /* HAS_LJPRO */
