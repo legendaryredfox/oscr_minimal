@@ -26,6 +26,8 @@ def cmd_detect(args) -> int:
         args.system = found[0]
         if not args.json:
             print(tr("auto.found", system=args.system), file=sys.stderr)
+            if found[1]["status"] != 0:                   # candidato fraco (H-11)
+                print(tr("auto.weak"), file=sys.stderr)
     if args.system == "gbsmart":                           # D249: lista os jogos do Game Menu (um DETECT por índice); o índice escolhido vai no --mapper do dump e do save
         try:
             games = GBS.list_games(lambda sid, n: c.detect(sid, n, 0, 0))
@@ -52,7 +54,7 @@ def cmd_detect(args) -> int:
         flash = md_flash_chip(c, info)
     status = {k: tr(f"detect.status.{k}") for k in range(6)}
     lines = [f"{P.SYSTEM_BY_ID.get(r['system'], r['system'])}: {status.get(r['status'], r['status'])}"]
-    if r["status"] == 0:
+    if r["status"] == 0 or (r["status"] == 4 and r["rom_size"]):  # status 4 com tamanho: o firmware leu o cabeçalho (MD sem "SEGA", H-11)
         lines.append(tr("detect.title_line", name=r["name"] or tr("detect.unknown_title"), rom=r["rom_size"], save=r["save_size"]))
     if r.get("n64"):
         n = r["n64"]
@@ -65,7 +67,7 @@ def cmd_detect(args) -> int:
            **({"flash_chip": flash} if getattr(args, "flash_id", False) else {})}
     if not args.json and ui.fancy():                       # terminal: o cartucho desenhado ao lado dos dados
         fields = []
-        if r["status"] == 0:
+        if r["status"] == 0 or (r["status"] == 4 and r["rom_size"]):
             fields = [(tr("detect.field_title"), r["name"] or tr("detect.unknown_title")), ("ROM", f"{r['rom_size']} bytes"), (tr("detect.field_save"), f"{r['save_size']} bytes")]
         if getattr(args, "flash_id", False):
             fields.append((tr("detect.field_chip"), md_chip_line(flash).split(": ", 1)[-1]))

@@ -35,7 +35,7 @@ internal fun cmdDetect(io: CliIo, a0: Args): Int {
         lines += Msg.t("detect.title_line", "name" to (g?.name ?: n64.header.title).ifEmpty { Msg.t("detect.unknown_title") }, "rom" to (g?.let { it.sizeMb.toLong() shl 20 } ?: 0L), "save" to (g?.saveBytes ?: 0L))
         lines += if (g != null) Msg.t("n64.game_line", "crc1" to n64.crc1Hex, "gid" to n64.header.gameId) else Msg.t("n64.unknown_game", "crc1" to n64.crc1Hex, "gid" to n64.header.gameId)
         if (g != null && n64.ambiguous) lines += Msg.t("n64.ambiguous", "n" to (n64.others + 1))
-    } else if (r.status == 0) lines += Msg.t("detect.title_line", "name" to r.name.ifEmpty { Msg.t("detect.unknown_title") }, "rom" to r.romSize, "save" to r.saveSize)
+    } else if (r.status == 0 || (r.status == 4 && r.romSize > 0)) lines += Msg.t("detect.title_line", "name" to r.name.ifEmpty { Msg.t("detect.unknown_title") }, "rom" to r.romSize, "save" to r.saveSize)
     if (wantChip) lines += "  " + mdChipLine(chip)
     val json = linkedMapOf<String, Any?>("ok" to (r.status == 0), "system" to r.system, "status" to r.status, "rom_size" to r.romSize, "save_size" to r.saveSize,
         "save_type" to r.saveType, "name" to r.name, "status_text" to text)

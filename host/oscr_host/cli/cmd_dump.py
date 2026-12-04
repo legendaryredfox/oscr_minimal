@@ -76,6 +76,8 @@ def cmd_dump(args) -> int:
         args.system, sid = found[0], P.SYSTEMS[found[0]][0]
         if not args.json:
             print(tr("auto.found", system=args.system), file=sys.stderr)
+            if found[1]["status"] != 0:                   # candidato fraco (H-11)
+                print(tr("auto.weak"), file=sys.stderr)
     title = ""
     acc = getattr(args, "accessory", None)
     if acc:

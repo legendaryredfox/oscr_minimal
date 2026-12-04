@@ -64,6 +64,8 @@ def cmd_save_read(args) -> int:
         args.system = found[0]
         if not args.json:
             print(tr("auto.found", system=args.system), file=sys.stderr)
+            if found[1]["status"] != 0:                   # candidato fraco (H-11)
+                print(tr("auto.weak"), file=sys.stderr)
     if args.system == "n64":
         try:
             args.mapper = _n64_save_type(c, args)

@@ -18,6 +18,19 @@ class AutoDetectTest {
         assertEquals(CartSystem.NES, AUTO_ORDER.last())                          // o NES por último: o DETECT dele aceita quase qualquer dado
     }
 
+    @Test fun mdSemSegaECandidatoFraco() {                                      // H-11: igual a test_auto_md_sem_sega_e_candidato_fraco do host
+        fun pick(st: Map<CartSystem, Int>, sup: Set<Int>? = null): Pair<AutoFound?, List<CartSystem>> {
+            val calls = mutableListOf<CartSystem>()
+            return autoPick(sup) { s -> calls += s; st[s] ?: 1 } to calls
+        }
+        val (a, ca) = pick(mapOf(CartSystem.MD to 4, CartSystem.SNES to 0, CartSystem.NES to 0))   // SNES no slot dele: o SNES ganha
+        assertEquals(AutoFound(CartSystem.SNES, false), a); assertFalse(CartSystem.NES in ca)
+        val (b, cb) = pick(mapOf(CartSystem.MD to 4, CartSystem.NES to 0))                         // pirata de MD: o NES não rouba
+        assertEquals(AutoFound(CartSystem.MD, true), b); assertEquals(CartSystem.SMS, cb.last())
+        assertEquals(AutoFound(CartSystem.MD, true), pick(mapOf(CartSystem.MD to 4), setOf(CartSystem.MD.id, CartSystem.SNES.id)).first)
+        assertNull(pick(mapOf(CartSystem.SNES to 4, CartSystem.GB to 4)).first)                     // status 4 de outro sistema não vale
+    }
+
     @Test fun semCartuchoSaiCom2() {
         val (code, out, _) = run("detect", "-s", "auto", "--simulate", "--json")
         assertEquals(2, code); assertTrue("no_cartridge" in out, out)

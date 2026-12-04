@@ -2183,7 +2183,12 @@ namespace OSCR::Dumper
 
         MD::bramSize = 0; MD::realtec = false;                 // o OSCR só liga; cartucho trocado sem reiniciar deixaria o estado do anterior (D179)
         bool floating = false;
-        bool ok = runCore([&floating] { MD::cartOn(); MD::dataIn(); floating = mdBusFloating(); MD::getCartInfo(); MD::cartOff(); });   // a sonda vem antes: depois do `getCartInfo` o cartucho KY deixa de dirigir o barramento
+        uint16_t mark[3] = { 0, 0, 0 };                        // $100, $102, $104: marca "SEGA" (H-11)
+        bool ok = runCore([&floating, &mark] {
+          MD::cartOn(); MD::dataIn(); floating = mdBusFloating();
+          for (uint8_t i = 0; i < 3; i++) mark[i] = MD::readWord(0x80 + i);
+          MD::getCartInfo(); MD::cartOff();
+        });   // a sonda e a marca vêm antes: depois do `getCartInfo` o cartucho KY deixa de dirigir o barramento
         if (ok && floating) { out.status = mdCartPinLow() ? 4 : 1; return; }   // D246: barramento solto = slot vazio (sem o /CART a v1.0 dava 128 KB "detectados")
 
         if (ok && OSCR::Dumper::MdExtra::bramSizeValid(MD::bramSize))      // RAM de backup do Sega CD (F-16, D179): não tem ROM de jogo, o save é a RAM
@@ -2200,7 +2205,7 @@ namespace OSCR::Dumper
         // Sem cabeçalho legível: se o /CART está baixo há cartucho (contato sujo ou mal encaixado): status 4 em vez de 1. Alto: como antes.
         if (!ok || OSCR::Cores::cartSize == 0 || OSCR::Cores::cartSize > 16777216UL) { out.status = mdCartPinLow() ? 4 : 1; return; }
 
-        out.status = 0;
+        out.status = OSCR::Dumper::MdExtra::hasSegaMark(mark) ? 0 : 4;   // H-11: sem "SEGA" = pirata sem cabeçalho padrão ou outro cartucho no barramento; os campos vêm assim mesmo
         out.rom_size = OSCR::Cores::cartSize + MD::lockonBytes();     // Sonic & Knuckles com jogo encaixado: o `readROM` do OSCR lê os dois (D180)
         out.save_size = OSCR::Cores::saveType == 4 ? MD::eepSize : OSCR::Cores::sramSize;
         out.save_type = OSCR::Cores::saveType;

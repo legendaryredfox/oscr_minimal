@@ -6,24 +6,40 @@ import oscr.*
 /**
  * Descobrir o sistema do cartucho no slot (P5, D160). Igual a host/oscr_host/autodetect.py: só leituras (o `DETECT` de cada sistema), N64, GBA, GB, Mega Drive, SNES e
  * Master System, e o NES por último (o `DETECT` dele aceita qualquer dado que não seja um valor só). Para no primeiro que responde "detectado". Só vale em detect, dump
- * e save-read; gravar exige o sistema explícito.
+ * e save-read; gravar exige o sistema explícito. O Mega Drive sem a marca "SEGA" em $100 responde status 4 (H-11): pirata ou outro cartucho no barramento compartilhado
+ * (um SNES no slot dele dava "Mega Drive"); fica como candidato fraco: a busca segue e só volta a ele, antes do NES (que aceita quase tudo), se nenhum der status 0.
  */
 val AUTO_ORDER = listOf(CartSystem.N64, CartSystem.GBA, CartSystem.GB, CartSystem.MD, CartSystem.SNES, CartSystem.SMS, CartSystem.NES)
+/** Sistemas cujo status 4 vale como candidato fraco (H-11). */
+val AUTO_WEAK_OK = setOf(CartSystem.MD)
 
-/** O primeiro sistema detectado, ou null. `supported` = ids que o firmware informa (null = todos). */
-fun autoDetect(client: OscrClient, supported: Set<Int>? = null): CartSystem? {
+/** Sistema achado; `weak` = só o candidato fraco (status 4), e quem chama avisa. */
+data class AutoFound(val system: CartSystem, val weak: Boolean)
+
+/** A busca, separada da porta: `probe` devolve o status do `DETECT` do sistema, ou null se a resposta falhou. `supported` = ids que o firmware informa (null = todos). */
+fun autoPick(supported: Set<Int>?, probe: (CartSystem) -> Int?): AutoFound? {
+    var weak: CartSystem? = null
     for (s in AUTO_ORDER) {
         if (!supported.isNullOrEmpty() && s.id !in supported) continue      // lista vazia = o firmware não informa (simulador): tenta todos
-        val r = try { client.detect(s) } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) continue else throw e }
-        if (r.status == 0) return s
+        if (s == CartSystem.NES && weak != null) return AutoFound(weak, true)
+        val st = probe(s) ?: continue
+        if (st == 0) return AutoFound(s, false)
+        if (st == 4 && s in AUTO_WEAK_OK && weak == null) weak = s
     }
-    return null
+    return weak?.let { AutoFound(it, true) }
+}
+
+/** O sistema achado, ou null. `supported` = ids que o firmware informa (null = todos). */
+fun autoDetect(client: OscrClient, supported: Set<Int>? = null): AutoFound? = autoPick(supported) { s ->
+    try { client.detect(s).status } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) null else throw e }
 }
 
 /** Resolve `-s auto` com a conexão já aberta: devolve os argumentos com o sistema achado; sem cartucho fecha a porta e sai com "nenhum cartucho". */
 internal fun resolveAuto(io: CliIo, c: Conn, a: Args): Args {
-    val s = autoDetect(c.client, c.info.supportedIds()) ?: run { c.transport.close(); throw CliError("no_cartridge", Msg.t("auto.none"), EXIT_NO_CART) }
+    val found = autoDetect(c.client, c.info.supportedIds()) ?: run { c.transport.close(); throw CliError("no_cartridge", Msg.t("auto.none"), EXIT_NO_CART) }
+    val s = found.system
     if (!a.json) io.err(Msg.t("auto.found", "system" to s.name.lowercase()))
+    if (!a.json && found.weak) io.err(Msg.t("auto.weak"))                    // candidato fraco (H-11)
     return a.withOpt("system", s.name.lowercase())
 }
 

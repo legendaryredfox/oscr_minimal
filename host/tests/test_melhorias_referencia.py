@@ -168,14 +168,16 @@ def test_comando_gbcamera(tmp_path, capsys):
 # ---------------------------------------------------------------- P5: detecção automática do sistema
 class _FakeAuto:
     """DETECT por sistema: só `presente` responde detectado (0); os outros dizem que não há cartucho (1)."""
-    def __init__(self, presente, nes_pega_tudo=False):
-        self.presente, self.nes_pega_tudo, self.chamadas = presente, nes_pega_tudo, []
+    def __init__(self, presente, nes_pega_tudo=False, fracos=()):
+        self.presente, self.nes_pega_tudo, self.fracos, self.chamadas = presente, nes_pega_tudo, set(fracos), []
 
     def detect(self, system, *a):
         nome = P.SYSTEM_BY_ID[system]
         self.chamadas.append(nome)
         ok = nome == self.presente or (nome == "nes" and self.nes_pega_tudo)
-        return {"system": system, "status": 0 if ok else 1, "rom_size": 32768 if ok else 0, "save_size": 0, "save_type": 0, "name": "JOGO" if ok else ""}
+        fraco = not ok and nome in self.fracos                           # status 4: há dados, cabeçalho fora do padrão (MD sem "SEGA", H-11)
+        return {"system": system, "status": 0 if ok else (4 if fraco else 1), "rom_size": 32768 if ok or fraco else 0, "save_size": 0, "save_type": 0,
+                "name": "JOGO" if ok or fraco else ""}
 
     def dump_rom(self, system, block, progress, mapper, prg, chr_):
         self.chamadas.append(("dump", P.SYSTEM_BY_ID[system]))
@@ -209,6 +211,33 @@ def test_auto_deixa_o_nes_por_ultimo_e_ele_nao_rouba_os_outros(monkeypatch, caps
     f = _FakeAuto(None, nes_pega_tudo=True)
     code, o = _cli_auto(monkeypatch, capsys, f, "detect", "-s", "auto")
     assert o["system"] == 2 and f.chamadas[-1] == "nes"
+
+
+def test_auto_md_sem_sega_e_candidato_fraco(monkeypatch, capsys, tmp_path):
+    """H-11: cartucho de SNES no slot dele; o DETECT do MD lê dados do barramento compartilhado, sem "SEGA" (status 4). O SNES tem que ganhar."""
+    from oscr_host import autodetect as AUTO
+    f = _FakeAuto("snes", nes_pega_tudo=True, fracos=("md", "snes"))
+    name, r = AUTO.autodetect(f)
+    assert name == "snes" and r["status"] == 0 and "nes" not in f.chamadas
+    f = _FakeAuto(None, nes_pega_tudo=True, fracos=("md",))                      # pirata de MD: nenhum outro com status 0; o NES (aceita quase tudo) não rouba
+    name, r = AUTO.autodetect(f)
+    assert name == "md" and r["status"] == 4 and "nes" not in f.chamadas and f.chamadas[-1] == "sms"
+    f = _FakeAuto(None, fracos=("md",))
+    assert AUTO.autodetect(f, ["md", "snes"])[0] == "md"                        # sem o NES no firmware: volta ao MD no fim
+    f = _FakeAuto(None, fracos=("snes", "gb"))                                   # status 4 de outro sistema não vale como candidato (só o MD)
+    assert AUTO.autodetect(f, ["gb", "snes"]) is None
+    f = _FakeAuto(None, fracos=("md",))
+    code, o = _cli_auto(monkeypatch, capsys, f, "dump", "-s", "auto", "-o", str(tmp_path / "p"))
+    assert code == 0 and ("dump", "md") in f.chamadas
+
+
+def test_auto_fraco_avisa_no_terminal(monkeypatch, capsys, tmp_path):
+    from oscr_host import cli
+    f = _FakeAuto(None, fracos=("md",))
+    monkeypatch.setattr(cli.common, "connect", lambda a: (f, _T(), {"systems": ["md", "snes"]}))
+    cli.main(["--lang", "en", "detect", "-s", "auto"])
+    err = capsys.readouterr().err
+    assert "system found: md" in err and "SEGA mark" in err
 
 
 def test_auto_sem_cartucho_sai_com_2_e_so_usa_sistemas_do_firmware(monkeypatch, capsys):

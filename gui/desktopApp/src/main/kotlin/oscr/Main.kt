@@ -614,10 +614,12 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         val c = client ?: return
         val ids = info?.supportedIds()
         run(S.STAGE_DETECTING) {
-            val found = withContext(Dispatchers.IO) { autoDetect(c, ids) }
-            if (found == null) { say(t(S.AUTO_NONE)); return@run }
+            val auto = withContext(Dispatchers.IO) { autoDetect(c, ids) }
+            if (auto == null) { say(t(S.AUTO_NONE)); return@run }
+            val found = auto.system
             system = found; planned = null; prgKb = "0"; chrKb = "0"; ramKb = "0"; mapper = "0"; Prefs.system = found.name
             say(f(S.AUTO_FOUND, found.name))
+            if (auto.weak) say(t(S.AUTO_WEAK))                         // Mega Drive sem "SEGA" foi o único candidato (H-11)
         }
     }
 

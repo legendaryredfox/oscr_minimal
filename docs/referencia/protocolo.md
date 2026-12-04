@@ -356,7 +356,7 @@ Lê, apaga, identifica e grava flash e EPROM fora de cartucho de console (adapta
 
 ```
 u8  sistema
-u8  status          0 = cartucho detectado, 1 = nenhum cartucho, 2 = não suportado, 3 = erro de hardware, 4 = cabeçalho inválido (há dados, mas o checksum do cabeçalho não confere: contato sujo ou ROM de hack; SNES e Game Boy) ou, no Mega Drive, cabeçalho ilegível com o `/CART` (D50, placa v. 1.2) baixo, isto é, há cartucho mas ele não leu; 5 = índice além da lista (GB Smart Card, sistema 33: o cartucho tem menos jogos; D249)
+u8  status          0 = cartucho detectado, 1 = nenhum cartucho, 2 = não suportado, 3 = erro de hardware, 4 = cabeçalho inválido (há dados, mas o checksum do cabeçalho não confere: contato sujo ou ROM de hack; SNES e Game Boy) ou, no Mega Drive, cabeçalho ilegível com o `/CART` (D50, placa v. 1.2) baixo, isto é, há cartucho mas ele não leu, ou cabeçalho lido sem a marca "SEGA" em $100 nem em $101 (H-11, D270: pirata sem cabeçalho padrão ou cartucho de outro sistema no barramento; os campos vêm preenchidos e o `DUMP_ROM` segue normal); 5 = índice além da lista (GB Smart Card, sistema 33: o cartucho tem menos jogos; D249)
 u32 tamanho_rom     bytes (0 se desconhecido)
 u32 tamanho_save    bytes (0 se não tem)
 u8  tipo_save       0 = nenhum, 1 = SRAM, 2 = FLASH, 3 = EEPROM, 255 = desconhecido
