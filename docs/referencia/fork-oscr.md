@@ -14,6 +14,7 @@ Regra: **mudanças mínimas e localizadas**, marcadas com `OSCR_DUMPER` ou com u
 | `include/flags.h` | `OSCR_DUMPER` (ligado): sem SD, saída pelo protocolo serial |
 | `include/api/Storage.h`, `src/arch/avr/generic/Storage.cpp` | `File` usa `StreamFile` (arquivo virtual) e `sd` vira `StreamSd`; sem inicialização do SD |
 | `ClockedSerial` (`include/arch/avr/generic/interfaces/`, `src/...`) | `mute` (a UI de texto não escreve) e `rawWrite` (só o protocolo) |
+| UI de texto (`src/arch/avr/generic/interfaces/Serial.cpp`, `src/ui/interfaces/serial.cpp`, `src/ui/interfaces.cpp`) | sob `OSCR_DUMPER` a escrita vira `OSCR_UI_PRINT`, que não faz nada, e os `printLabel`, `printValue`, `printType`, `printSize` e `printHex` saem antes de montar o texto (guardam só o `flushSync` ou o `update` que já faziam); o efeito é o mesmo do `mute`, decidido na compilação, e o LTO tira os textos e a formatação que só a UI usava: −7,4 KB (D275) |
 | `src/ui/interfaces/serial/ascii.cpp` | `_error` marca o erro, `_fatalError` volta ao laço por `longjmp`, `waitButton` não espera |
 | `config.d/81-hardware-envs.ini` | ambiente `SerialASCII`: `-D SERIAL_RX_BUFFER_SIZE=1024` (D245). Com a fila padrão de 64 bytes, um bloco de 512 bytes vindo do PC a 1 Mbaud transbordava |
 | `src/main.cpp` | `setup()` chama `Dumper::setup()`; `loop()` chama `Dumper::loop()` no lugar do menu |

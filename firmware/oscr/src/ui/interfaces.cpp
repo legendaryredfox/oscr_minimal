@@ -8,6 +8,10 @@ namespace OSCR
     // flash pointer
     void printLabel(char const * label)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::print<true>(OSCR::Lang::formatLabel(label));
     }
 
@@ -19,12 +23,20 @@ namespace OSCR
     // flash pointer + SRAM pointer
     void printValue(char const * label, char const * value)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabel(label, value));
     }
 
     // flash pointer + flash pointer
     void printValue_P(char const * label, char const * value)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabel_P(label, value));
     }
 
@@ -33,6 +45,10 @@ namespace OSCR
               OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
     void printValue(char const * label, T number)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabel(label, number));
     }
 
@@ -41,24 +57,40 @@ namespace OSCR
               OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
     void printValue(char const * label, T number, T total)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabel(label, number, total));
     }
 
     // flash pointer
     void printType(char const * label)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatType(label));
     }
 
     // flash pointer + SRAM pointer
     void printType(char const * label, char const * value)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatType(label, value));
     }
 
     // flash pointer + flash pointer
     void printType_P(char const * label, char const * value)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatType_P(label, value));
     }
 
@@ -67,24 +99,40 @@ namespace OSCR
               OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
     void printType(char const * label, T number)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatType(label, number));
     }
 
     // flash pointer + SRAM number + bool
     void printSize(char const * label, uint32_t size, bool isBytes)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabelSize(label, size, isBytes));
     }
 
     // flash pointer + SRAM number
     void printSize(char const * label, uint32_t size)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabelSize(label, size, false));
     }
 
     // flash pointer + flash pointer
     void printSize_P(char const * label, char const * size)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto, só o `update` que o `printLine<true>` fazia
+      OSCR::UI::update();
+      return;
+# endif
       OSCR::UI::printLine<true>(OSCR::Lang::formatLabel_P(label, size));
     }
 
@@ -175,6 +223,9 @@ namespace OSCR
               OSCR::Util::if_is_any_unsigned_t<T> Enable>
     void printHex(T number)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a UI de texto é muda; sem montar o texto
+      return;
+# endif
       uint8_t const kBuffSize = (sizeof(T) * 2) + (prfx * 2) + 1;
       char buff[kBuffSize];
 

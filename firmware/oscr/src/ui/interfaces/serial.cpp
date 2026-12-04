@@ -6,6 +6,12 @@
 # include "ui/l10n.h"
 # include "ui/interfaces/serial.h"
 
+# if OSCR_DUMPER   // fork oscr_minimal (D275): a serial é do protocolo binário e a UI de texto já saía muda (`ClockedSerial.mute`); sem compilar a escrita, o LTO tira os textos e a formatação que só ela usava
+#   define OSCR_UI_PRINT(...) do { } while (0)
+# else
+#   define OSCR_UI_PRINT(...) OSCR_UI_PRINT(__VA_ARGS__)
+# endif
+
 namespace OSCR::UI
 {
   uint8_t printText(char const * const text)
@@ -17,7 +23,7 @@ namespace OSCR::UI
   template <bool sync>
   void printLine(void)
   {
-    ClockedSerial.print(FS(OSCR::Strings::Symbol::NewLine));
+    OSCR_UI_PRINT(FS(OSCR::Strings::Symbol::NewLine));
 
     if __if_constexpr (sync)
     {
@@ -31,7 +37,7 @@ namespace OSCR::UI
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void print(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
 
     if __if_constexpr (sync)
     {
@@ -45,7 +51,7 @@ namespace OSCR::UI
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void printLine(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
 
     printLine();
 
@@ -60,7 +66,7 @@ namespace OSCR::UI
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void print(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
 
     if __if_constexpr (sync)
     {
@@ -73,7 +79,7 @@ namespace OSCR::UI
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void printLine(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
 
     printLine();
 

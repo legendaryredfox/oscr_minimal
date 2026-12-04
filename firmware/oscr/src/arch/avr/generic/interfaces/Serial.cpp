@@ -10,6 +10,12 @@
 #   include "common/Util.h"
 #   include "ui.h"
 
+#   if OSCR_DUMPER   // fork oscr_minimal (D275): a serial é do protocolo binário e a UI de texto já saía muda (`ClockedSerial.mute`); sem compilar a escrita, o LTO tira os textos e a formatação que só ela usava
+#     define OSCR_UI_PRINT(...) do { } while (0)
+#   else
+#     define OSCR_UI_PRINT(...) ClockedSerial.print(__VA_ARGS__)
+#   endif
+
 namespace OSCR::Serial
 {
   char command[commandMax];
@@ -93,7 +99,7 @@ namespace OSCR::Serial
 
   void printLine(void)
   {
-    ClockedSerial.print(F("\r\n"));
+    OSCR_UI_PRINT(F("\r\n"));
   }
 
   template <typename T,
@@ -101,7 +107,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void print(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
   }
 
   template <typename T,
@@ -109,7 +115,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void printLine(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
     printLine();
   }
 
@@ -117,14 +123,14 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void print(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
   }
 
   template <typename Tint,
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void printLine(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
     printLine();
   }
 
@@ -139,7 +145,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void printSync(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
     flushSync();
   }
 
@@ -148,7 +154,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<!(OSCR::Util::is_printable<T>::value), bool> NonPrintable>
   void printLineSync(T string)
   {
-    ClockedSerial.print(string);
+    OSCR_UI_PRINT(string);
     printLineSync();
   }
 
@@ -156,7 +162,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void printSync(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
     flushSync();
   }
 
@@ -164,7 +170,7 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<Tint>::value, bool> Enable>
   void printLineSync(Tint number, int base)
   {
-    ClockedSerial.print(number, base);
+    OSCR_UI_PRINT(number, base);
     printLineSync();
   }
 
@@ -193,18 +199,30 @@ namespace OSCR::Serial
   // flash pointer
   void printLabel(char const * label)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printSync(OSCR::Lang::formatLabel(label));
   }
 
   // flash pointer + SRAM pointer
   void printValue(char const * label, char const * value)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabel(label, value));
   }
 
   // flash pointer + flash pointer
   void printValue_P(char const * label, char const * value)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabel_P(label, value));
   }
 
@@ -213,6 +231,10 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
   void printValue(char const * label, T number)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabel(label, number));
   }
 
@@ -221,24 +243,40 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
   void printValue(char const * label, T number, T total)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabel(label, number, total));
   }
 
   // flash pointer
   void printType(char const * label)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatType(label));
   }
 
   // flash pointer + SRAM pointer
   void printType(char const * label, char const * value)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatType(label, value));
   }
 
   // flash pointer + flash pointer
   void printType_P(char const * label, char const * value)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatType_P(label, value));
   }
 
@@ -247,24 +285,40 @@ namespace OSCR::Serial
             OSCR::Util::enable_if_t<OSCR::Util::is_integer<T>::value, bool> Enable>
   void printType(char const * label, T number)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatType(label, number));
   }
 
   // flash pointer + SRAM number + bool
   void printSize(char const * label, uint32_t size, bool isBytes)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabelSize(label, size, isBytes));
   }
 
   // flash pointer + SRAM number
   void printSize(char const * label, uint32_t size)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabelSize(label, size, false));
   }
 
   // flash pointer + flash pointer
   void printSize_P(char const * label, char const * size)
   {
+#   if OSCR_DUMPER
+    flushSync();
+    return;
+#   endif
     OSCR::Serial::printLineSync(OSCR::Lang::formatLabel_P(label, size));
   }
 
