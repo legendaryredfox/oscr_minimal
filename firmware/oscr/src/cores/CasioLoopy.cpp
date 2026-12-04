@@ -79,6 +79,18 @@ namespace OSCR::Cores::CasioLoopy
   constexpr int const LOOPY_RAMCS1 = 7;
   constexpr int const LOOPY_RESET = A7;
 
+# if OSCR_DUMPER   // fork oscr_minimal (D274): o PG1 (D40) e o PG0 (D41) não chegam ao slot SNES (aqui vão só ao PIC do CIC); D5 e D7 do cartucho entram pelo PL5 (D44, pino 46 do slot) e pelo PL4 (D45, pino 45), que este núcleo não usa. Decisão do usuário (2026-12-04).
+#   define LOOPY_D5_PIN 44
+#   define LOOPY_D7_PIN 45
+#   define LOOPY_D5_IN bitRead(PINL, 5)
+#   define LOOPY_D7_IN bitRead(PINL, 4)
+# else
+#   define LOOPY_D5_PIN 40
+#   define LOOPY_D7_PIN 41
+#   define LOOPY_D5_IN bitRead(PING, 1)
+#   define LOOPY_D7_IN bitRead(PING, 0)
+# endif
+
   // The internal checksum read from the cart header at 08h, will be checked against an actual sum
   uint32_t loopyChecksum;
   uint32_t loopyChecksumStart;
@@ -194,6 +206,39 @@ namespace OSCR::Cores::CasioLoopy
     }
     while (true);
   }
+
+# if OSCR_DUMPER
+  /**
+   * fork oscr_minimal (D274): a parte do `refreshCart` que lê o cabeçalho, sem a base de jogos nem a tela, com o cartucho ligado só durante a
+   * leitura. `hdr` recebe as 12 palavras de $00 a $16 (ponteiros da ROM, soma, ponteiros da SRAM) para o `DETECT` conferir o cabeçalho.
+   */
+  void identify(uint16_t * hdr)
+  {
+    cartOn();
+    dataIn();
+
+    for (uint8_t i = 0; i < 12; i++) hdr[i] = readWord(i * 2);
+
+    // First word after header stored as 32-bit pointer at 0h, final word (inclusive) at 4h
+    // based on SH-1 memory mapped location of ROM (shift to rebase on zero)
+    loopyChecksumStart = (((uint32_t)readWord(0x0) << 16) | (uint32_t)readWord(0x2)) - LOOPY_MAP_ROM_ZERO;
+    loopyChecksumEnd = (((uint32_t)readWord(0x4) << 16) | (uint32_t)readWord(0x6)) - LOOPY_MAP_ROM_ZERO;
+
+    // Full cart size DOES include the header, don't subtract it off :)
+    cartSize = loopyChecksumEnd + 2;
+
+    // SRAM first and last byte locations stored at 10h and 14h, based on SH-1 memory mapped location of SRAM
+    uint32_t loopySramStart = (((uint32_t)readWord(0x10) << 16) | (uint32_t)readWord(0x12)) - LOOPY_MAP_SRAM_ZERO;
+    uint32_t loopySramEnd = (((uint32_t)readWord(0x14) << 16) | (uint32_t)readWord(0x16)) - LOOPY_MAP_SRAM_ZERO;
+
+    sramSize = loopySramEnd - loopySramStart + 1;
+
+    // Get internal checksum from header
+    loopyChecksum = ((uint32_t)readWord(0x8) << 16) | (uint32_t)readWord(0xA);
+
+    cartOff();
+  }
+# endif /* OSCR_DUMPER */
 
   void printHeader()
   {
@@ -330,9 +375,9 @@ namespace OSCR::Cores::CasioLoopy
           | (bitRead(PINF, 6) << 2)
           | (bitRead(PINF, 5) << 3)
           | (bitRead(PINF, 3) << 4)
-          | (bitRead(PING, 1) << 5)
+          | (LOOPY_D5_IN << 5)
           | (bitRead(PINF, 2) << 6)
-          | (bitRead(PING, 0) << 7)
+          | (LOOPY_D7_IN << 7)
           | (bitRead(PINF, 1) << 8)
           | (bitRead(PINE, 5) << 9)
           | (bitRead(PINF, 0) << 10)
@@ -350,9 +395,9 @@ namespace OSCR::Cores::CasioLoopy
           | (bitRead(PINF, 6) << 2)
           | (bitRead(PINF, 5) << 3)
           | (bitRead(PINF, 3) << 4)
-          | (bitRead(PING, 1) << 5)
+          | (LOOPY_D5_IN << 5)
           | (bitRead(PINF, 2) << 6)
-          | (bitRead(PING, 0) << 7);
+          | (LOOPY_D7_IN << 7);
   }
 
   void setByte(uint8_t D)
@@ -363,9 +408,9 @@ namespace OSCR::Cores::CasioLoopy
     digitalWrite(A6, bitRead(D, 2));
     digitalWrite(A5, bitRead(D, 3));
     digitalWrite(A3, bitRead(D, 4));
-    digitalWrite(40, bitRead(D, 5));
+    digitalWrite(LOOPY_D5_PIN, bitRead(D, 5));
     digitalWrite(A2, bitRead(D, 6));
-    digitalWrite(41, bitRead(D, 7));
+    digitalWrite(LOOPY_D7_PIN, bitRead(D, 7));
   }
 
   uint8_t readByte(uint32_t myAddress)
@@ -448,9 +493,9 @@ namespace OSCR::Cores::CasioLoopy
     pinMode(A6, OUTPUT);
     pinMode(A5, OUTPUT);
     pinMode(A3, OUTPUT);
-    pinMode(40, OUTPUT);
+    pinMode(LOOPY_D5_PIN, OUTPUT);
     pinMode(A2, OUTPUT);
-    pinMode(41, OUTPUT);
+    pinMode(LOOPY_D7_PIN, OUTPUT);
     // pinMode(A1, OUTPUT);
     // pinMode(3, OUTPUT);
     // pinMode(A0, OUTPUT);
@@ -481,9 +526,9 @@ namespace OSCR::Cores::CasioLoopy
     pinMode(A6, INPUT);
     pinMode(A5, INPUT);
     pinMode(A3, INPUT);
-    pinMode(40, INPUT);
+    pinMode(LOOPY_D5_PIN, INPUT);
     pinMode(A2, INPUT);
-    pinMode(41, INPUT);
+    pinMode(LOOPY_D7_PIN, INPUT);
     pinMode(A1, INPUT);
     pinMode(3, INPUT);
     pinMode(A0, INPUT);
@@ -589,6 +634,7 @@ namespace OSCR::Cores::CasioLoopy
 
     dataIn();
 
+# if !OSCR_DUMPER   // fork oscr_minimal (D274): a conferência relê o arquivo depois do `close` (no fluxo serial não há o que reler); o PC relê o save e compara
     writeErrors = 0;
 
     digitalWrite(LOOPY_ROMCE, HIGH);
@@ -620,6 +666,7 @@ namespace OSCR::Cores::CasioLoopy
     {
       OSCR::Lang::printErrorVerifyBytes(writeErrors);
     }
+# endif /* !OSCR_DUMPER */
   }
 
   void formatSRAM()

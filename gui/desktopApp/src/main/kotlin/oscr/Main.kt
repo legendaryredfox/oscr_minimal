@@ -222,7 +222,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.INTELLIVISION -> Rules.intv(mapN, prgN)
         system == CartSystem.PCE -> Rules.pce(mapN, prgN)
         system == CartSystem.TI99 -> Rules.ti99(mapN, prgN)
-        system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.WS -> Rules.romSize(system, prgN)
+        system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.WS -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
     }
@@ -1096,6 +1096,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             if (stub == null && system == CartSystem.TRS80) Callout(t(S.TRS80_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.JAMMER) Callout(t(S.JAMMER_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.VB) Callout(t(S.VB_HINT), Tone.INFO)
+            if (stub == null && system == CartSystem.LOOPY) Callout(t(S.LOOPY_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.WS) Callout(t(S.WS_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.PCW) Callout(t(S.PCW_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.JAMMERPRO) Callout(t(S.JAMMERPRO_HINT), Tone.WARN)
@@ -1319,7 +1320,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                         supportingText = { Text(t(S.N64_SAVE_HINT)) }, modifier = Modifier.width(260.dp))
                 }
             }
-            if (stub == null && (system == CartSystem.MD || system == CartSystem.SNES || system == CartSystem.SMS || system == CartSystem.GG || system == CartSystem.SG1000 || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.WS || system == CartSystem.ODYSSEY2)) {
+            if (stub == null && (system == CartSystem.MD || system == CartSystem.SNES || system == CartSystem.SMS || system == CartSystem.GG || system == CartSystem.SG1000 || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.WS || system == CartSystem.ODYSSEY2)) {
                 OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(5) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null,
                     supportingText = { problem?.let { Text(describeProblem(lang, it)) } }, modifier = Modifier.fillMaxWidth())
             }

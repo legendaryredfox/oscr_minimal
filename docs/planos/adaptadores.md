@@ -1622,3 +1622,73 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58); GND no 2 e no 35 e Vss no 33 
 - **−5 V:** medir o pino 29 antes do primeiro cartucho.
 - **Cartucho só de GROM:** "FOR GROM-ONLY BOARDS, TOP PINS DO NOT EXIST" (quadro do núcleo): a CROM lê `FF` e só os GROMs servem.
 - **Tamanhos:** o cartucho não diz quais GROMs existem nem o tamanho da CROM; um GROM ausente lê um valor só. Não há base de jogos com CRC32 aqui: conferir lendo duas vezes (`dump --twice`).
+
+<a id="adaptador-loopy"></a>
+
+## Adaptador do Casio Loopy para o slot SNES (F-20, D274)
+
+O núcleo `CasioLoopy.cpp` do OSCR lê o cartucho de 90 pinos (2,1 mm) num barramento de 16 bits: endereço A0 a A21 espalhado por PK, PA, PC e PL0 a PL3 (`setAddress`), dados D0 a D15 por PK0, PA0, PF, PE4, PE5, PJ0, PJ1, PG5 e mais dois pinos (`getWord`), e os controles **ROMCE** (PL7), **OE** (PL6), **RAMWE** (PH3), **RAMCS1** (PH4) e **RESET** (PF7). A SRAM de save usa o byte baixo (D0 a D7, `readByte` e `writeByte`). O cartucho é de 5 V (`setVoltage(k5V)`). Os dados ficam em big-endian no arquivo, como no cartucho.
+
+### Achado: D5 e D7 do núcleo não chegam ao slot SNES (D274)
+
+O núcleo lê D5 no **PG1** (D40) e D7 no **PG0** (D41). O adaptador oficial do OSCR (`vendor/oscr/legacy/hardware/loopy_adapter`) não encaixa no slot SNES: ele entra nos headers J1 e J2 da placa principal HW5, que levam os pinos do Mega. Nas placas daqui o D40 e o D41 vão só ao PIC do CIC, e nenhum slot os recebe. **Decisão do usuário (2026-12-04): o fork lê D5 no PL5 (D44, pino 46 do slot SNES) e D7 no PL4 (D45, pino 45)**, que este núcleo não usa, sob `#if OSCR_DUMPER` (macros `LOOPY_D5_PIN`, `LOOPY_D7_PIN`, `LOOPY_D5_IN` e `LOOPY_D7_IN`). O adaptador daqui liga o pino 85 do cartucho ao pino 46 do slot e o 86 ao 45.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "Cartridge Pinout, 90P 2.1mm pitch connector" no começo de `firmware/oscr/src/cores/CasioLoopy.cpp`; as portas saem do próprio código (`setAddress`, `getWord` e as constantes `LOOPY_*`). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). **Cruzada com o esquemático do adaptador oficial** (`loopy_adapter.kicad_sch`, netlist exportada com o `kicad-cli`): todos os 44 sinais caem na mesma porta AVR, menos D5 e D7 (D40 e D41 lá); +5V e GND nos mesmos pinos. `python3 tools/check_adaptador_loopy.py` confere o quadro, o código, o pinmap e o esquemático oficial; `--tabela` gera as linhas abaixo.
+
+| Sinal | Pino do slot SNES | Porta AVR | Pino do cartucho (90P) |
+|---|---|---|---|
+| A0 | 8 | PK1 | 33 |
+| A1 | 7 | PK2 | 32 |
+| A2 | 59 | PA1 | 78 |
+| A3 | 37 | PK4 | 30 |
+| A4 | 29 | PA2 | 77 |
+| A5 | 41 | PL0 | 70 |
+| A6 | 19 | PC0 | 25 |
+| A7 | 42 | PL1 | 69 |
+| A8 | 20 | PC1 | 24 |
+| A9 | 43 | PL2 | 68 |
+| A10 | 21 | PC2 | 23 |
+| A11 | 44 | PL3 | 67 |
+| A12 | 22 | PC3 | 22 |
+| A13 | 40 | PK7 | 26 |
+| A14 | 34 | PA7 | 71 |
+| A15 | 39 | PK6 | 27 |
+| A16 | 61 | PA5 | 73 |
+| A17 | 3 | PA6 | 72 |
+| A18 | 30 | PA4 | 74 |
+| A19 | 60 | PA3 | 76 |
+| A20 | 38 | PK5 | 28 |
+| A21 | 6 | PK3 | 31 |
+| D0 | 9 | PK0 | 35 |
+| D1 | 28 | PA0 | 81 |
+| D2 | 11 | PF6 | 37 |
+| D3 | 12 | PF5 | 38 |
+| D4 | 14 | PF3 | 40 |
+| D5 | 46 | PL5 | 85 |
+| D6 | 15 | PF2 | 41 |
+| D7 | 45 | PL4 | 86 |
+| D8 | 16 | PF1 | 42 |
+| D9 | 33 | PE5 | 88 |
+| D10 | 17 | PF0 | 44 |
+| D11 | 32 | PE4 | 90 |
+| D12 | 35 | PJ1 | 82 |
+| D13 | 4 | PJ0 | 83 |
+| D14 | 13 | PF4 | 39 |
+| D15 | 2 | PG5 | 84 |
+| ROMCE | 48 | PL7 | 54 |
+| OE | 47 | PL6 | 56 |
+| RAMWE | 49 | PH3 | 11 |
+| RAMCS1 | 18 | PH4 | 9 |
+| RESET | 10 | PF7 | 36 |
+| CLK | 56 | CLK2 (Si5351) | 60 |
+
+Pinos fixos do cartucho: +5V no 1, 14, 29, 57 e 89 (slot 27 e 58); GND no 13, 45, 47 e 75 (slot 5 e 36). Os outros pinos do cartucho ficam sem ligação ("Blank pins have various uses depending on cartridge but are not necessary for dumping", quadro do núcleo; o adaptador oficial também os deixa soltos).
+
+### Pontos a conferir com o cartucho na mão
+
+- **D5 e D7:** conferir com o multímetro que o pino 85 do cartucho vai ao 46 do slot e o 86 ao 45.
+- **CLK:** o adaptador oficial liga o pino 60 do cartucho ao CLK2; o núcleo não liga o Si5351 para o Loopy, e o OSCR lê assim mesmo. Manter a ligação, como no oficial.
+- **Tamanhos:** o cabeçalho dá a ROM e a SRAM; um cartucho com ponteiros fora do mapa responde status 4 e pede `--prg` (múltiplo de 512 KB). A soma interna do cabeçalho () confere a leitura: soma das palavras big-endian de `$0E000000 + início` até o fim; o OSCR a mostra na tela, aqui não há tela: `dump --twice` compara duas leituras.
+- **Ordem dos bytes:** muitos dumps da internet estão em little-endian; o arquivo daqui sai como no cartucho (big-endian), igual ao do OSCR.

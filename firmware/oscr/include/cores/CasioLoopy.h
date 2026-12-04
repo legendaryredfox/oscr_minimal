@@ -36,6 +36,9 @@ namespace OSCR::Cores::CasioLoopy
   void writeSRAM();
   void formatSRAM();
   void readSRAM();
+#   if OSCR_DUMPER
+  void identify(uint16_t * hdr);   // fork oscr_minimal (D274): cabeçalho sem a base de jogos nem a tela
+#   endif
 } /* namespace OSCR::Cores::CasioLoopy */
 
 # endif /* HAS_LOOPY */
