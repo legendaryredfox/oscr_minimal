@@ -50,6 +50,12 @@ namespace OSCR::Cores::TI99
   void setMapper();
   void gromMenu();
   void setCart();
+#   if OSCR_DUMPER
+  // fork oscr_minimal (D273): a costura escolhe o GROM (`gromMap`, um bit de 3 a 7) e liga a leitura (`gromSize` diferente de 0); o DETECT sonda CROM e GROM 3
+  extern uint8_t gromSize;
+  extern uint8_t gromMap;
+  void probe(uint8_t * crom, uint8_t * grom, uint8_t n);
+#   endif /* OSCR_DUMPER */
 } /* namespace OSCR::Cores::TI99 */
 
 # endif /* HAS_TI99 */

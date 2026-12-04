@@ -146,6 +146,15 @@ object Rules {
     /** PC Engine (D267): modo 0 (HuCard) ou 1 (TurboChip) e tamanho 0 (o núcleo detecta) ou 1024 (forçado), como PceCore.h. */
     fun pce(mode: Int, kb: Int): Problem? = if (mode != 0 && mode != 1) Problem(S.V_UNSUPPORTED_MAPPER, mode) else if (kb == 0 || kb == 1024) null else Problem(S.V_PCE_SIZE)
 
+    /** TI-99/4A (D273): `mapper` = parte (0 a 2 = CROM Normal, MBX, TI-CALC; 3 a 7 = GROM n), `prg` = KB da CROM Normal (4, 8, 12 ou 16). Igual a TiCore.h. */
+    fun ti99Bytes(part: Int, kb: Int): Int = when (part) {
+        0 -> if (kb in setOf(4, 8, 12, 16)) kb * 1024 else 0
+        1, 2 -> if (kb == 0 || kb == 16) 16384 else 0
+        in 3..7 -> 6144
+        else -> 0
+    }
+    fun ti99(part: Int, kb: Int): Problem? = if (part !in 0..7) Problem(S.V_UNSUPPORTED_MAPPER, part) else if (ti99Bytes(part, kb) != 0) null else Problem(S.V_TI99_SIZE)
+
     fun intv(mapper: Int, kb: Int): Problem? = if (Intv.mapper(mapper) == null) Problem(S.V_UNSUPPORTED_MAPPER, mapper) else if (Intv.valid(mapper, kb)) null else Problem(S.V_INTV_SIZE)
 
     fun atari8(slot: Int, kb: Int): Problem? = if (Atari.a8Kb(slot, kb) != 0) null else Problem(S.V_A8_SIZE)

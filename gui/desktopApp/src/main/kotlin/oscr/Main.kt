@@ -221,6 +221,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.C64 -> Rules.c64(mapN, prgN)
         system == CartSystem.INTELLIVISION -> Rules.intv(mapN, prgN)
         system == CartSystem.PCE -> Rules.pce(mapN, prgN)
+        system == CartSystem.TI99 -> Rules.ti99(mapN, prgN)
         system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.WS -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
@@ -1154,6 +1155,17 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                         (0..3).forEach { b -> DropdownMenuItem(text = { Text((b + 1).toString()) }, onClick = { close(); pceBank = b.toString() }) }
                     }
                 }
+                problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
+            }
+            if (stub == null && system == CartSystem.TI99) {                // D273: uma parte por leitura (CROM ou GROM n)
+                Callout(t(S.TI99_HINT), Tone.INFO)
+                val partName: (Int) -> String = { p -> when (p) { 0 -> t(S.TI99_CROM_NORMAL); 1 -> t(S.TI99_CROM_MBX); 2 -> t(S.TI99_CROM_CALC); else -> f(S.TI99_GROM, p) } }
+                LabeledField(t(S.TI99_PART)) {
+                    ComboBox(value = partName(mapN), modifier = Modifier.fillMaxWidth()) { close ->
+                        (0..7).forEach { p -> DropdownMenuItem(text = { Text(partName(p)) }, onClick = { close(); mapper = p.toString() }) }
+                    }
+                }
+                if (mapN == 0) OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(2) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(160.dp))
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }
             if (stub == null && system == CartSystem.INTELLIVISION) {

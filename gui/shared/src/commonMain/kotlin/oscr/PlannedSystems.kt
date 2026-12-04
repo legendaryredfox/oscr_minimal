@@ -11,5 +11,4 @@ val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
     PlannedSystem("loopy", "Casio Loopy"),
     PlannedSystem("cps3", "Capcom CPS3"), PlannedSystem("leapster", "Leapster", true),
     PlannedSystem("supercan", "Super A'can"),
-    PlannedSystem("ti99", "TI-99/4A"),
 )

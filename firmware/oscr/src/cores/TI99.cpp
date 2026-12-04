@@ -84,8 +84,15 @@ namespace OSCR::Cores::TI99
   #define GROM_DATA PORTF &= ~(1 << 1) // A14/MO LOW
   #define GROM_ADDR PORTF |= (1 << 1); // A14/MO HIGH
 
+# if OSCR_DUMPER   // fork oscr_minimal (D273): o PH1 ("SNES CPUCLK") não chega ao slot SNES (o pino 57 é o CLK1 do Si5351, aqui e no HW5); o GRC sai no PA0 (pino 28 do slot), que este núcleo não usa
+  #define GRC_HI PORTA |= (1 << 0)
+  #define GRC_LOW PORTA &= ~(1 << 0)
+  #define GRC_TOGGLE PORTA ^= (1 << 0)
+# else
   #define GRC_HI PORTH |= (1 << 1)
   #define GRC_LOW PORTH &= ~(1 << 1)
+  #define GRC_TOGGLE PORTH ^= (1 << 1)
+# endif /* OSCR_DUMPER */
 
   //******************************************
   // VARIABLES
@@ -347,7 +354,7 @@ namespace OSCR::Cores::TI99
   {
     for (int i = 0; i < (times * 2); i++)
     {
-      PORTH ^= (1 << 1);
+      GRC_TOGGLE;
 
       // NOP (62.5ns) x 20 = 1250ns = 1.25us
       //    NOP; NOP; NOP; NOP; NOP; // 20 NOPs = 20 x 62.5ns = 1250ns x 2 = 2.5us = 400 kHz
@@ -543,7 +550,9 @@ namespace OSCR::Cores::TI99
 
         OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D273)
         ti99CRDB->matchCRC();
+# endif /* !OSCR_DUMPER */
       }
     }
   }
@@ -636,8 +645,40 @@ namespace OSCR::Cores::TI99
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32 (D273)
     ti99CRDB->matchCRC();
+# endif /* !OSCR_DUMPER */
   }
+
+# if OSCR_DUMPER
+  // fork oscr_minimal (D273): sondagem do DETECT. Lê `n` bytes da CROM a partir de $6000 (como o `readSegment`, sem a troca de banco do `readCROM`)
+  // e `n` bytes do GROM 3 a partir de $6000 (como o laço do `readSegmentGROM`). Os dois começam com $AA num cartucho com cabeçalho padrão.
+  void probe(uint8_t * crom, uint8_t * grom, uint8_t n)
+  {
+    cartOn();
+
+    DISABLE_GROM;
+    ENABLE_ROM;
+    for (uint8_t i = 0; i < n; i++) crom[i] = readROM(0x6000 + i);
+    DISABLE_ROM;
+
+    ENABLE_GROM;
+    setupGROM();
+    pulseGROM(0x6000);
+    for (uint8_t i = 0; i < n; i++)
+    {
+      ENABLE_GROM;
+      pulseGRC(2);
+      grom[i] = PINC;
+      pulseGRC(6);
+      DISABLE_GROM;
+      pulseGRC(16);
+    }
+    DISABLE_GROM;
+
+    cartOff();
+  }
+# endif /* OSCR_DUMPER */
 
   //******************************************
   // CHECK STATUS
