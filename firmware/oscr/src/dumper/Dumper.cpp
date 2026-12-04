@@ -1164,6 +1164,15 @@ namespace OSCR::Dumper
       return oscr::acan::classify(0, sample, 16);
     }
 
+    /// Super A'can (D277): o apagamento do `flashCart` do OSCR, antes do primeiro ACK do WRITE_ROM; sem flash identificada (ROM de máscara), E_FLASH.
+    uint16_t acanFlashPrepare(uint32_t size)
+    {
+      SA::cartOn();                                                     // identifica a flash (comando 0x9090) e acerta o tamanho do chip
+      uint16_t rc = SA::eraseFlash(size) ? 0 : oscr::E_FLASH;
+      SA::cartOff();
+      return rc;
+    }
+
     void ti99Read(uint8_t part, uint16_t kb)
     {
       OSCR::Cores::fromCRDB = false;
@@ -2746,6 +2755,12 @@ namespace OSCR::Dumper
           ran = runCore([&rc, chip, size] { rc = GbFlash::prepare(chip, size); GB::cartOff(); });
           GB::audioWE = 0;                                              // o pino de áudio como WE só vale durante a gravação
         }
+        else if (system == oscr::SYS_ACAN)
+        {
+          if (!oscr::acan::writeSizeOk(size)) { err = oscr::E_ARGUMENTO; return false; }
+          rc = oscr::E_FLASH;
+          ran = runCore([&rc, size] { rc = acanFlashPrepare(size); });
+        }
         else if (system == oscr::SYS_FLASH)
         {
           uint16_t code = optMapper;
@@ -2824,6 +2839,18 @@ namespace OSCR::Dumper
           ran = runCore([&rc, kind64, n] { rc = N64Flash::program(kind64, n); N6::cartOff(); });
           activeSource = nullptr;
           if (rc == 0 && countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
+        }
+        else if (system == oscr::SYS_ACAN)
+        {
+          // O `flashCart` do OSCR lê o "arquivo" (sharedFile): ligá-lo ao fluxo, como no WRITE_SAVE; o `rom_prepare` já apagou (D277).
+          uint32_t n = romWriteSize;
+          countingSource.inner = &in; countingSource.bytes = 0;
+          activeSource = &countingSource;
+          OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
+          ran = runCore([&rc] { SA::flashCart(); rc = 0; });             // liga e desliga o cartucho; espera com limite (palavra que não grava: erro)
+          activeSource = nullptr;
+          if (!ran) rc = oscr::E_FLASH;
+          else if (countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
         }
         else if (system == oscr::SYS_FLASH)
         {

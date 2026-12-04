@@ -29,12 +29,13 @@ CHIPS = {"nesmaker": 1, "a29040b": 2, "snes-lorom": 1, "snes-hirom": 2, "md-flas
          "gb-diy-mbc3": 1, "gb-diy-mbc5": 2, "gb-hdr-mbc30": 3, "gb-cam-first": 4, "gb-cam-second": 5, "gb-orange-fm": 6, "gb-39sf-mbc5": 7, "gb-cfi": 8,
          "gb-pelican": 9, "gb-megamem": 10, "gb-gameshark": 11,      # acessórios do GB (F-17, D188)
          "gb-memory": 12, "gb-memory-map": 13, "gb-smart": 14,                            # módulos da Nintendo (F-17, D189)
-         "bsx-pack": 0x2001, "sfm-flash": 0x2002, "sfm-map": 0x2003}                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
+         "bsx-pack": 0x2001, "sfm-flash": 0x2002, "sfm-map": 0x2003,                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
+         "acan-flash": 1}                                                                 # Super A'can (D277): o firmware identifica a flash pelo ID                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
 CHIP_MAPPER = {"nesmaker": 30, "a29040b": 0, "snes-lorom": 0, "snes-hirom": 0, "md-flash": 0,
                "snes-lorom-p0": 0, "snes-hirom-p0": 0, "snes-exlorom-p1": 0, "snes-exhirom-p1": 0, "gba-flash": 0, "n64-flash": 0, "gameshark": 0, "xplorer64": 0,
                "gb-diy-mbc3": 0, "gb-diy-mbc5": 0, "gb-hdr-mbc30": 0, "gb-cam-first": 0, "gb-cam-second": 0, "gb-orange-fm": 0, "gb-39sf-mbc5": 0, "gb-cfi": 0,
                "gb-pelican": 0, "gb-megamem": 0, "gb-gameshark": 0, "gb-memory": 0, "gb-memory-map": 0, "gb-smart": 0,
-               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0}
+               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0}
 CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a29040b": "A29040B (mapper 0)",
               "snes-lorom": "SNES flash CFI (fiação LoROM)", "snes-hirom": "SNES flash CFI (fiação HiROM)",
               "md-flash": "Mega Drive flash (o firmware identifica o chip: MX29F1610, S29GL064N, M29W/MX29LV 32 e 64 Mbit, MX29L3211, PA28F400, LH28F320BJE, AM29F800, SST39VF)",
@@ -51,6 +52,7 @@ CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a2904
               "gb-smart": "GB Smart Card 32M (duas LH28F016SUT, 4 MB)",
               "bsx-pack": "Memory Pack do Satellaview BS-X (flash de 8 Mbit, 1 MB)", "sfm-flash": "SF Memory Cassette: flash inteira (duas MX29F1601, 4 MB)",
               "sfm-map": "SF Memory Cassette: mapeamento (512 bytes)",
+              "acan-flash": "Super A'can flash repro (29LV de 512 KB, 1 MB ou 2 MB, identificada pelo ID)",
               "snes-lorom-p0": "SNES flash de 8 bits, LoROM (P0)", "snes-hirom-p0": "SNES flash de 8 bits, HiROM (P0)",
               "snes-exlorom-p1": "SNES flash de 8 bits, ExLoROM (P1)", "snes-exhirom-p1": "SNES flash de 8 bits, ExHiROM (P1)"}
 SNES_CFI_CHIPS = ("snes-lorom", "snes-hirom")                     # menus "CFI LoROM / CFI HiROM": flash CFI de 1, 2 ou 4 chips (--layout)
@@ -225,6 +227,20 @@ def split_gba(data: bytes, block: int = 0) -> RomImage:
     if len(data) > limit:
         raise ImageError("gba_too_big", kb=len(data) // 1024, block=block)
     return RomImage(data, min(len(data) // 1024, 65535), 0, None, block=block)
+
+
+ACAN_STEP = 512 * 1024               # Super A'can (D277): o `getRomSize` do OSCR anda em passos de 512 KB
+ACAN_MAX_BYTES = 8 * 1024 * 1024
+
+
+def split_acan(data: bytes) -> RomImage:
+    """ROM do Super A'can para o flash repro (o firmware identifica a flash pelo ID e apaga chip a chip). Tamanho múltiplo de 512 KB, até 8 MB
+    (firmware/oscr/include/dumper/AcanCore.h, `writeSizeOk`). `prg_kb` é o tamanho em KB, que a conferência usa na leitura. Levanta ImageError."""
+    if len(data) == 0 or len(data) % ACAN_STEP:
+        raise ImageError("acan_size")
+    if len(data) > ACAN_MAX_BYTES:
+        raise ImageError("acan_too_big", kb=len(data) // 1024)
+    return RomImage(data, len(data) // 1024, 0, None)
 
 
 N64_SECTOR = 128 * 1024               # o `flashRepro` do OSCR lê o arquivo em setores de 128 KB (firmware/oscr/include/dumper/N64Core.h)

@@ -452,13 +452,19 @@ namespace OSCR::Cores::SuperAcan
 
     for (i = 0; i < file_length; i += *flash_size)
     {
+# if !OSCR_DUMPER   // fork oscr_minimal (D277): o `eraseFlash` apagou os chips antes do primeiro ACK do protocolo (o PC espera só ~10 s por bloco)
       // erase chip
       writeCommand(i, 0x8080);
       writeCommand(i, 0x1010);
 
       while (readWord(i) != 0xFFFF);
+# endif
 
+# if OSCR_DUMPER   // fork oscr_minimal (D277): para no fim do arquivo; o upstream completava o último chip com o buffer velho
+      for (j = 0; j < *flash_size && i + j < file_length; j += 512)
+# else
       for (j = 0; j < *flash_size; j += 512)
+# endif
       {
         OSCR::Storage::Shared::fill();
 
@@ -469,7 +475,17 @@ namespace OSCR::Cores::SuperAcan
           writeCommand(i, 0xA0A0);
           writeWord(i + j + k, data);
 
+# if OSCR_DUMPER   // fork oscr_minimal (D277): espera com limite (o upstream esperava para sempre); a falha vira erro do comando
+          if (!waitWord(i + j + k, data, kProgramMs))
+          {
+            cartOff();
+            OSCR::Storage::Shared::close();
+            OSCR::UI::error(FS(OSCR::Strings::Common::FAIL));
+            return;
+          }
+# else
           while (readWord(i + j + k) != data);
+# endif
         }
 
         OSCR::UI::ProgressBar::advance(512);
@@ -484,6 +500,46 @@ namespace OSCR::Cores::SuperAcan
 
     OSCR::UI::printLine(FS(OSCR::Strings::Common::DONE));
   }
+
+# if OSCR_DUMPER
+  /**
+   * fork oscr_minimal (D277): as esperas do `flashCart` com limite de tempo, e o apagamento dele separado para rodar antes do primeiro ACK do
+   * WRITE_ROM (o PC espera o apagamento só nesse ponto). O cartucho tem que estar ligado (`cartOn`, que identifica a flash e acerta o tamanho do chip).
+   */
+  bool waitWord(uint32_t addr, uint16_t want, uint32_t ms)
+  {
+    uint32_t t0 = millis();
+    while (readWord(addr) != want)
+    {
+      if (millis() - t0 > ms) return false;
+    }
+    return true;
+  }
+
+  uint32_t flashChipBytes()
+  {
+    return *((uint32_t *)(eepbit + 4));
+  }
+
+  bool eraseFlash(uint32_t length)
+  {
+    uint32_t chip = flashChipBytes();
+    if (chip == 0) return false;
+
+    DDRG |= (1 << 5);
+    PORTG |= (1 << 5);
+
+    for (uint32_t i = 0; i < length; i += chip)
+    {
+      // erase chip
+      writeCommand(i, 0x8080);
+      writeCommand(i, 0x1010);
+
+      if (!waitWord(i, 0xFFFF, kEraseMs)) return false;
+    }
+    return true;
+  }
+# endif /* OSCR_DUMPER */
 
   bool checkROM()
   {

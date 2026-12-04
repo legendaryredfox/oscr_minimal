@@ -26,6 +26,9 @@ namespace oscr { namespace acan
   inline bool romKbValid(uint16_t kb) { return kb == 0 || (kb % 512 == 0 && kb <= 8192); }
   inline uint32_t romFor(uint16_t kb, uint32_t detected) { return kb ? (romKbValid(kb) ? uint32_t(kb) * 1024UL : 0) : detected; }
 
+  /// WRITE_ROM nos repro (D277): múltiplo de 512 KB (os blocos de 512 bytes do `flashCart` e os passos do `getRomSize`) até 8 MB.
+  inline bool writeSizeOk(uint32_t bytes) { return bytes && bytes % 0x80000UL == 0 && bytes <= 0x800000UL; }
+
   /// `found` = tamanho que o `checkROM` achou (0 = sem assinatura); `w` = amostra de palavras de $2000 quando não achou.
   inline uint8_t classify(uint32_t found, const uint16_t * w, uint8_t n)
   {

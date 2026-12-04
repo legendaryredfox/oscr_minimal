@@ -42,6 +42,8 @@ internal fun imageMessage(e: RomImageException, a: Args): String {
         RomImageProblem.GB_NEEDS_CHIP -> Msg.t("rom.usage.gb_chip", "chips" to FlashChip.forSystem(CartSystem.GB).joinToString(", ") { it.key })
         RomImageProblem.GBA_BLOCK -> Msg.t("img.gba_block")
         RomImageProblem.GBA_SIZE -> Msg.t("img.gba_size")
+        RomImageProblem.ACAN_SIZE -> Msg.t("img.acan_size")
+        RomImageProblem.ACAN_TOO_BIG -> Msg.t("img.acan_too_big", "kb" to e.a)
         RomImageProblem.GBA_TOO_BIG -> Msg.t("img.gba_too_big", "kb" to e.a, "block" to e.b)
         RomImageProblem.GS_SIZE -> Msg.t("img.gs_size")
         RomImageProblem.GS_TOO_BIG -> Msg.t("img.gs_too_big", "kb" to e.a)

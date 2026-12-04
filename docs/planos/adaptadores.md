@@ -1764,3 +1764,4 @@ Ligações tiradas dos gerbers de cobre do PCB da comunidade (`toplayer.ger` e `
 - **Si5351:** o CLK1 (pino 57 do slot) tem que estar presente; sem o módulo o `cartOn` segue sem relógio e a leitura falha.
 - **Tamanho:** a ROM é achada pela assinatura em $2000 (CRC32 0xA2BC9D7A) e pelo espelho dela a cada 512 KB; sem assinatura, `status` 4 e `--prg`.
 - **Save:** a SRAM (32 KB, byte baixo de cada palavra em $EC0000) e o UM6650 (256 bytes) são partes separadas (`--mapper 0` e `1`). Um cartucho sem SRAM lê lixo: o núcleo não detecta se ela existe.
+- **Gravação da flash (D277):** o /CARTIN (pino 2 do slot, PG5) fica em nível alto durante a identificação e a gravação; num repro, conferir que ele chega ao cartucho antes do primeiro `rom-write`.

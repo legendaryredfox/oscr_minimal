@@ -37,4 +37,21 @@ class SuperAcanTest {
             if (l != Lang.EN) assertNotEquals(I18n.t(Lang.EN, S.SUPERACAN_HINT), I18n.t(l, S.SUPERACAN_HINT))
         }
     }
+
+    /** D277: gravação da flash dos repro; mesmas regras de split_acan em romimage.py. */
+    @Test fun gravacaoDaFlash() {
+        assertEquals(listOf(FlashChip.ACAN_FLASH), FlashChip.forSystem(CartSystem.SUPERCAN))
+        assertFalse(FlashChip.ACAN_FLASH in FlashChip.forSystem(CartSystem.MD))
+        val (chip, img) = RomImages.prepare(ByteArray(1024 * 1024), FlashChip.ACAN_FLASH)
+        assertEquals(FlashChip.ACAN_FLASH, chip); assertEquals(1024, img.prgKb); assertEquals(1, RomImages.chipCode(chip, img))
+        for (n in listOf(0, 256 * 1024, 9 * 1024 * 1024)) {
+            val e = runCatching { RomImages.splitAcan(ByteArray(n)) }.exceptionOrNull() as? RomImageException
+            assertNotNull(e, "$n")
+            assertEquals(if (n > RomImages.ACAN_MAX_BYTES) RomImageProblem.ACAN_TOO_BIG else RomImageProblem.ACAN_SIZE, e.problem)
+        }
+        for (l in Lang.entries) {
+            assertTrue(I18n.t(l, S.ROM_WRITE_HINT_ACAN).contains("512") && I18n.t(l, S.RIMG_ACAN_TOO_BIG).contains("8192"), "$l")
+            if (l != Lang.EN) assertNotEquals(I18n.t(Lang.EN, S.ROM_WRITE_HINT_ACAN), I18n.t(l, S.ROM_WRITE_HINT_ACAN))
+        }
+    }
 }

@@ -50,6 +50,14 @@ namespace OSCR::Cores::SuperAcan
   void writeWord(uint32_t addr, uint16_t data);
   uint16_t readWord(uint32_t addr);
   uint32_t getFlashChipSize(uint16_t chip_id);
+#   if OSCR_DUMPER
+  // fork oscr_minimal (D277): esperas com limite e o apagamento antes do primeiro ACK do WRITE_ROM
+  constexpr uint32_t const kEraseMs = 120000UL;   ///< apagar um chip (29LV de até 16 Mbit: ~30 s típicos)
+  constexpr uint32_t const kProgramMs = 50;       ///< programar uma palavra (microssegundos típicos)
+  bool waitWord(uint32_t addr, uint16_t want, uint32_t ms);
+  uint32_t flashChipBytes();
+  bool eraseFlash(uint32_t length);
+#   endif
 } /* namespace OSCR::Cores::SuperAcan */
 
 # endif /* HAS_SUPERACAN */
