@@ -1692,3 +1692,75 @@ Pinos fixos do cartucho: +5V no 1, 14, 29, 57 e 89 (slot 27 e 58); GND no 13, 45
 - **CLK:** o adaptador oficial liga o pino 60 do cartucho ao CLK2; o núcleo não liga o Si5351 para o Loopy, e o OSCR lê assim mesmo. Manter a ligação, como no oficial.
 - **Tamanhos:** o cabeçalho dá a ROM e a SRAM; um cartucho com ponteiros fora do mapa responde status 4 e pede `--prg` (múltiplo de 512 KB). A soma interna do cabeçalho () confere a leitura: soma das palavras big-endian de `$0E000000 + início` até o fim; o OSCR a mostra na tela, aqui não há tela: `dump --twice` compara duas leituras.
 - **Ordem dos bytes:** muitos dumps da internet estão em little-endian; o arquivo daqui sai como no cartucho (big-endian), igual ao do OSCR.
+
+<a id="adaptador-supercan"></a>
+
+## Adaptador do Funtech Super A'can para o slot SNES (F-20, D276)
+
+**O adaptador da comunidade serve sem mudança.** O OSCR lê o Super A'can com o PCB do PR #715 (`SuperAcanAdapter.zip`, SHA-256 `1a3f512cf09cbde1e4ccfee67b01af801ffe0c275696a11cea1c38aa4abd9bd8`): uma placa de 1,2 mm que entra no slot SNES da HW5 e leva um slot de NES de 72 pinos (2,54 mm) modificado, onde o cartucho entra com a etiqueta para cima ("For building your own Super A'can cartridge slot, go #354", texto do PR). O slot SNES das placas daqui tem a pinagem da HW5, e todos os pinos que o núcleo usa chegam a ele; nada muda no núcleo.
+
+O núcleo `SuperAcan.cpp` usa um barramento de 16 bits: endereço A1 a A23 por PF1 a PF7, PK e PL (`readWord`/`writeWord`; A0 fica sem ligação), dados D0 a D15 por PC e PA, e os controles **/RST** (PH0), **/CS** (PH3), **C27** (PH4), **R/W** (PH5), **/AS** (PH6), **6619_124** (PE4, entrada) e **/CARTIN** (PG5, saída alta só durante a identificação da flash). O `cartOn` liga o Si5351: **CLK1** a 10,738635 MHz (CPU) e **CLK2** a 3,579545 MHz (subportadora; o PCB da comunidade não o leva ao cartucho); o **CLK0** (mestre, 53,69 MHz) fica desligado, mas o PCB o leva ao conector. O cartucho é de 5 V (`setVoltage(k5V)`).
+
+### Fonte (conferida)
+
+Ligações tiradas dos gerbers de cobre do PCB da comunidade (`toplayer.ger` e `bottomlayer.ger`) com `tools/gerber_net.py` (aberturas 11, dedos do slot SNES, e 10, pads do conector): 48 ligações, todas para portas que o núcleo usa, e nenhuma porta do núcleo sem ligação (fora o A0). A orientação dos dedos sai disso mesmo: só com o pino 1 na ponta de x menor da face de cima todos os pads ligados caem em portas do núcleo. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). O núcleo não tem quadro de pinagem do cartucho: a coluna do conector é a **posição no slot de 72 pinos do PCB** (coluna 1 a 36 a partir do lado do pino 1 do SNES; fileira A, a mais perto dos dedos, e B), não uma numeração oficial do cartucho. `python3 tools/check_adaptador_supercan.py` confere a tabela contra o código do núcleo e o pinmap.
+
+| Sinal | Pino do slot SNES | Porta AVR | Posição no conector (72p) |
+|---|---|---|---|
+| A1 | 16 | PF1 | 16B |
+| A2 | 15 | PF2 | 15B |
+| A3 | 14 | PF3 | 14B |
+| A4 | 13 | PF4 | 13B |
+| A5 | 12 | PF5 | 12B |
+| A6 | 11 | PF6 | 11B |
+| A7 | 10 | PF7 | 10B |
+| A8 | 9 | PK0 | 9B |
+| A9 | 8 | PK1 | 8B |
+| A10 | 7 | PK2 | 7B |
+| A11 | 6 | PK3 | 7A |
+| A12 | 37 | PK4 | 8A |
+| A13 | 38 | PK5 | 9A |
+| A14 | 39 | PK6 | 10A |
+| A15 | 40 | PK7 | 11A |
+| A16 | 41 | PL0 | 12A |
+| A17 | 42 | PL1 | 13A |
+| A18 | 43 | PL2 | 14A |
+| A19 | 44 | PL3 | 15A |
+| A20 | 45 | PL4 | 16A |
+| A21 | 46 | PL5 | 17A |
+| A22 | 47 | PL6 | 18A |
+| A23 | 48 | PL7 | 19A |
+| D0 | 19 | PC0 | 17B |
+| D1 | 20 | PC1 | 18B |
+| D2 | 21 | PC2 | 19B |
+| D3 | 22 | PC3 | 20B |
+| D4 | 50 | PC4 | 21B |
+| D5 | 51 | PC5 | 22B |
+| D6 | 52 | PC6 | 23B |
+| D7 | 53 | PC7 | 24B |
+| D8 | 28 | PA0 | 27A |
+| D9 | 59 | PA1 | 26A |
+| D10 | 29 | PA2 | 25A |
+| D11 | 60 | PA3 | 24A |
+| D12 | 30 | PA4 | 23A |
+| D13 | 61 | PA5 | 22A |
+| D14 | 3 | PA6 | 21A |
+| D15 | 34 | PA7 | 20A |
+| CLK0 | 1 | CLK0 (Si5351) | 33A |
+| /CARTIN | 2 | PG5 | 29B |
+| C27 | 18 | PH4 | 28B |
+| /AS | 23 | PH6 | 26B |
+| /RST | 26 | PH0 | 29A |
+| 6619_124 | 32 | PE4 | 30B |
+| /CS | 49 | PH3 | 27B |
+| R/W | 54 | PH5 | 25B |
+| CLK1 | 57 | CLK1 (Si5351) | 28A |
+
+**Alimentação:** pelos planos de cobre do PCB, que o `gerber_net.py` não segue; lidos à parte (alívio térmico dos pads em cada plano): **+5V nas posições 6A e 31B** (plano da face de baixo ligado ao pino 58 do slot SNES; o pino 27 liga o da face de cima) e **GND nas posições 6B e 31A** (pinos 5 e 36 do slot). As colunas 5 e 32 não têm pad (chaves do conector). As outras posições ficam sem ligação.
+
+### Pontos a conferir com o cartucho na mão
+
+- **Alimentação:** medir +5V nas posições 6A e 31B e GND nas 6B e 31A antes do primeiro cartucho (a leitura dos planos é a parte menos direta da conferência).
+- **Si5351:** o CLK1 (pino 57 do slot) tem que estar presente; sem o módulo o `cartOn` segue sem relógio e a leitura falha.
+- **Tamanho:** a ROM é achada pela assinatura em $2000 (CRC32 0xA2BC9D7A) e pelo espelho dela a cada 512 KB; sem assinatura, `status` 4 e `--prg`.
+- **Save:** a SRAM (32 KB, byte baixo de cada palavra em $EC0000) e o UM6650 (256 bytes) são partes separadas (`--mapper 0` e `1`). Um cartucho sem SRAM lê lixo: o núcleo não detecta se ela existe.

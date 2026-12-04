@@ -489,6 +489,15 @@ namespace OSCR
       __printHeader_afterPrint();
     }
 
+    // fork oscr_minimal (D276): a UI serial do upstream não definia estes dois (só as de LCD), e o `cartOn` do Super A'can os chama quando falta o
+    // Si5351; sem eles o binário não liga. Mesmo comportamento do mini12864, sem a cor do NeoPixel (o `waitButton` volta logo no dumper).
+    void _notificationFormat() {}
+
+    void _notification(void)
+    {
+      waitButton();
+    }
+
     void _errorFormat() {}
 
     void _error(void)

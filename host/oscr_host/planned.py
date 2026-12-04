@@ -7,7 +7,6 @@ from __future__ import annotations
 
 PLANNED: tuple[tuple[str, str], ...] = (
     ("cps3", "Capcom CPS3"), ("leapster", "Leapster"),
-    ("supercan", "Super A'can"),
 )
 
 # Adaptadores de 3,3 V da comunidade (P-16, H-4): não podem ir num slot de 5 V. Conferido contra a tabela de docs/historico/pesquisa-comunidade.md por tools/check_adaptadores.py.
