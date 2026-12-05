@@ -234,8 +234,9 @@ namespace OSCR::Dumper
     bool fatalHit = false;
     bool abortHit = false;
 
-    template <typename Fn>
-    bool runCore(Fn fn, bool softErrors = false)
+    // D279: um corpo só (o setjmp e a limpeza); cada chamada passa a função dela por um trampolim. Como template, o corpo se repetia em cada uma
+    // das 120 chamadas.
+    __attribute__((noinline)) bool runCoreImpl(void (*call)(void *), void * ctx, bool softErrors)
     {
       errorFlag = false;
       fatalHit = false;
@@ -245,7 +246,7 @@ namespace OSCR::Dumper
 
       if (setjmp(escape) == 0)
       {
-        fn();
+        call(ctx);
       }
       else
       {
@@ -258,6 +259,12 @@ namespace OSCR::Dumper
       clockTest = false;
       OSCR::Storage::Shared::sharedFile.close();
       return ok && (softErrors || !errorFlag);
+    }
+
+    template <typename Fn>
+    inline bool runCore(Fn fn, bool softErrors = false)
+    {
+      return runCoreImpl([](void * p) { (*static_cast<Fn *>(p))(); }, &fn, softErrors);
     }
 
     /** Repassa ao fluxo do protocolo contando os bytes: erros "suaves" do OSCR depois de o dado sair não derrubam o comando. */

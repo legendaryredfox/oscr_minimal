@@ -40,6 +40,6 @@ O firmware não carrega a base de cartuchos (CRDB) nem o SdFat: no `DETECT` devo
 
 ## 4. Orçamento de flash e RAM
 
-`python3 tools/flash_budget.py check` falha acima de 95 % do flash ou 80 % da RAM (a pilha precisa de folga) e roda para `SerialASCII` e `SerialASCII_Volt`; `flash_budget.py measure` soma o tamanho dos símbolos do `firmware.elf` por namespace (`avr-nm -S -C`; o que o LTO embutiu conta no chamador, então o valor de cada núcleo é um piso). Medido em 2026-11-27 (D228): **195.658 B de flash (77,0 %) e 4.462 B de RAM (54,5 %)**; sobram 58 KB até o limite. **Imagem única** enquanto couber (regra do usuário, D162): `tools/build_images.py` gera `firmware/images/` com o `.hex` e o manifest que a GUI e a CLI gravam.
+`python3 tools/flash_budget.py check` falha acima de 98 % do flash (95 % até a D279) ou 80 % da RAM (a pilha precisa de folga) e roda para `SerialASCII` e `SerialASCII_Volt`; `flash_budget.py measure` soma o tamanho dos símbolos do `firmware.elf` por namespace (`avr-nm -S -C`; o que o LTO embutiu conta no chamador, então o valor de cada núcleo é um piso). Medido em 2026-11-27 (D228): **195.658 B de flash (77,0 %) e 4.462 B de RAM (54,5 %)**; sobram 58 KB até o limite. **Imagem única** enquanto couber (regra do usuário, D162): `tools/build_images.py` gera `firmware/images/` com o `.hex` e o manifest que a GUI e a CLI gravam.
 
 Não dá para medir "sem o núcleo X" desligando-o no `user.ini`: `src/dumper/` chama os núcleos sem `#if`. Uma variante exigiria primeiro condicionar essas chamadas.

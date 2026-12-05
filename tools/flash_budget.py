@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Orçamento de flash e RAM do firmware (F-0a e F-0e, docs/planos/pendencias.md).
 
-  flash_budget.py check [--env SerialASCII ...] [--flash-max 95] [--ram-max 80]
+  flash_budget.py check [--env SerialASCII ...] [--flash-max 98] [--ram-max 80]
       Compila cada ambiente (pio run) e falha se o flash passar de --flash-max % ou a RAM de --ram-max %
       (a pilha precisa de folga). Sem --env confere todos os ambientes do shield.
   flash_budget.py measure [--env SerialASCII] [--write arquivo.md]
@@ -112,7 +112,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--env", action="append")
-    c.add_argument("--flash-max", type=float, default=95.0)
+    c.add_argument("--flash-max", type=float, default=98.0)   # D279: 98 % (era 95 %; decisão do usuário, 2026-12-05)
     c.add_argument("--ram-max", type=float, default=80.0)
     m = sub.add_parser("measure")
     m.add_argument("--env", default="SerialASCII")
