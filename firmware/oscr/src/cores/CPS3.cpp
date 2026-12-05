@@ -24,6 +24,7 @@ namespace OSCR::Cores::CPS3
   using OSCR::Cores::Flash::kMenuOptionFlashMax;
   using OSCR::Cores::Flash::flashid;
   using OSCR::Cores::Flash::flashromType;
+  using OSCR::Cores::Flash::FlashType;   // fork oscr_minimal (D280): o upstream comparava `flashromType` (enum class) com int e não compilava
   using OSCR::Cores::Flash::flashSize;
   using OSCR::Cores::Flash::byteCtrl;
   using OSCR::Cores::Flash::blank;
@@ -148,7 +149,7 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 1:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
@@ -160,7 +161,7 @@ namespace OSCR::Cores::CPS3
         printHeader();
         OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Checking));
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1: eraseFlash29F032(); break;
         case 2: eraseFlash29F1610(); break;
@@ -176,7 +177,7 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 3:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
@@ -192,7 +193,7 @@ namespace OSCR::Cores::CPS3
 
         cartCD = setCartridgePatchData(crc32);
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           break;
@@ -222,7 +223,7 @@ namespace OSCR::Cores::CPS3
         printHeader();
         OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Checking));
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 0: break;
         case 1: idFlash29F032(); break;
@@ -276,7 +277,7 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 1:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
@@ -288,7 +289,7 @@ namespace OSCR::Cores::CPS3
         printHeader();
         OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Erasing));
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           eraseSIMM2x8();
@@ -308,14 +309,14 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 3:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
           continue;
         }
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           if (flashid == 0x04AD)
@@ -332,7 +333,7 @@ namespace OSCR::Cores::CPS3
 
         printHeader();
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           idFlash2x8(0x0);
@@ -385,7 +386,7 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 1:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
@@ -397,7 +398,7 @@ namespace OSCR::Cores::CPS3
         printHeader();
         OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Erasing));
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           eraseSIMM4x8();
@@ -416,7 +417,7 @@ namespace OSCR::Cores::CPS3
         break;
 
       case 3:
-        if (flashromType == 0)
+        if (flashromType == FlashType::Unknown)
         {
           OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
           OSCR::UI::error(FS(OSCR::Strings::Errors::NotSupportedByCart));
@@ -425,7 +426,7 @@ namespace OSCR::Cores::CPS3
 
         OSCR::selectFile(FS(OSCR::Strings::MenuOptions::SelectFile), O_RDONLY);
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           if (flashid == 0x04AD)
@@ -444,7 +445,7 @@ namespace OSCR::Cores::CPS3
         printHeader();
         OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Checking));
 
-        switch (flashromType)
+        switch (static_cast<uint8_t>(flashromType))
         {
         case 1:
           enable64MSB();
@@ -487,6 +488,14 @@ namespace OSCR::Cores::CPS3
   {
     OSCR::UI::printHeader(FS(OSCR::Strings::Cores::CPS3));
   }
+
+# if OSCR_DUMPER
+  // fork oscr_minimal (D280): a costura escolhe a parte (o item do menu inicial) antes do `cartOn`, que baixa o /CE dela
+  void setPart(uint8_t part)
+  {
+    modeCPS3 = part == 1 ? ModeCPS3::SIMM128 : part == 2 ? ModeCPS3::SIMM64 : ModeCPS3::Cart;
+  }
+# endif /* OSCR_DUMPER */
 
   /******************************************
      Setup
@@ -639,7 +648,9 @@ namespace OSCR::Cores::CPS3
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32
     OSCR::Databases::Basic::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   void writeCartridge(CartCD cartCD)
@@ -702,7 +713,9 @@ namespace OSCR::Cores::CPS3
 
     OSCR::UI::ProgressBar::finish();
 
+# if !OSCR_DUMPER   // fork oscr_minimal (D280): a conferência relê o arquivo, e o fluxo serial não volta; o PC relê o cartucho e compara
     verifyCartridge(cartCD);
+# endif /* !OSCR_DUMPER */
 
     OSCR::Storage::Shared::close();
   }
@@ -826,15 +839,15 @@ namespace OSCR::Cores::CPS3
     {
       if (okFlash == 2 && ngFlash == 6)
       {
-        flashromType = 1;
+        flashromType = FlashType::IC_29F032;
       }
       else if (okFlash == 8)
       {
-        flashromType = 1;
+        flashromType = FlashType::IC_29F032;
       }
       else if (okFlash > 2)
       {
-        flashromType = 0;
+        flashromType = FlashType::Unknown;
       }
 
       flashSize = 0x200000 * okFlash;
@@ -846,7 +859,7 @@ namespace OSCR::Cores::CPS3
     {
       // ID not found
       flashSize = 0x1000000;
-      flashromType = 0;
+      flashromType = FlashType::Unknown;
 
       OSCR::UI::printHeader(FS(OSCR::Strings::CPS3::SIMMWriter));
 
@@ -986,6 +999,10 @@ namespace OSCR::Cores::CPS3
 
     cartOn();
 
+# if OSCR_DUMPER   // fork oscr_minimal (D280): o legado (FLASH_CPS3.ino) põe o barramento de dados como saída; o port novo perdeu os dataOut16/dataIn16
+    OSCR::Cores::Flash::dataOut();
+# endif /* OSCR_DUMPER */
+
     //Initialize progress bar
     OSCR::UI::ProgressBar::init((uint32_t)(fileSize));
 
@@ -1000,7 +1017,13 @@ namespace OSCR::Cores::CPS3
       {
         uint16_t myWord = ((OSCR::Storage::Shared::buffer[(c * 2) + 1] & 0xFF) << 8) | (OSCR::Storage::Shared::buffer[c * 2] & 0xFF);
         uint32_t simmAddress = currByte + c;
+# if OSCR_DUMPER   // fork oscr_minimal (D280): ler com o barramento como entrada, como o legado
+        OSCR::Cores::Flash::dataIn();
         uint16_t wordFlash = readWord(simmAddress);
+        OSCR::Cores::Flash::dataOut();
+# else
+        uint16_t wordFlash = readWord(simmAddress);
+# endif /* OSCR_DUMPER */
 
         // Skip if data exist in flash
         if (wordFlash == myWord || myWord == 0xFFFF)
@@ -1023,6 +1046,16 @@ namespace OSCR::Cores::CPS3
     }
 
     OSCR::UI::ProgressBar::finish();
+
+# if OSCR_DUMPER   // fork oscr_minimal (D280): barramento de volta a entrada (legado); a conferência abaixo relê o arquivo, e o fluxo serial não volta:
+    // o PC relê o SIMM e compara
+    OSCR::Cores::Flash::dataIn();
+    delay(100);
+    resetSIMM2x8();
+    resetSIMM2x8();
+    OSCR::Storage::Shared::close();
+    return;
+# endif /* OSCR_DUMPER */
 
     delay(100);
 
@@ -1100,6 +1133,22 @@ namespace OSCR::Cores::CPS3
     OSCR::UI::clearLine();
     OSCR::UI::printSync(FS(OSCR::Strings::Status::Searching));
 
+# if OSCR_DUMPER   // fork oscr_minimal (D280): o banco de chips fica no cartão SD, que não existe aqui; a regra do legado (FLASH_CPS3.ino):
+    // ID 0x04AD = SIMM Fujitsu de 64 Mbit (8 MB); gravável só se os quatro chips responderem igual
+    (void)ngFlash;
+    if (flashid == 0x04AD)
+    {
+      flashSize = 0x800000;
+      flashromType = okFlash == 4 ? FlashType::IC_29F032 : FlashType::Unknown;
+    }
+    else
+    {
+      flashSize = 0;
+      flashromType = FlashType::Unknown;
+    }
+    return;
+# endif /* OSCR_DUMPER */
+
     if (!OSCR::Databases::Basic::matchMapper(flashid))
     {
       // ID not found
@@ -1120,11 +1169,11 @@ namespace OSCR::Cores::CPS3
     OSCR::UI::printLine(FS(OSCR::Strings::Common::OK));
 
     flashSize = mapperDetail->sizeLow * 4;
-    flashromType = mapperDetail->meta1;
+    flashromType = static_cast<FlashType>(mapperDetail->meta1);
 
     if (okFlash != 4)
     {
-      flashromType = 0;
+      flashromType = FlashType::Unknown;
       OSCR::UI::printErrorHeader(FS(OSCR::Strings::Headings::CartridgeError));
     }
 
@@ -1232,6 +1281,10 @@ namespace OSCR::Cores::CPS3
 
   void writeSIMM4x8()
   {
+# if OSCR_DUMPER   // fork oscr_minimal (D280): barramento de dados como saída, como o legado
+    OSCR::Cores::Flash::dataOut();
+# endif /* OSCR_DUMPER */
+
     //Initialize progress bar
     OSCR::UI::ProgressBar::init((uint32_t)(fileSize));
 
@@ -1278,6 +1331,14 @@ namespace OSCR::Cores::CPS3
     OSCR::UI::ProgressBar::finish();
 
     OSCR::Storage::Shared::close();
+
+# if OSCR_DUMPER   // fork oscr_minimal (D280): barramento de volta a entrada; a conferência abaixo relê o arquivo (o PC relê o SIMM e compara)
+    OSCR::Cores::Flash::dataIn();
+    delay(100);
+    resetSIMM4x8();
+    resetSIMM4x8();
+    return;
+# endif /* OSCR_DUMPER */
 
     delay(100);
 
@@ -1351,6 +1412,13 @@ namespace OSCR::Cores::CPS3
 
   void resetFlash2x8(uint32_t bank)
   {
+# if OSCR_DUMPER   // fork oscr_minimal (D280): os comandos só chegam ao SIMM com o barramento como saída (dataOut16/dataIn16 do legado)
+    OSCR::Cores::Flash::dataOut();
+    writeByteCommand_Flash2x8(bank, 0xF0);
+    OSCR::Cores::Flash::dataIn();
+    delay(500);
+    return;
+# endif /* OSCR_DUMPER */
     // Reset command sequence
     writeByteCommand_Flash2x8(bank, 0xF0);
     delay(500);
@@ -1359,7 +1427,13 @@ namespace OSCR::Cores::CPS3
   void idFlash2x8(uint32_t bank)
   {
     // ID command sequence
+# if OSCR_DUMPER   // fork oscr_minimal (D280): comando com o barramento como saída, leitura como entrada (legado)
+    OSCR::Cores::Flash::dataOut();
     writeByteCommand_Flash2x8(bank, 0x90);
+    OSCR::Cores::Flash::dataIn();
+# else
+    writeByteCommand_Flash2x8(bank, 0x90);
+# endif /* OSCR_DUMPER */
 
     // Read the two id bytes into a string
     flashids[(bank * 2)] = (readWord((bank << 21) | 0) >> 8) << 8;
@@ -1374,6 +1448,19 @@ namespace OSCR::Cores::CPS3
   void eraseFlash2x8(uint32_t bank)
   {
     // Erase command sequence
+# if OSCR_DUMPER   // fork oscr_minimal (D280): comando com o barramento como saída (legado) e espera com limite: 2400 x 100 ms = 240 s por banco
+    // (o upstream esperava para sempre); passou do limite, erro do comando
+    OSCR::Cores::Flash::dataOut();
+    writeByteCommand_Flash2x8(bank, 0x80);
+    writeByteCommand_Flash2x8(bank, 0x10);
+    OSCR::Cores::Flash::dataIn();
+    for (uint16_t t = 0; (readWord((bank << 21) | 0) & 0x8080) != 0x8080; t++)
+    {
+      if (t >= 2400) OSCR::UI::fatalError(FS(OSCR::Strings::Errors::TimedOut));
+      delay(100);
+    }
+    return;
+# endif /* OSCR_DUMPER */
     writeByteCommand_Flash2x8(bank, 0x80);
     writeByteCommand_Flash2x8(bank, 0x10);
 
@@ -1395,6 +1482,11 @@ namespace OSCR::Cores::CPS3
   {
     int ret = 0;
 
+# if OSCR_DUMPER   // fork oscr_minimal (D280): ler o estado com o barramento como entrada (legado)
+    OSCR::Cores::Flash::dataIn();
+    uint32_t tries = 0;
+# endif /* OSCR_DUMPER */
+
     // Setting OE(PH1) LOW
     PORTH &= ~(1 << 1);
     // Setting WE(PH4) HIGH
@@ -1405,6 +1497,9 @@ namespace OSCR::Cores::CPS3
     //When the Embedded Program algorithm is complete, the device outputs the datum programmed to D7 and D15
     for (;;)
     {
+# if OSCR_DUMPER   // fork oscr_minimal (D280): espera com limite (~0,2 s; a palavra grava em microssegundos); o upstream esperava para sempre
+      if (++tries > 100000UL) OSCR::UI::fatalError(FS(OSCR::Strings::Errors::TimedOut));
+# endif /* OSCR_DUMPER */
       uint16_t d = readWord(addr);
       if ((d & 0x8080) == (c & 0x8080))
       {
@@ -1428,6 +1523,10 @@ namespace OSCR::Cores::CPS3
         break;
       }
     }
+
+# if OSCR_DUMPER   // fork oscr_minimal (D280): barramento de volta a saída, para o próximo comando (legado)
+    OSCR::Cores::Flash::dataOut();
+# endif /* OSCR_DUMPER */
 
     // Setting OE(PH1) HIGH
     PORTH |= (1 << 1);

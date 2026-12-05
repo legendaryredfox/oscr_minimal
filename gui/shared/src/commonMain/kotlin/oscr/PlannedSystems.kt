@@ -7,6 +7,4 @@ package oscr
  */
 class PlannedSystem(val key: String, val label: String, val needs3v3: Boolean = false)
 
-val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
-    PlannedSystem("cps3", "Capcom CPS3"),
-)
+val PLANNED_SYSTEMS: List<PlannedSystem> = listOf()   // D280: o CPS3 era o último

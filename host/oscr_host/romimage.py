@@ -30,12 +30,14 @@ CHIPS = {"nesmaker": 1, "a29040b": 2, "snes-lorom": 1, "snes-hirom": 2, "md-flas
          "gb-pelican": 9, "gb-megamem": 10, "gb-gameshark": 11,      # acessórios do GB (F-17, D188)
          "gb-memory": 12, "gb-memory-map": 13, "gb-smart": 14,                            # módulos da Nintendo (F-17, D189)
          "bsx-pack": 0x2001, "sfm-flash": 0x2002, "sfm-map": 0x2003,                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
-         "acan-flash": 1}                                                                 # Super A'can (D277): o firmware identifica a flash pelo ID                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
+         "acan-flash": 1,
+         "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}                             # Capcom CPS3 (D280): a parte (o item do menu do OSCR); o firmware identifica o chip pelo ID                                                                 # Super A'can (D277): o firmware identifica a flash pelo ID                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
 CHIP_MAPPER = {"nesmaker": 30, "a29040b": 0, "snes-lorom": 0, "snes-hirom": 0, "md-flash": 0,
                "snes-lorom-p0": 0, "snes-hirom-p0": 0, "snes-exlorom-p1": 0, "snes-exhirom-p1": 0, "gba-flash": 0, "n64-flash": 0, "gameshark": 0, "xplorer64": 0,
                "gb-diy-mbc3": 0, "gb-diy-mbc5": 0, "gb-hdr-mbc30": 0, "gb-cam-first": 0, "gb-cam-second": 0, "gb-orange-fm": 0, "gb-39sf-mbc5": 0, "gb-cfi": 0,
                "gb-pelican": 0, "gb-megamem": 0, "gb-gameshark": 0, "gb-memory": 0, "gb-memory-map": 0, "gb-smart": 0,
-               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0}
+               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0,
+               "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}   # CPS3: a leitura de volta usa a mesma parte no `mapper`
 CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a29040b": "A29040B (mapper 0)",
               "snes-lorom": "SNES flash CFI (fiação LoROM)", "snes-hirom": "SNES flash CFI (fiação HiROM)",
               "md-flash": "Mega Drive flash (o firmware identifica o chip: MX29F1610, S29GL064N, M29W/MX29LV 32 e 64 Mbit, MX29L3211, PA28F400, LH28F320BJE, AM29F800, SST39VF)",
@@ -53,6 +55,8 @@ CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a2904
               "bsx-pack": "Memory Pack do Satellaview BS-X (flash de 8 Mbit, 1 MB)", "sfm-flash": "SF Memory Cassette: flash inteira (duas MX29F1601, 4 MB)",
               "sfm-map": "SF Memory Cassette: mapeamento (512 bytes)",
               "acan-flash": "Super A'can flash repro (29LV de 512 KB, 1 MB ou 2 MB, identificada pelo ID)",
+              "cps3-bios": "CPS3: BIOS do cartucho (MBM29F400TC/BC, AM29F400 ou flash de 1 MB da lista do OSCR)",
+              "cps3-simm128": "CPS3: SIMM de 32/128 Mbit (MBM29F016A, 2x8 bits)", "cps3-simm64": "CPS3: SIMM de 64 Mbit (MBM29F016A, 4x8 bits)",
               "snes-lorom-p0": "SNES flash de 8 bits, LoROM (P0)", "snes-hirom-p0": "SNES flash de 8 bits, HiROM (P0)",
               "snes-exlorom-p1": "SNES flash de 8 bits, ExLoROM (P1)", "snes-exhirom-p1": "SNES flash de 8 bits, ExHiROM (P1)"}
 SNES_CFI_CHIPS = ("snes-lorom", "snes-hirom")                     # menus "CFI LoROM / CFI HiROM": flash CFI de 1, 2 ou 4 chips (--layout)
@@ -243,6 +247,20 @@ def split_acan(data: bytes) -> RomImage:
     return RomImage(data, len(data) // 1024, 0, None)
 
 
+CPS3_CHIPS = ("cps3-bios", "cps3-simm128", "cps3-simm64")
+CPS3_MAX_BYTES = 16 * 1024 * 1024    # SIMM de 128 Mbit
+
+
+def split_cps3(data: bytes) -> RomImage:
+    """Imagem de uma parte do CPS3 (D280): o firmware lê o "arquivo" em blocos de 512 bytes e grava até o tamanho do chip, que só ele sabe
+    (pelo ID; firmware/oscr/include/dumper/Cps3Core.h, `writeSizeOk`). Aqui: múltiplo de 512 bytes, até 16 MB. Levanta ImageError."""
+    if len(data) == 0 or len(data) % 512:
+        raise ImageError("cps3_size")
+    if len(data) > CPS3_MAX_BYTES:
+        raise ImageError("cps3_too_big", kb=len(data) // 1024)
+    return RomImage(data, len(data) // 1024, 0, None)
+
+
 N64_SECTOR = 128 * 1024               # o `flashRepro` do OSCR lê o arquivo em setores de 128 KB (firmware/oscr/include/dumper/N64Core.h)
 N64_MAX_BYTES = 64 * 1024 * 1024
 N64_ORDERS = {b"\x80\x37\x12\x40": "z64", b"\x37\x80\x40\x12": "v64", b"\x40\x12\x37\x80": "n64"}
@@ -311,10 +329,12 @@ def backup_params(chip: str) -> tuple:
 
 def backup_code(chip: str) -> int:
     """Campo `mapper` do DUMP_ROM que lê a flash de um acessório (N64: D177, bit 15; GB: D186, 1 a 3)."""
+    if chip in CPS3_CHIPS:                               # CPS3 (D280): a parte inteira, com o tamanho que o firmware acha pelo ID
+        return CHIPS[chip]
     return GB_ACCESSORY_CHIPS[chip] if chip in GB_ACCESSORY_CHIPS else n64_backup_code(chip)
 
 
-BACKUP_CHIPS = N64_ACCESSORY_CHIPS + tuple(GB_ACCESSORY_CHIPS) + tuple(SNES_ACCESSORY_CHIPS)      # acessórios sem outra cópia: o backup é lido antes de apagar
+BACKUP_CHIPS = N64_ACCESSORY_CHIPS + tuple(GB_ACCESSORY_CHIPS) + tuple(SNES_ACCESSORY_CHIPS) + CPS3_CHIPS   # CPS3: a BIOS e os SIMMs só têm esta cópia      # acessórios sem outra cópia: o backup é lido antes de apagar
 
 
 def split_gameshark(data: bytes) -> RomImage:
@@ -461,7 +481,7 @@ def verify_written(client, system: int, chip: str, img: RomImage, progress=None)
         res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else img.prg_kb, img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
     data = res.data[16:] if res.data[:4] == b"NES\x1a" else res.data      # o firmware acrescenta um cabeçalho iNES sintético
     exp = img.rom if img.rom is not None else img.body
-    if n64:
+    if n64 or chip in CPS3_CHIPS:                        # CPS3: a leitura traz o chip inteiro; o arquivo pode ser menor
         data = data[:len(exp)]
     diff = None
     if data != exp:

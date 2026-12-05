@@ -44,6 +44,8 @@ internal fun imageMessage(e: RomImageException, a: Args): String {
         RomImageProblem.GBA_SIZE -> Msg.t("img.gba_size")
         RomImageProblem.ACAN_SIZE -> Msg.t("img.acan_size")
         RomImageProblem.ACAN_TOO_BIG -> Msg.t("img.acan_too_big", "kb" to e.a)
+        RomImageProblem.CPS3_SIZE -> Msg.t("img.cps3_size")
+        RomImageProblem.CPS3_TOO_BIG -> Msg.t("img.cps3_too_big", "kb" to e.a)
         RomImageProblem.GBA_TOO_BIG -> Msg.t("img.gba_too_big", "kb" to e.a, "block" to e.b)
         RomImageProblem.GS_SIZE -> Msg.t("img.gs_size")
         RomImageProblem.GS_TOO_BIG -> Msg.t("img.gs_too_big", "kb" to e.a)

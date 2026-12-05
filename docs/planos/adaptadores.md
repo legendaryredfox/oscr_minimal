@@ -35,6 +35,7 @@ Regras que valem para todos:
 - [Adaptador do PC Engine / TurboGrafx-16 para o slot SNES (F-20, D267)](#adaptador-pce)
 - [Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)](#adaptador-ws)
 - [Adaptador do Benesse Pocket Challenge W para o slot SNES (F-20, D269)](#adaptador-pcw)
+- [Adaptador do Capcom CPS3 para o slot Mega Drive (F-20, D280)](#adaptador-cps3)
 
 <a id="adaptador-coleco"></a>
 
@@ -1845,3 +1846,78 @@ Posições fixas do conector: VCC em 1A e 1B (3,3 V do LDO do adaptador, ver aci
 - **Tamanho:** o cartucho não informa; o PC escolhe 4, 8 ou 16 MB (o "Set Size" do OSCR). O `DETECT` acha o marcador "LEAP" na palavra 0 ou na $A2 (`status` 0) e mostra o título da tabela do cabeçalho; sem marcador e com dados, `status` 4; tudo igual, `status` 1. Ler duas vezes (`dump --twice`) e ler com o tamanho seguinte: uma ROM menor se repete.
 - **EEPROM:** o núcleo lê sempre 2048 bytes (a 24LC02 se repete a cada 256). A gravação espera 50 ms por byte, como o OSCR: cerca de 2 minutos. Sem ACK da EEPROM em 20 ms o comando para com `E_CARTUCHO_IO`.
 - **Flash de save:** só com o ID 0xBFD7 (39VF040); outro ID dá `E_SEM_SAVE`, como o menu do OSCR, que nem tenta.
+
+<a id="adaptador-cps3"></a>
+## Adaptador do Capcom CPS3 para o slot Mega Drive (F-20, D280)
+
+O núcleo `CPS3.cpp` do OSCR usa as rotinas de `Flash.cpp` (o programador de flash) com o barramento inteiro: endereço A0 a A7 em PF, A8 a A15 em PK, A16 a A23 em PL e A24 e A25 em PJ0 e PJ1; dados D0 a D7 em PC e D8 a D15 em PA; controle em PH0 (`RST`), PH1 (`/OE`), PH3 (`BYTE`), PH4 (`/WE`), PH5 (`CKIO_CPU`), PH6 (`/CE` do cartucho, `CER_CST`), PE3 (`/CE` do lado LSB do SIMM de 64 Mbit), PE4 (`/CE` do SIMM de 32/128 Mbit), PG5 (`/CE` do lado MSB do SIMM de 64 Mbit) e PG1 (`RST_CPUC`, a CPU do cartucho). Três partes, uma por vez: a BIOS do cartucho (flash de 8 bits, MBM29F400 no modo byte), o SIMM de 32/128 Mbit (2x8 bits em 4 bancos, que o adaptador escolhe pelo A21 e A22 num LS139) e o SIMM de 64 Mbit (4x8 bits, 32 bits que o adaptador divide em duas metades de 16 com LS245).
+
+### Fonte (conferida)
+
+O adaptador da comunidade é o **herzmx/CPS3-OSCR-Adapter** (KiCad, gerbers e BOM; CC BY-SA 4.0; esquemático `CPS3-OSCR.kicad_sch`, SHA-256 cc78457f…0bee61). Ele **não encaixa em slot**: tem duas fileiras de pinos com os nomes dos pinos do Mega (`CART-SLOT-TOP-ROW`, 38 pinos, e `BOTOM-SLOT-ROW`, 36 pinos; A0 a A15, D0 a D53, CLK0 a CLK2, RESET, VCC e GND), para o conector do OSCR que leva o Mega inteiro. As placas daqui não têm esse conector, mas o **slot Mega Drive** leva quase todos os sinais que o núcleo usa (é o slot com PH1, PE3, PA e PL; o slot SNES não tem PH1, PE3 nem PG1). Então o adaptador daqui é uma **placa de ligação**: borda de Mega Drive (64 contatos, 2,54 mm) de um lado, as duas fileiras do herzmx do outro, cada pino do herzmx ligado ao contato do slot que carrega o mesmo pino do Mega.
+
+| Sinal | Pino do Mega | Porta | Fileira do herzmx (C = de cima, B = de baixo) | Pino do slot Mega Drive |
+|---|---|---|---|---|
+| A0 | A0 | PF0 | C4 | A17 |
+| A1 | A1 | PF1 | C5 | A15 |
+| A2 | A2 | PF2 | C6 | A13 |
+| A3 | A3 | PF3 | C7 | A11 |
+| A4 | A4 | PF4 | C8 | A9 |
+| A5 | A5 | PF5 | C9 | A7 |
+| A6 | A6 | PF6 | C10 | A5 |
+| A7 | A7 | PF7 | C11 | A3 |
+| A8 | A8 | PK0 | C12 | B4 |
+| A9 | A9 | PK1 | C13 | B5 |
+| A10 | A10 | PK2 | C14 | A4 |
+| A11 | A11 | PK3 | C15 | A6 |
+| A12 | A12 | PK4 | C16 | A8 |
+| A13 | A13 | PK5 | C17 | A10 |
+| A14 | A14 | PK6 | C18 | A12 |
+| A15 | A15 | PK7 | C19 | A14 |
+| A16 | D49 | PL0 | B20 | A16 |
+| A17 | D48 | PL1 | B21 | B6 |
+| A18 | D47 | PL2 | B22 | B7 |
+| A19 | D46 | PL3 | B23 | B8 |
+| A20 | D45 | PL4 | B24 | B9 |
+| A21 | D44 | PL5 | B25 | B10 |
+| A22 | D43 | PL6 | B26 | B11 |
+| A24 | D15 | PJ0 | B10 | B31 |
+| A25 | D14 | PJ1 | B11 | B18 |
+| D0 | D37 | PC0 | C20 | A20 |
+| D1 | D36 | PC1 | C21 | A23 |
+| D2 | D35 | PC2 | C22 | A26 |
+| D3 | D34 | PC3 | C23 | A29 |
+| D4 | D33 | PC4 | C24 | A28 |
+| D5 | D32 | PC5 | C25 | A25 |
+| D6 | D31 | PC6 | C26 | A22 |
+| D7 | D30 | PC7 | C27 | A19 |
+| D8 | D22 | PA0 | B12 | A21 |
+| D9 | D23 | PA1 | B13 | A24 |
+| D10 | D24 | PA2 | B14 | A27 |
+| D11 | D25 | PA3 | B15 | A30 |
+| D12 | D26 | PA4 | B16 | B25 |
+| D13 | D27 | PA5 | B17 | B24 |
+| D14 | D28 | PA6 | B18 | B23 |
+| D15 | D29 | PA7 | B19 | B22 |
+| RST | D17 | PH0 | C28 | B27 |
+| OE | D16 | PH1 | C29 | B19 |
+| BYTE | D6 | PH3 | C30 | B17 |
+| WE | D7 | PH4 | C31 | B29 |
+| CKIO_CPU | D8 | PH5 | C32 | B28 |
+| CE_CART | D9 | PH6 | C33 | B16 |
+| CE64LSB | D5 | PE3 | B4 | B15 |
+| CE128 | D2 | PE4 | B5 | B12 |
+| CE64MSB | D4 | PG5 | B9 | B26 |
+
+**Fora do slot Mega Drive, ligados na placa de ligação:**
+- `A23` (D42, PL7, fileira B 27): **GND**. O slot Mega Drive não tem PL7. O maior endereço que o núcleo põe no barramento é 0x7FFFFF (16 MB de SIMM em palavras de 16 bits; banco `<< 21` até 3), então o A23 fica sempre em 0: ligar ao GND é o mesmo.
+- `RST_CPUC` (D40, PG1, fileira B 8): **GND**. O slot Mega Drive não tem PG1 (nas placas daqui o PG1 é o reset do CIC do SNES). O `cartOn` do núcleo o põe em nível baixo e nada mais o muda: a CPU do cartucho fica em reset o tempo todo, como com o GND.
+- `VCC` (C 1 e B 36): 5 V do slot (A2 e A31). **O seletor de tensão do slot Mega Drive (placas v1.1 com seletor) tem que estar em 5 V**: as flashes Fujitsu do CPS3 são de 5 V.
+- `GND` (C 38 e B 1): GND do slot (A1, A18 e A32).
+- Sem ligação: D0 e D1 (a serial do Mega), D3, D41, D13, D38, D20 e D21 (I²C do Si5351), D50 a D53, CLK0 a CLK2 e RESET. O núcleo não usa nenhum deles.
+
+### Pontos a conferir com a placa na mão
+
+- Que o herzmx não usa nenhum dos pinos "sem ligação" acima (o núcleo não os aciona, mas o esquemático tem rótulos `CLK0` a `CLK2` e `RESET` nas fileiras).
+- Continuidade de cada linha da tabela, do contato da borda ao pino do herzmx, antes do primeiro cartucho.
+- Que a placa de ligação não deixa o A23 e o RST_CPUC soltos.

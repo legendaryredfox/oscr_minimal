@@ -65,6 +65,11 @@ namespace OSCR::Cores::CPS3
   void idFlash2x8(uint32_t bank);
   void eraseFlash2x8(uint32_t bank);
   int busyCheck2x8(uint32_t addr, uint16_t c);
+#   if OSCR_DUMPER
+  // fork oscr_minimal (D280): parte escolhida pela costura (0 = cartucho, 1 = SIMM de 32/128 Mbit, 2 = SIMM de 64 Mbit)
+  void setPart(uint8_t part);
+  extern uint16_t flashids[8];
+#   endif /* OSCR_DUMPER */
 } /* namespace OSCR::Cores::CPS3 */
 
 # endif /* HAS_CPS3 */

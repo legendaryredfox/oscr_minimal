@@ -42,6 +42,8 @@
 # include "cores/CasioLoopy.h"
 # include "cores/SuperAcan.h"
 # include "cores/Leapster.h"
+# include "cores/CPS3.h"
+# include "cores/Flash.h"
 # include "cores/VirtualBoy.h"
 # include "cores/Intellivision.h"
 # include "cores/PCEngine.h"
@@ -103,6 +105,7 @@
 # include "dumper/LoopyCore.h"
 # include "dumper/AcanCore.h"
 # include "dumper/LeapCore.h"
+# include "dumper/Cps3Core.h"
 # include "dumper/VbCore.h"
 # include "dumper/IntvCore.h"
 # include "dumper/PceCore.h"
@@ -498,6 +501,7 @@ namespace OSCR::Dumper
     namespace LO = OSCR::Cores::CasioLoopy;
     namespace SA = OSCR::Cores::SuperAcan;
     namespace LS = OSCR::Cores::Leapster;
+    namespace CP = OSCR::Cores::CPS3;
     namespace VB = OSCR::Cores::VirtualBoy;
     namespace IV = OSCR::Cores::Intellivision;
     namespace PE = OSCR::Cores::PCEngine;
@@ -1210,6 +1214,84 @@ namespace OSCR::Dumper
       return OSCR::Cores::Flash::flashid;
     }
 
+    /**
+     * Capcom CPS3 (F-20, D280): adaptador da comunidade (herzmx) no slot Mega Drive. `part` = item do menu inicial do OSCR (0 = BIOS do cartucho,
+     * 1 = SIMM de 32/128 Mbit, 2 = SIMM de 64 Mbit). Identifica o chip e acerta `flashSize` e `flashromType` (o banco de chips do OSCR fica no
+     * cartão SD: as tabelas do legado estão em Cps3Core.h). No cartucho, o ID é o do `idFlash29F1610` (a rotina do `id8` que responde nas flashes
+     * da lista). Devolve o estado do DETECT; `id` = ID lido.
+     */
+    uint8_t cps3Ident(uint8_t part, uint16_t & id, uint32_t & bytes)
+    {
+      namespace F = OSCR::Cores::Flash;
+      bool writable = false;
+      uint8_t st;
+      CP::setPart(part);
+      CP::cartOn();
+      F::mapping = 0;                                                   // adaptador de flash sem o remapeamento do PLCC32
+      F::flashid = 0;
+      F::flashromType = F::FlashType::Unknown;
+      if (part == oscr::cps3::kCart)
+      {
+        F::resetFlash8();
+        F::idFlash29F1610();
+        F::resetFlash8();
+        bytes = oscr::cps3::cartBytes(F::flashid);
+        writable = bytes != 0;
+        st = writable ? oscr::cps3::kOk : oscr::cps3::kNoChip;
+        if (writable) F::flashromType = F::FlashType::IC_29F1610;      // o tipo que o menu grava (`writeCartridge`)
+      }
+      else
+      {
+        memset(CP::flashids, 0, sizeof CP::flashids);
+        if (part == oscr::cps3::kSimm128) CP::id_SIMM2x8(); else CP::id_SIMM4x8();
+        st = part == oscr::cps3::kSimm128 ? oscr::cps3::simm128(CP::flashids, bytes, writable) : oscr::cps3::simm64(CP::flashids, bytes, writable);
+        F::flashid = CP::flashids[7];
+        F::flashromType = writable ? F::FlashType::IC_29F032 : F::FlashType::Unknown;
+      }
+      F::flashSize = bytes;
+      id = F::flashid;
+      CP::cartOff();
+      return st;
+    }
+
+    /** Lê a parte inteira (`flashSize`, acertado por `cps3Ident`) com as rotinas do menu: `readCartridge`, `readSIMM2x8B` ou `readSIMM4x8`. */
+    void cps3Read(uint8_t part)
+    {
+      OSCR::Cores::fromCRDB = false;
+      CP::setPart(part);
+      CP::cartOn();
+      OSCR::Cores::Flash::mapping = 0;
+      if (part == oscr::cps3::kCart) { OSCR::Cores::Flash::resetFlash8(); CP::readCartridge(); }
+      else if (part == oscr::cps3::kSimm128) { CP::resetSIMM2x8(); CP::readSIMM2x8B(); }
+      else { CP::resetSIMM4x8(); CP::readSIMM4x8(); }
+      CP::cartOff();
+    }
+
+    /** Apaga a parte, como o item "Erase" do menu: `eraseFlash29F1610` no cartucho (o tipo que ele grava), `eraseSIMM2x8` ou `eraseSIMM4x8`. */
+    void cps3Erase(uint8_t part)
+    {
+      namespace F = OSCR::Cores::Flash;
+      CP::setPart(part);
+      CP::cartOn();
+      F::mapping = 0;
+      if (part == oscr::cps3::kCart) { F::resetFlash8(); F::eraseFlash29F1610(); F::resetFlash8(); }
+      else if (part == oscr::cps3::kSimm128) { CP::eraseSIMM2x8(); CP::resetSIMM2x8(); }
+      else { CP::eraseSIMM4x8(); CP::resetSIMM4x8(); }
+      CP::cartOff();
+    }
+
+    /** Grava o "arquivo" (ligado ao fluxo) com as rotinas do menu: `writeCartridge` (sem os patches, como o OSCR novo), `writeSIMM2x8`, `writeSIMM4x8`. */
+    void cps3Write(uint8_t part)
+    {
+      CP::setPart(part);
+      CP::cartOn();
+      OSCR::Cores::Flash::mapping = 0;
+      if (part == oscr::cps3::kCart) { OSCR::Cores::Flash::resetFlash8(); CP::writeCartridge(CP::CartCD()); OSCR::Cores::Flash::resetFlash8(); }
+      else if (part == oscr::cps3::kSimm128) CP::writeSIMM2x8();
+      else CP::writeSIMM4x8();
+      CP::cartOff();
+    }
+
     void ti99Read(uint8_t part, uint16_t kb)
     {
       OSCR::Cores::fromCRDB = false;
@@ -1763,8 +1845,8 @@ namespace OSCR::Dumper
       // bit1: Si5351 achado no boot ou no último `ClockGen::initialize()` (D247; `exists()`, sem I²C: o `initialize()` pararia as saídas de teste do CLOCK);
       // bit3: o firmware aceita WRITE_ROM (flash repro); bit4: programador de flash genérico (sistema 7, ERASE)
       uint8_t flags() override { return (OSCR::ClockGen::exists() ? 2 : 0) | 8 | 16; }
-      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_VIC20) | (1ULL << oscr::SYS_C64) | (1ULL << oscr::SYS_LJ) | (1ULL << oscr::SYS_LJPRO) | (1ULL << oscr::SYS_TI99) | (1ULL << oscr::SYS_LOOPY) | (1ULL << oscr::SYS_ACAN) | (1ULL << oscr::SYS_LEAP) | (1ULL << oscr::SYS_VB) | (1ULL << oscr::SYS_INTV) | (1ULL << oscr::SYS_PCE) | (1ULL << oscr::SYS_WS) | (1ULL << oscr::SYS_PCW) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_GBMEM) | (1ULL << oscr::SYS_FLASH); }
-      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || system == oscr::SYS_LOOPY || system == oscr::SYS_ACAN || system == oscr::SYS_LEAP || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_C64 || system == oscr::SYS_LJ || system == oscr::SYS_LJPRO || system == oscr::SYS_TI99 || system == oscr::SYS_VB || system == oscr::SYS_INTV || system == oscr::SYS_PCE || system == oscr::SYS_WS || system == oscr::SYS_PCW || system == oscr::SYS_GBSMART || system == oscr::SYS_GBMEM || system == oscr::SYS_FLASH; }
+      uint64_t systems() override { return (1ULL << oscr::SYS_SNES) | (1ULL << oscr::SYS_NES) | (1ULL << oscr::SYS_FAMICOM) | (1ULL << oscr::SYS_MD) | (1ULL << oscr::SYS_GBA) | (1ULL << oscr::SYS_GB) | (1ULL << oscr::SYS_SMS) | (1ULL << oscr::SYS_GG) | (1ULL << oscr::SYS_SG1000) | (1ULL << oscr::SYS_N64) | (1ULL << oscr::SYS_COLV) | (1ULL << oscr::SYS_NGP) | (1ULL << oscr::SYS_VEC) | (1ULL << oscr::SYS_A26) | (1ULL << oscr::SYS_A52) | (1ULL << oscr::SYS_A78) | (1ULL << oscr::SYS_A8) | (1ULL << oscr::SYS_LYNX) | (1ULL << oscr::SYS_JAG) | (1ULL << oscr::SYS_ARC) | (1ULL << oscr::SYS_RCA2) | (1ULL << oscr::SYS_PYU) | (1ULL << oscr::SYS_SV) | (1ULL << oscr::SYS_PV) | (1ULL << oscr::SYS_BALLY) | (1ULL << oscr::SYS_CHF) | (1ULL << oscr::SYS_ODY2) | (1ULL << oscr::SYS_POKE) | (1ULL << oscr::SYS_VSMILE) | (1ULL << oscr::SYS_MSX) | (1ULL << oscr::SYS_TRS80) | (1ULL << oscr::SYS_VIC20) | (1ULL << oscr::SYS_C64) | (1ULL << oscr::SYS_LJ) | (1ULL << oscr::SYS_LJPRO) | (1ULL << oscr::SYS_TI99) | (1ULL << oscr::SYS_LOOPY) | (1ULL << oscr::SYS_ACAN) | (1ULL << oscr::SYS_LEAP) | (1ULL << oscr::SYS_CPS3) | (1ULL << oscr::SYS_VB) | (1ULL << oscr::SYS_INTV) | (1ULL << oscr::SYS_PCE) | (1ULL << oscr::SYS_WS) | (1ULL << oscr::SYS_PCW) | (1ULL << oscr::SYS_GBSMART) | (1ULL << oscr::SYS_GBMEM) | (1ULL << oscr::SYS_FLASH); }
+      bool supports(uint8_t system) override { return system == oscr::SYS_SNES || system == oscr::SYS_LOOPY || system == oscr::SYS_ACAN || system == oscr::SYS_LEAP || system == oscr::SYS_CPS3 || isNes(system) || system == oscr::SYS_MD || system == oscr::SYS_GBA || system == oscr::SYS_GB || isSega(system) || system == oscr::SYS_N64 || system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_JAG || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_MSX || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_C64 || system == oscr::SYS_LJ || system == oscr::SYS_LJPRO || system == oscr::SYS_TI99 || system == oscr::SYS_VB || system == oscr::SYS_INTV || system == oscr::SYS_PCE || system == oscr::SYS_WS || system == oscr::SYS_PCW || system == oscr::SYS_GBSMART || system == oscr::SYS_GBMEM || system == oscr::SYS_FLASH; }
       bool streams() override { return true; }
 
       // GBA: o campo `mapper` do protocolo é o tipo de save (numeração do OSCR); valores acima de 6 são recusados.
@@ -2107,6 +2189,21 @@ namespace OSCR::Dumper
           out.rom_size = oscr::vb::romBytes(optPrgKb, known ? OSCR::Cores::cartSize : 0);   // serial conhecido; ou o tamanho que o PC informou
           out.save_size = oscr::vb::saveBytes(optPrgKb == oscr::vb::kSramKb ? optPrgKb : 0, known ? OSCR::Cores::sramSize : 0);   // o mesmo campo é o KB do save quando o PC estima a leitura do save
           out.save_type = 0;
+          return;
+        }
+
+        if (system == oscr::SYS_CPS3)
+        {
+          if (!oscr::cps3::validPart(optMapper)) { out.status = 2; return; }
+          uint8_t part = uint8_t(optMapper), st = oscr::cps3::kNoChip; uint16_t id = 0; uint32_t bytes = 0;
+          bool ran = runCore([&st, &id, &bytes, part] { st = cps3Ident(part, id, bytes); });
+          if (!ran) { out.status = 1; return; }
+          out.status = st;
+          strlcpy_P(out.name, part == oscr::cps3::kCart ? PSTR("CPS3 CART ID ????") : part == oscr::cps3::kSimm128 ? PSTR("CPS3 SIMM128 ID ????") : PSTR("CPS3 SIMM64 ID ????"), sizeof(out.name));
+          char * h = out.name + strlen(out.name) - 4;                   // o ID lido, para o PC mostrar mesmo fora da tabela
+          for (uint8_t i = 0; i < 4; i++) { uint8_t v = (id >> (12 - 4 * i)) & 0xF; h[i] = char(v < 10 ? '0' + v : 'A' + v - 10); }
+          out.rom_size = bytes;
+          out.save_size = 0; out.save_type = 0;
           return;
         }
 
@@ -2459,7 +2556,7 @@ namespace OSCR::Dumper
           return ok && countingSink.bytes > 0;
         }
         if (system == oscr::SYS_MD && kind == oscr::KIND_ROM && optMapper != 0 && !OSCR::Dumper::MdBank::sizeValid(optMapper, optPrgKb)) { err = oscr::E_ARGUMENTO; return false; }   // mapper 1, 2 ou 3 e tamanho em KB (D181, D183)
-        if ((system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_C64 || system == oscr::SYS_LJ || system == oscr::SYS_LJPRO || system == oscr::SYS_TI99 || system == oscr::SYS_INTV) && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // cartucho de ColecoVision não tem save
+        if ((system == oscr::SYS_COLV || system == oscr::SYS_NGP || system == oscr::SYS_VEC || system == oscr::SYS_A26 || system == oscr::SYS_A52 || system == oscr::SYS_A78 || system == oscr::SYS_A8 || system == oscr::SYS_LYNX || system == oscr::SYS_ARC || system == oscr::SYS_RCA2 || system == oscr::SYS_PYU || system == oscr::SYS_SV || system == oscr::SYS_PV || system == oscr::SYS_BALLY || system == oscr::SYS_CHF || system == oscr::SYS_ODY2 || system == oscr::SYS_POKE || system == oscr::SYS_VSMILE || system == oscr::SYS_TRS80 || system == oscr::SYS_VIC20 || system == oscr::SYS_C64 || system == oscr::SYS_LJ || system == oscr::SYS_LJPRO || system == oscr::SYS_TI99 || system == oscr::SYS_INTV || system == oscr::SYS_CPS3) && kind == oscr::KIND_SAVE) { err = oscr::E_SEM_SAVE; return false; }   // cartucho de ColecoVision não tem save
         if (!prepare(system, kind == oscr::KIND_SAVE, err)) return false;
 
         uint8_t saveType = OSCR::Cores::saveType;
@@ -2509,6 +2606,7 @@ namespace OSCR::Dumper
           if (system == oscr::SYS_LJPRO) { ljproRead(); return; }
           if (system == oscr::SYS_TI99) { ti99Read(uint8_t(a26Id), colvKb); return; }
           if (system == oscr::SYS_LOOPY) { loopyRead(kind == oscr::KIND_SAVE); return; }   // `prepare` acertou cartSize ou sramSize
+          if (system == oscr::SYS_CPS3) { cps3Read(uint8_t(a26Id)); return; }   // `prepare` identificou o chip e acertou `flashSize`
           if (system == oscr::SYS_LEAP)                                 // as três ligam e desligam o cartucho; `prepare` acertou `leapsize`
           {
             OSCR::Cores::fromCRDB = false;
@@ -2819,6 +2917,19 @@ namespace OSCR::Dumper
           ran = runCore([&rc, chip, size] { rc = GbFlash::prepare(chip, size); GB::cartOff(); });
           GB::audioWE = 0;                                              // o pino de áudio como WE só vale durante a gravação
         }
+        else if (system == oscr::SYS_CPS3)
+        {
+          // Identifica (só grava chip da tabela, com todos os chips iguais, como o menu) e apaga antes do primeiro ACK; o PC espera até 10 min
+          if (!oscr::cps3::validPart(chip) || size == 0) { err = oscr::E_ARGUMENTO; return false; }
+          uint8_t st = oscr::cps3::kNoChip; uint16_t id = 0; uint32_t bytes = 0;
+          ran = runCore([&st, &id, &bytes, chip] { st = cps3Ident(chip, id, bytes); });
+          if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
+          if (st != oscr::cps3::kOk) { err = oscr::E_FLASH; return false; }
+          if (!oscr::cps3::writeSizeOk(size, bytes)) { err = oscr::E_ARGUMENTO; return false; }
+          rc = 0;
+          ran = runCore([chip] { cps3Erase(chip); });                   // erro (espera esgotada) vira E_FLASH abaixo
+          if (!ran) rc = oscr::E_FLASH;
+        }
         else if (system == oscr::SYS_ACAN)
         {
           if (!oscr::acan::writeSizeOk(size)) { err = oscr::E_ARGUMENTO; return false; }
@@ -2903,6 +3014,19 @@ namespace OSCR::Dumper
           ran = runCore([&rc, kind64, n] { rc = N64Flash::program(kind64, n); N6::cartOff(); });
           activeSource = nullptr;
           if (rc == 0 && countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
+        }
+        else if (system == oscr::SYS_CPS3)
+        {
+          // As rotinas do menu leem o "arquivo" (sharedFile): ligá-lo ao fluxo, como no WRITE_SAVE; o `rom_prepare` identificou e apagou.
+          uint32_t n = romWriteSize;
+          countingSource.inner = &in; countingSource.bytes = 0;
+          activeSource = &countingSource;
+          OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
+          OSCR::Cores::fileSize = n;                                    // `writeSIMM2x8` e `writeSIMM4x8` usam o tamanho sem acertá-lo
+          ran = runCore([chip] { cps3Write(chip); });
+          activeSource = nullptr;
+          rc = !ran ? oscr::E_FLASH : countingSource.bytes != n ? oscr::E_CARTUCHO_IO : 0;
+          ran = true;
         }
         else if (system == oscr::SYS_ACAN)
         {
@@ -3279,6 +3403,15 @@ namespace OSCR::Dumper
             OSCR::Cores::cartSize = oscr::vb::romBytes(optPrgKb, detRom);
             if (OSCR::Cores::cartSize == 0) { err = oscr::E_ARGUMENTO; return false; }   // serial desconhecido: o PC tem que dizer o tamanho
           }
+          return true;
+        }
+        if (system == oscr::SYS_CPS3)
+        {
+          if (forSave || !oscr::cps3::validPart(optMapper)) { err = forSave ? oscr::E_SEM_SAVE : oscr::E_ARGUMENTO; return false; }
+          uint8_t part = uint8_t(optMapper), st = oscr::cps3::kNoChip; uint16_t id = 0; uint32_t bytes = 0;
+          bool ran = runCore([&st, &id, &bytes, part] { st = cps3Ident(part, id, bytes); });
+          if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
+          if (st == oscr::cps3::kNoChip) { err = oscr::E_SEM_CARTUCHO; return false; }   // o SIMM com chip ruim (kBadSimm) é lido, como no OSCR
           return true;
         }
         if (system == oscr::SYS_LEAP)

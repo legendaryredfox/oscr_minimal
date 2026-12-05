@@ -542,7 +542,7 @@ def test_gb_acessorios_f17():
         with pytest.raises(ValueError):
             RI.split_gb(data, chip)
     assert [RI.backup_code(c) for c in ("gb-pelican", "gb-megamem", "gb-gameshark")] == [1, 2, 3] and RI.backup_code("gameshark") == 0x8002
-    assert set(RI.BACKUP_CHIPS) == {"gameshark", "xplorer64", "gb-pelican", "gb-megamem", "gb-gameshark", "gb-memory", "gb-memory-map", "gb-smart", "bsx-pack", "sfm-flash", "sfm-map"}
+    assert set(RI.BACKUP_CHIPS) == {"gameshark", "xplorer64", "gb-pelican", "gb-megamem", "gb-gameshark", "gb-memory", "gb-memory-map", "gb-smart", "bsx-pack", "sfm-flash", "sfm-map", "cps3-bios", "cps3-simm128", "cps3-simm64"}
 
     class Client:
         def __init__(self, data): self.data, self.calls = data, []

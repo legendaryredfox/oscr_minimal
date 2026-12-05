@@ -11,12 +11,13 @@ import java.time.format.DateTimeFormatter
 internal fun cmdRomWrite(io: CliIo, a: Args): Int {
     val input = a.opts["input"] ?: throw CliError("usage", Msg.t("args.needs_input", "cmd" to "rom-write"), EXIT_USAGE)
     val sys = if (a.opts["system"] != null) system(a) else CartSystem.NES
-    if (sys != CartSystem.NES && sys != CartSystem.FAMICOM && sys != CartSystem.SNES && sys != CartSystem.MD && sys != CartSystem.GBA && sys != CartSystem.GB && sys != CartSystem.N64 && sys != CartSystem.SUPERCAN && sys != CartSystem.MOCK)
+    if (sys != CartSystem.NES && sys != CartSystem.FAMICOM && sys != CartSystem.SNES && sys != CartSystem.MD && sys != CartSystem.GBA && sys != CartSystem.GB && sys != CartSystem.N64 && sys != CartSystem.SUPERCAN && sys != CartSystem.CPS3 && sys != CartSystem.MOCK)
         throw CliError("usage", Msg.t("rom.usage.system"), EXIT_USAGE)
     val chipOpt0 = a.opts["chip"]?.let { FlashChip.byKey(it) ?: throw CliError("usage", Msg.t("args.chip_unknown", "chip" to it, "chips" to FlashChip.entries.joinToString(", ") { c -> c.key }), EXIT_USAGE) }
     val chipOpt = if (sys == CartSystem.MD && chipOpt0 == null) FlashChip.MD_FLASH else if (sys == CartSystem.GBA && chipOpt0 == null) FlashChip.GBA_FLASH else if (sys == CartSystem.N64 && chipOpt0 == null) FlashChip.N64_FLASH else if (sys == CartSystem.SUPERCAN && chipOpt0 == null) FlashChip.ACAN_FLASH else chipOpt0
     if (chipOpt != null && sys != CartSystem.MOCK && chipOpt !in FlashChip.forSystem(sys)) throw CliError("usage", Msg.t("rom.usage.chip_not_system", "chip" to chipOpt.key, "system" to (a.opts["system"] ?: "nes")), EXIT_USAGE)
     if (sys == CartSystem.SNES && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.snes_wiring"), EXIT_USAGE)
+    if (sys == CartSystem.CPS3 && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.cps3_chip", "chips" to FlashChip.forSystem(CartSystem.CPS3).joinToString(", ") { it.key }), EXIT_USAGE)   // D280: a parte é obrigatória
     if (sys == CartSystem.GB && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.gb_chip", "chips" to FlashChip.forSystem(CartSystem.GB).joinToString(", ") { it.key }), EXIT_USAGE)
     val capacityOpt = a.opts["capacity"]?.let { it.toIntOrNull() ?: throw CliError("usage", Msg.t("args.capacity"), EXIT_USAGE) }
     fun optInt(k: String) = a.opts[k]?.let { it.toIntOrNull() ?: throw CliError("usage", Msg.t("args.needs_number", "name" to k), EXIT_USAGE) }
@@ -31,7 +32,7 @@ internal fun cmdRomWrite(io: CliIo, a: Args): Int {
     if (chip == FlashChip.NESMAKER && optInt("fill-kb") == null && img.prgKb < 512 && !a.json) io.err(Msg.t("rom.nes_small", "kb" to img.prgKb))
     val layoutName = if (img.layout == SnesLayouts.GENERIC) "8-bit flash of chosen type" else SnesLayouts.NAMES.entries.firstOrNull { it.value == img.layout }?.key ?: "?"
     val what = if (img.flashKb > 0) Msg.t("rom.what_flash", "label" to chip.label, "prg" to img.prgKb, "flash" to img.flashKb, "layout" to layoutName, "n" to img.body.size)
-               else if (chip.md || chip.gba || chip.gb || chip.n64 || chip.acan) (if (img.block != 0) Msg.t("rom.what_block", "label" to chip.label, "n" to img.body.size, "block" to img.block) else Msg.t("rom.what_plain", "label" to chip.label, "n" to img.body.size))
+               else if (chip.md || chip.gba || chip.gb || chip.n64 || chip.acan || chip.cps3) (if (img.block != 0) Msg.t("rom.what_block", "label" to chip.label, "n" to img.body.size, "block" to img.block) else Msg.t("rom.what_plain", "label" to chip.label, "n" to img.body.size))
                else Msg.t("rom.what_prgchr", "label" to chip.label, "prg" to img.prgKb, "chr" to img.chrKb, "n" to img.body.size) +
                     (if (img.mirroredFrom > 0) " (" + Msg.t("rom.mirrored", "kb" to img.mirroredFrom, "fill" to img.prgKb) + ")" else "")
     if ("yes" !in a.flags) {
@@ -45,7 +46,7 @@ internal fun cmdRomWrite(io: CliIo, a: Args): Int {
     var backupPath: File? = null
     try {
         if (!c.info.writeRom) throw CliError("unsupported_firmware", Msg.t("fw.unsupported_write_rom"), EXIT_ERROR, Msg.t("fw.unsupported.hint"))
-        val timeout = ((a.opts["begin-timeout"]?.toDoubleOrNull() ?: if (sys == CartSystem.N64 || sys == CartSystem.MD || sys == CartSystem.GBA || sys == CartSystem.SUPERCAN) 600.0 else if (chip.snesAcc) 300.0 else 90.0) * 1000).toLong()   // MD e GBA: apagar e conferir um repro de vários MB (D245)
+        val timeout = ((a.opts["begin-timeout"]?.toDoubleOrNull() ?: if (sys == CartSystem.N64 || sys == CartSystem.MD || sys == CartSystem.GBA || sys == CartSystem.SUPERCAN || sys == CartSystem.CPS3) 600.0 else if (chip.snesAcc) 300.0 else 90.0) * 1000).toLong()   // MD e GBA: apagar e conferir um repro de vários MB (D245)
         if (chip.accessory && "no-backup" !in a.flags) {  // a flash do Gameshark e do Xplorer 64 não tem outra cópia: lê tudo antes de apagar (se falhar, nada foi apagado)
             val cur = c.client.dumpRom(sys, 0, chip.backupCode, 0, chip.backupChr, progress(io, a, "backup"))
             val dir = File((a.opts["backup-dir"] ?: "~/oscr_backups").let { if (it.startsWith("~")) io.home + it.substring(1) else it })
