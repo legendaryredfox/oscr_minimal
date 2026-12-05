@@ -120,6 +120,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 44 | Texas Instruments TI-99/4A (adaptador de 36 pinos a 2,54 mm no slot SNES, 5 V e −5 V do conversor do adaptador; F-20, D273) | `.bin` |
 | 45 | Casio Loopy (adaptador do slot SNES para o conector de 90 pinos a 2,1 mm, 5 V; F-20, D274) | `.bin` |
 | 46 | Funtech Super A'can (adaptador da comunidade no slot SNES, slot de NES de 72 pinos modificado, 5 V; F-20, D276) | `.bin` |
+| 47 | LeapFrog Leapster (adaptador de 60 pinos a 1,27 mm no slot SNES, 3,3 V com LDO no adaptador; F-20, D278) | `.bin` |
 | 255 | `MOCK` (teste, sem cartucho) | `.bin` |
 
 ### Opções para Atari 2600 (D206)
@@ -263,6 +264,15 @@ Usa o núcleo `SuperAcan.cpp` do OSCR, pelo PCB da comunidade (PR #715 do OSCR; 
 - `DUMP_ROM`: o `readROM`. `prg_kb` 0 = o tamanho do `checkROM`; senão múltiplo de 512 até 8192 (`E_ARGUMENTO` nos outros).
 - `READ_SAVE` e `WRITE_SAVE`: `mapper` 0 = **SRAM** de 32 KB (`readSRAM`/`writeSRAM`, byte baixo de cada palavra em $EC0000), 1 = **UM6650** de 256 bytes (`readUM6650`/`writeUM6650`). O `WRITE_SAVE` exige o tamanho exato. As conferências do núcleo relêem o arquivo e não rodam no fluxo: o PC relê o save e compara.
 - `WRITE_ROM` (D277, chip 1 = `acan-flash`): o "Flash repro" do OSCR (`flashCart`). Tamanho múltiplo de 512 KB até 8 MB (`E_ARGUMENTO` nos outros). Antes do primeiro `ACK` o firmware liga o cartucho, identifica a flash pelo ID (0x01AB = 512 KB, 0x0458 = 1 MB, 0x01D8 = 2 MB; outro ID ou ROM de máscara: `E_FLASH`) e apaga chip a chip, cada um com até 120 s. Depois grava palavra a palavra, cada uma com até 50 ms (`E_FLASH` se não grava). `prg_kb` e `chr_kb` são ignorados. O PC confere lendo de volta com `prg_kb` = tamanho gravado.
+
+### Opções para LeapFrog Leapster (D278)
+
+Usa o núcleo `Leapster.cpp` do OSCR (`docs/planos/adaptadores.md#adaptador-leapster`).
+
+- `DETECT`: o `cartOn` do OSCR procura o marcador "LEAP" na palavra 0 ou na $A2 e lê o título pela tabela do cabeçalho; a costura lê as duas palavras e 16 palavras de 0 com o `read_rom_word` dele. `status` 0 com o marcador, 1 se as 16 palavras forem iguais (barramento solto), 4 nos outros casos (a leitura segue). `name` = o título (ASCII imprimível, cortado no tamanho do campo) ou `LEAPSTER` sem tabela; `rom_size` = o tamanho de `prg_kb` (0 sem ele: o cartucho não informa); `save_size` = a parte escolhida em `mapper` (2048 ou 524288); `save_type` 1.
+- `DUMP_ROM`: o `readROM`. `prg_kb` obrigatório: 4096, 8192 ou 16384 (o "Set Size" do OSCR, índice `leapsize`; `E_ARGUMENTO` nos outros). Palavras com o byte de PC (D0 a D7) primeiro, como o OSCR grava.
+- `READ_SAVE` e `WRITE_SAVE`: `mapper` 0 = **EEPROM** I²C (`readEEP`/`writeEEP`, sempre 2048 bytes; a 24LC02 se repete a cada 256), 1 = **flash** 39VF040 de 512 KB (`readFLASH`/`writeFLASH`, só com o ID 0xBFD7, como o menu do OSCR; outro ID: `E_SEM_SAVE`). O `WRITE_SAVE` exige o tamanho exato; o OSCR não confere: o PC relê o save e compara. **Tempo do `WRITE_SAVE` da EEPROM:** o `writeEEP` lê 256 bytes do arquivo e grava cada um com `delay(50)`, cerca de 13 s por leitura, e o `ACK` do bloco só sai depois (seção 7): o PC manda blocos de 256 bytes e espera até 40 s por `ACK` (`save_write_timing` em `host/oscr_host/protocol.py`, `Proto.saveWriteTiming` no Kotlin). A gravação inteira leva cerca de 2 minutos.
+- Mudanças no núcleo, sob `OSCR_DUMPER`: o SCL da EEPROM no **PG5** (pino 2 do slot SNES) em vez do PH1, que não chega ao slot (decisão do usuário); o ACK da EEPROM com limite de 20 ms (sem ACK: erro fatal, `E_CARTUCHO_IO`); o `statusFLASH` com limite de 200 ms (o laço do upstream lê o registro PORTA, não o pino, e podia esperar para sempre); as leituras repetidas do `readFLASH` com limite de 64 pares; o `matchCRC` desligado. Regras em `include/dumper/LeapCore.h`, testadas em `pc-tests/test_leap.cpp`.
 
 ### Opções para GB Smart Card 32M (D249)
 

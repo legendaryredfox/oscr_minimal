@@ -180,13 +180,15 @@ class OscrClient(
         return streamIn(Proto.T_READ_SAVE, p, progress, Proto.KIND_SAVE, estimate)
     }
 
-    fun writeSave(system: CartSystem, data: ByteArray, block: Int = Proto.DEFAULT_BLOCK, mapper: Int = 0, ramKb: Int = 0, progress: Progress? = null, snesType: Int = 0): Int {
+    fun writeSave(system: CartSystem, data: ByteArray, block: Int = Proto.DEFAULT_BLOCK, mapper: Int = 0, ramKb: Int = 0, progress: Progress? = null, snesType: Int = 0,
+                  blockTimeoutMs: Long? = null): Int {     // espera por ACK de cada bloco (padrão longTimeoutMs); a EEPROM do Leapster precisa de mais (D278)
         val seq = nextSeq()
+        val bt = blockTimeoutMs ?: longTimeoutMs
         request(Proto.T_WRITE_SAVE, byteArrayOf(system.id.toByte()) + le32(data.size) + le16(block) + (if (mapper != 0 || ramKb != 0 || snesType != 0) le16(mapper) + le16(ramKb) + le16(snesType) else ByteArray(0)), seq, setOf(Proto.T_D_ACK), longTimeoutMs) { it.payload.u32(0) == 0 }
         var off = 0
         while (off < data.size) {
             val n = minOf(block, data.size - off); val o = off
-            request(Proto.T_H_DATA, le32(o) + data.copyOfRange(o, o + n), seq, setOf(Proto.T_D_ACK), longTimeoutMs) { it.payload.u32(0) == o }
+            request(Proto.T_H_DATA, le32(o) + data.copyOfRange(o, o + n), seq, setOf(Proto.T_D_ACK), bt) { it.payload.u32(0) == o }
             off += n; progress?.invoke(off.toLong(), data.size.toLong())
         }
         val crc = crc32(data)

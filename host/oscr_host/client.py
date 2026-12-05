@@ -191,16 +191,19 @@ class Client:
     def read_save(self, system: int, block: int = 0, progress: Optional[Progress] = None, mapper: int = 0, ram_kb: int = 0, snes_type: int = 0) -> DumpResult:
         return self._stream_in(P.T_READ_SAVE, P.build_dump(system, block, mapper, ram_kb, snes_type), progress, P.KIND_SAVE)
 
-    def write_save(self, system: int, data: bytes, block: int = 512, progress: Optional[Progress] = None, mapper: int = 0, ram_kb: int = 0, snes_type: int = 0) -> int:
+    def write_save(self, system: int, data: bytes, block: int = 512, progress: Optional[Progress] = None, mapper: int = 0, ram_kb: int = 0, snes_type: int = 0,
+                   block_timeout: Optional[float] = None) -> int:
+        """`block_timeout`: espera por ACK de cada bloco (padrão `long_timeout`); a EEPROM do Leapster precisa de mais (D278)."""
         seq = self._next_seq()
         block = block or P.DEFAULT_BLOCK
+        bt = self.long_timeout if block_timeout is None else block_timeout
         f = self._request(P.T_WRITE_SAVE, P.build_write_save(system, len(data), block, mapper, ram_kb, snes_type), seq,
                           {P.T_D_ACK}, self.long_timeout)
         if P.parse_offset(f.payload) != 0:
             raise P.ProtocolError("ACK inicial com offset diferente de 0")
         for off in range(0, len(data), block):
             chunk = data[off:off + block]
-            self._request(P.T_H_DATA, P.build_data(off, chunk), seq, {P.T_D_ACK}, self.long_timeout,   # EEPROM/Flash demoram para gravar
+            self._request(P.T_H_DATA, P.build_data(off, chunk), seq, {P.T_D_ACK}, bt,   # EEPROM/Flash demoram para gravar
                           accept=lambda fr, o=off: P.parse_offset(fr.payload) == o)
             if progress:
                 progress(off + len(chunk), len(data))

@@ -6,6 +6,14 @@ object Proto {
     const val VERSION = 1
     const val MAX_PAYLOAD = 1024
     const val DEFAULT_BLOCK = 512
+    /** Leapster (D278): o `writeEEP` do OSCR grava 256 bytes por leitura do "arquivo" com `delay(50)` por byte (~13 s); o ACK do bloco só sai depois disso,
+     *  então o PC manda blocos de 256 e espera até 40 s por ACK em vez de reenviar em 10 s. Igual a host/oscr_host/protocol.py. */
+    const val LEAP_EEPROM_BLOCK = 256
+    const val LEAP_EEPROM_BLOCK_TIMEOUT_MS = 40_000L
+    /** Bloco e espera por ACK do WRITE_SAVE (`null` = a espera padrão do cliente). */
+    fun saveWriteTiming(systemId: Int, mapper: Int, block: Int): Pair<Int, Long?> =
+        if (systemId == 47 && mapper == 0) Pair(if (block == 0) LEAP_EEPROM_BLOCK else block, LEAP_EEPROM_BLOCK_TIMEOUT_MS)
+        else Pair(if (block == 0) DEFAULT_BLOCK else block, null)
     const val MIN_BLOCK = 64          // abaixo disso a leitura fica lenta demais (D199)
     const val MAX_BLOCK = 516         // OSCR_MAX_PAYLOAD (520) menos o offset de 4 bytes
     const val T_INFO = 0x01; const val T_DETECT = 0x02; const val T_DUMP_ROM = 0x03
@@ -33,7 +41,7 @@ object Proto {
 
 /** Sistemas e extensão do arquivo de ROM. */
 enum class CartSystem(val id: Int, val ext: String) {
-    SNES(1, ".sfc"), NES(2, ".nes"), FAMICOM(3, ".nes"), MD(4, ".md"), GBA(5, ".gba"), GB(6, ".gb"), FLASH(7, ".bin"), SMS(8, ".sms"), GG(9, ".gg"), SG1000(10, ".sg"), N64(11, ".z64"), COLECO(12, ".col"), NGP(13, ".ngp"), VECTREX(14, ".vec"), A2600(15, ".a26"), A5200(16, ".a52"), A7800(17, ".a78"), A8BIT(18, ".rom"), LYNX(19, ".lnx"), JAGUAR(20, ".jag"), ARCADIA(21, ".bin"), RCA2(22, ".bin"), PYUUTA(23, ".bin"), SUPERVISION(24, ".sv"), PV1000(25, ".bin"), ASTROCADE(26, ".bin"), CHANNELF(27, ".bin"), ODYSSEY2(28, ".bin"), POKEMINI(29, ".min"), VSMILE(30, ".bin"), MSX(31, ".rom"), TRS80(32, ".ccc"), GBSMART(33, ".gb"), GBMEM(34, ".gb"), VIC20(35, ".bin"), C64(36, ".bin"), JAMMER(37, ".bin"), VB(38, ".vb"), INTELLIVISION(39, ".int"), PCE(40, ".pce"), WS(41, ".ws"), PCW(42, ".pcw"), JAMMERPRO(43, ".bin"), TI99(44, ".bin"), LOOPY(45, ".bin"), SUPERCAN(46, ".bin"), MOCK(255, ".bin");
+    SNES(1, ".sfc"), NES(2, ".nes"), FAMICOM(3, ".nes"), MD(4, ".md"), GBA(5, ".gba"), GB(6, ".gb"), FLASH(7, ".bin"), SMS(8, ".sms"), GG(9, ".gg"), SG1000(10, ".sg"), N64(11, ".z64"), COLECO(12, ".col"), NGP(13, ".ngp"), VECTREX(14, ".vec"), A2600(15, ".a26"), A5200(16, ".a52"), A7800(17, ".a78"), A8BIT(18, ".rom"), LYNX(19, ".lnx"), JAGUAR(20, ".jag"), ARCADIA(21, ".bin"), RCA2(22, ".bin"), PYUUTA(23, ".bin"), SUPERVISION(24, ".sv"), PV1000(25, ".bin"), ASTROCADE(26, ".bin"), CHANNELF(27, ".bin"), ODYSSEY2(28, ".bin"), POKEMINI(29, ".min"), VSMILE(30, ".bin"), MSX(31, ".rom"), TRS80(32, ".ccc"), GBSMART(33, ".gb"), GBMEM(34, ".gb"), VIC20(35, ".bin"), C64(36, ".bin"), JAMMER(37, ".bin"), VB(38, ".vb"), INTELLIVISION(39, ".int"), PCE(40, ".pce"), WS(41, ".ws"), PCW(42, ".pcw"), JAMMERPRO(43, ".bin"), TI99(44, ".bin"), LOOPY(45, ".bin"), SUPERCAN(46, ".bin"), LEAPSTER(47, ".bin"), MOCK(255, ".bin");
 }
 
 /**

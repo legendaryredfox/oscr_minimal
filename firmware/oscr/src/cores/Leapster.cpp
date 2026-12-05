@@ -91,8 +91,13 @@ namespace OSCR::Cores::Leapster
   // CART A30 = WP
   #define WP_HIGH PORTH |= (1<<0)
   #define WP_LOW PORTH &= ~(1<<0)
+# if OSCR_DUMPER   // fork oscr_minimal (D278): o PH1 ("SNES CPUCLK") não chega ao slot SNES (o pino 57 é o CLK1 do Si5351); o SCL sai no PG5 (pino 2 do slot)
+  #define SCL_HIGH PORTG |= (1<<5)
+  #define SCL_LOW PORTG &= ~(1<<5)
+# else
   #define SCL_HIGH PORTH |= (1<<1)
   #define SCL_LOW PORTH &= ~(1<<1)
+# endif /* OSCR_DUMPER */
   #define SDA_HIGH PORTH |= (1<<4)
   #define SDA_LOW PORTH &= ~(1<<4)
 
@@ -257,6 +262,10 @@ namespace OSCR::Cores::Leapster
     // Control Pins PH0..PH1, PH3..PH6  BYTE, OE, CE, WE
     DDRH = 0x7B;  // 0b01111011 - CE, WE, SDA, OE, SCL, WP [OUTPUT] - Unused Pins [INPUT]
     PORTH = 0xFF; // 0b11111111 - CE, WE, SDA, OE, SCL, WP [HIGH] - Unused Pins [HIGH]
+# if OSCR_DUMPER   // fork oscr_minimal (D278): SCL da EEPROM no PG5 [OUTPUT, HIGH]
+    DDRG |= (1<<5);
+    PORTG |= (1<<5);
+# endif /* OSCR_DUMPER */
 
     // Address Pins
     DDRF = 0xFF;  // Address A0-A7 [OUTPUT]
@@ -569,7 +578,9 @@ namespace OSCR::Cores::Leapster
 
     OSCR::Storage::Shared::close();
 
+# if !OSCR_DUMPER   // fork oscr_minimal: não há banco de dados no cartão SD; o PC confere o CRC32
     OSCR::Databases::Standard::matchCRC();
+# endif /* !OSCR_DUMPER */
   }
 
   //******************************************
@@ -659,11 +670,20 @@ namespace OSCR::Cores::Leapster
   void statusFLASH()
   {
     uint8_t flashStatus = 1;
+# if OSCR_DUMPER   // fork oscr_minimal (D278): o laço lê o registro de saída PORTA, não o pino; com o bit 7 alto (deixado por outro núcleo) esperava para sempre.
+                   // Limite de 200 ms (o apagamento do chip do 39VF040 leva até 100 ms); o `delay(100)` do `writeFLASH` continua depois, como no upstream
+    for (uint16_t t = 0; flashStatus == 1 && t < 50000; t++)
+    {
+      flashStatus = ((PORTA & 0x80) >> 7); // D7 = PORTA7
+      _delay_us(4);
+    }
+# else
     do {
       flashStatus = ((PORTA & 0x80) >> 7); // D7 = PORTA7
       _delay_us(4);
     }
     while (flashStatus == 1);
+# endif /* OSCR_DUMPER */
   }
 
   void readFLASH()
@@ -687,12 +707,21 @@ namespace OSCR::Cores::Leapster
       for (uint16_t x = 0; x < 512; x++)
       {
         // CONSOLE READS ADDRESS 4X
+# if OSCR_DUMPER   // fork oscr_minimal (D278): até 64 pares de leituras (o upstream repetia sem limite); depois fica a última leitura, e o PC confere com `--twice`
+        for (uint8_t tries = 0; tries < 64; tries++)
+        {
+          tempbyte = read_flash_byte(address + x);
+          tempcheck = read_flash_byte(address + x);
+          if (tempbyte == tempcheck) break;
+        }
+# else
         do
         {
           tempbyte = read_flash_byte(address + x);
           tempcheck = read_flash_byte(address + x);
         }
         while (tempbyte != tempcheck);
+# endif /* OSCR_DUMPER */
 
         OSCR::Storage::Shared::buffer[x] = tempbyte;
       }
@@ -856,11 +885,20 @@ namespace OSCR::Cores::Leapster
     _delay_us(5);
     SCL_LOW;
 
+# if OSCR_DUMPER   // fork oscr_minimal (D278): sem EEPROM (ou sem ACK) o laço original esperava para sempre; 20 ms bastam para o ACK, que sai logo depois do 9º pulso
+    for (uint16_t t = 0; eepStatus == 1 && t < 5000; t++)
+    {
+      eepStatus = ((PINH & 0x10) >> 4); // SDA = PORTH4
+      _delay_us(4);
+    }
+    if (eepStatus == 1) OSCR::UI::fatalError(FS(OSCR::Strings::Errors::TimedOut));   // fatal: sai do comando no primeiro byte (2048 bytes a 20 ms cada seriam 40 s de espera)
+# else
     do
     {
       eepStatus = ((PINH & 0x10) >> 4); // SDA = PORTH4
     }
     while (eepStatus == 1);
+# endif /* OSCR_DUMPER */
 
     DDRH |= (1 << 4); // SDA to OUTPUT
   }

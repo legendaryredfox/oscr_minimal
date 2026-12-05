@@ -8,5 +8,5 @@ package oscr
 class PlannedSystem(val key: String, val label: String, val needs3v3: Boolean = false)
 
 val PLANNED_SYSTEMS: List<PlannedSystem> = listOf(
-    PlannedSystem("cps3", "Capcom CPS3"), PlannedSystem("leapster", "Leapster", true),
+    PlannedSystem("cps3", "Capcom CPS3"),
 )

@@ -1765,3 +1765,83 @@ Ligações tiradas dos gerbers de cobre do PCB da comunidade (`toplayer.ger` e `
 - **Tamanho:** a ROM é achada pela assinatura em $2000 (CRC32 0xA2BC9D7A) e pelo espelho dela a cada 512 KB; sem assinatura, `status` 4 e `--prg`.
 - **Save:** a SRAM (32 KB, byte baixo de cada palavra em $EC0000) e o UM6650 (256 bytes) são partes separadas (`--mapper 0` e `1`). Um cartucho sem SRAM lê lixo: o núcleo não detecta se ela existe.
 - **Gravação da flash (D277):** o /CARTIN (pino 2 do slot, PG5) fica em nível alto durante a identificação e a gravação; num repro, conferir que ele chega ao cartucho antes do primeiro `rom-write`.
+
+<a id="adaptador-leapster"></a>
+
+## Adaptador do LeapFrog Leapster para o slot SNES (F-20, D278)
+
+O núcleo `Leapster.cpp` do OSCR lê o cartucho por um barramento de 16 bits: endereço de palavra A0 a A23 por PF, PK e PL, dados D0 a D7 por PC e D8 a D15 por PA (o `read_rom_word` grava o byte de PC primeiro), com **OE** (PH3), **CE** (PH6) e **WE** (PH5). O save fica numa EEPROM I²C (24LC02 ou 24LC16; **WP** no PH0, **SDA** no PH4, **SCL** pulsado por software) ou, só no "Mr. Pencil's Learn to Draw & Write", numa flash 39VF040 de 512 KB lida em modo byte (**FLA_CE** no PJ0; **BYTE**, PE5, é o A-1 desse modo). `PH1`, `PE` (fora o PE5), `PJ1` a `PJ7` e `PG` saem do `cartOn` como entradas ou não chegam ao cartucho; o PG5 é a exceção do fork (abaixo).
+
+### Achado: o SCL do núcleo não chega ao slot SNES (D278)
+
+O núcleo pulsa o SCL da EEPROM no **PH1** ("EEPROM SCL (PH1) - SNES CPUCLK"), e o adaptador da comunidade liga a posição 30A do conector ao **pino 57** do slot SNES, que aqui (e no HW5) é o CLK1 do Si5351; o PH1 não chega ao slot (mesmo caso do SCLK do Little Jammer Pro, D272, e do GRC do TI-99/4A, D273). **Decisão do usuário (2026-12-04): o fork pulsa o SCL no PG5** (pino 2 do slot SNES, livre neste núcleo), sob `#if OSCR_DUMPER` (macros `SCL_HIGH` e `SCL_LOW`; o `cartOn` deixa o PG5 como saída alta). O adaptador daqui liga a posição 30A ao pino 2 do slot; **o pino 57 fica sem ligação**. A ROM e a flash não usam o SCL; só a EEPROM não lê sem ele.
+
+### Tensão: 3,3 V
+
+O núcleo pede 3,3 V (`setVoltage(k3V3)`) e o texto do adaptador da comunidade avisa: "Leapster carts are 3.3V". O VCC do slot SNES é **5 V fixo em todas as placas**: o adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado às posições 1A e 1B do conector. O PCB da comunidade liga essas posições direto ao 27 e ao 58 (o HW5 põe 3,3 V ali pelo VSelect). Os sinais do Mega são de 5 V em qualquer caso (D140), como nos outros adaptadores de 3,3 V: medir a corrente do LDO no primeiro cartucho.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: o quadro "60P 1.27mm pitch connector" no começo de `firmware/oscr/src/cores/Leapster.cpp` (lado B à esquerda, lado A à direita, posições 1 a 30 com a chave entre a 10 e a 11) e a lista "CONTROL PINS" logo abaixo; endereço e dados pelos comentários do `cartOn`. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). **Cruzada com o PCB da comunidade** (`leapster` em `docs/historico/pesquisa-comunidade.md`, `Leapster.Adapter.zip`, SHA-256 `8f2273c13c2b76b75cdab64bc936293c0efcbd19622a94180bb0e16bcd0576ab`; gerbers `leap.GTL` e `leap.GBL` dentro do `leap.zip`, lidos com `tools/gerber_net.py`, aberturas 10, dedos do slot SNES, e 11, pads do conector, unindo os pads furados das duas faces): o conector tem duas fileiras de 30 pads em zigue-zague a 0,05", lado A em y 1,642/1,715 e lado B em y 1,787/1,859 (polegadas), posição 1 no x menor e um passo a mais depois da 10 (a chave). Com o pino 1 do slot na ponta de x menor da face de cima, as 48 ligações de sinal batem com o quadro do núcleo, menos o SCL (57 lá, 2 aqui). O conector é o de um Leapster ou Leapster2 desmontado ("Cart Connector Info.txt"). `python3 tools/check_adaptador_leapster.py` confere o quadro, a lista de controle, as portas de endereço e dados, o SCL do fork, o pinmap e as ligações do PCB.
+
+| Sinal | Pino do slot SNES | Porta AVR | Posição no conector (60P) |
+|---|---|---|---|
+| D0 | 19 | PC0 | 12B |
+| D1 | 20 | PC1 | 9A |
+| D2 | 21 | PC2 | 6A |
+| D3 | 22 | PC3 | 4B |
+| D4 | 50 | PC4 | 3A |
+| D5 | 51 | PC5 | 5A |
+| D6 | 52 | PC6 | 9B |
+| D7 | 53 | PC7 | 11B |
+| D8 | 28 | PA0 | 10A |
+| D9 | 59 | PA1 | 7A |
+| D10 | 29 | PA2 | 5B |
+| D11 | 60 | PA3 | 3B |
+| D12 | 30 | PA4 | 4A |
+| D13 | 61 | PA5 | 7B |
+| D14 | 3 | PA6 | 10B |
+| D15 | 34 | PA7 | 12A |
+| A0 | 17 | PF0 | 17B |
+| A1 | 16 | PF1 | 18B |
+| A2 | 15 | PF2 | 19B |
+| A3 | 14 | PF3 | 20A |
+| A4 | 13 | PF4 | 21A |
+| A5 | 12 | PF5 | 22A |
+| A6 | 11 | PF6 | 23A |
+| A7 | 10 | PF7 | 24A |
+| A8 | 9 | PK0 | 25B |
+| A9 | 8 | PK1 | 24B |
+| A10 | 7 | PK2 | 23B |
+| A11 | 6 | PK3 | 22B |
+| A12 | 37 | PK4 | 21B |
+| A13 | 38 | PK5 | 19A |
+| A14 | 39 | PK6 | 18A |
+| A15 | 40 | PK7 | 17A |
+| A16 | 41 | PL0 | 16A |
+| A17 | 42 | PL1 | 25A |
+| A18 | 43 | PL2 | 26A |
+| A19 | 44 | PL3 | 26B |
+| A20 | 45 | PL4 | 27B |
+| A21 | 46 | PL5 | 27A |
+| A22 | 47 | PL6 | 14A |
+| A23 | 48 | PL7 | 15A |
+| OE | 49 | PH3 | 13A |
+| WE | 54 | PH5 | 28B |
+| CE | 23 | PH6 | 16B |
+| BYTE | 33 | PE5 | 13B |
+| FLA_CE | 4 | PJ0 | 15B |
+| EEP_WP | 26 | PH0 | 29A |
+| EEP_SCL | 2 | PG5 | 30A |
+| EEP_SDA | 18 | PH4 | 29B |
+
+Posições fixas do conector: VCC em 1A e 1B (3,3 V do LDO do adaptador, ver acima); GND em 2A, 11A, 28A, 6B e 20B (slot 5 e 36; no PCB da comunidade 2A, 11A e 6B chegam por trilha e 28A e 20B não têm trilha, o que sugere o plano de terra, que o `gerber_net.py` não segue: conferir); sem ligação em 8A, 2B, 8B, 14B e 30B (marcadas "nc" no quadro). Sem ligação no slot: o pino 57 (CLK1 do Si5351).
+
+### Pontos a conferir com o cartucho na mão
+
+- **Conector:** 60 posições a 1,27 mm, tirado de um console (o PCB da comunidade não usa peça de catálogo). Conferir de que lado fica a posição 1 antes de soldar.
+- **SCL no PG5:** conferir com o multímetro que a posição 30A vai ao pino 2 do slot e que o 57 está solto.
+- **GND em 28A e 20B:** medir continuidade com o pino 5 do slot.
+- **Tamanho:** o cartucho não informa; o PC escolhe 4, 8 ou 16 MB (o "Set Size" do OSCR). O `DETECT` acha o marcador "LEAP" na palavra 0 ou na $A2 (`status` 0) e mostra o título da tabela do cabeçalho; sem marcador e com dados, `status` 4; tudo igual, `status` 1. Ler duas vezes (`dump --twice`) e ler com o tamanho seguinte: uma ROM menor se repete.
+- **EEPROM:** o núcleo lê sempre 2048 bytes (a 24LC02 se repete a cada 256). A gravação espera 50 ms por byte, como o OSCR: cerca de 2 minutos. Sem ACK da EEPROM em 20 ms o comando para com `E_CARTUCHO_IO`.
+- **Flash de save:** só com o ID 0xBFD7 (39VF040); outro ID dá `E_SEM_SAVE`, como o menu do OSCR, que nem tenta.

@@ -114,7 +114,9 @@ def cmd_save_write(args) -> int:
             extra["backup"] = str(bpath)
             if not args.json:
                 print(tr("save.backup", path=bpath, crc=f"{cur.crc32:08X}"))
-        crc = c.write_save(sid, data, args.block or P.DEFAULT_BLOCK, progress("write", args.progress), args.mapper, args.ram, **kw)
+        wblock, wtimeout = P.save_write_timing(sid, args.mapper, args.block)   # Leapster: EEPROM lenta (D278)
+        crc = c.write_save(sid, data, wblock, progress("write", args.progress), args.mapper, args.ram, **kw,
+                           **({"block_timeout": wtimeout} if wtimeout is not None else {}))
         v = None
         if not args.no_verify:                            # o WRITE_SAVE não relê: o PC lê o save de volta e compara
             v = RI.verify_save_written(c, sid, data, progress("verify", args.progress), args.mapper, args.ram, **kw)

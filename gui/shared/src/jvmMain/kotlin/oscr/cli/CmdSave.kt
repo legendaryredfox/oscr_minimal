@@ -68,7 +68,8 @@ internal fun cmdSaveWrite(io: CliIo, aIn: Args): Int {
             extra["backup"] = f.path
             if (!a.json) io.out(Msg.t("save.backup", "path" to f.path, "crc" to cur.crcHex))
         }
-        crc = c.client.writeSave(sys, data, a.int("block").let { if (it == 0) Proto.DEFAULT_BLOCK else it }, mapper, a.int("ram"), progress(io, a, "write"), stype)
+        val (wBlock, wTimeout) = Proto.saveWriteTiming(sys.id, mapper, a.int("block"))     // Leapster: EEPROM lenta (D278)
+        crc = c.client.writeSave(sys, data, wBlock, mapper, a.int("ram"), progress(io, a, "write"), stype, wTimeout)
         if ("no-verify" !in a.flags) v = verifySaveWritten(c.client, sys, data, mapper, a.int("ram"), progress(io, a, "verify"), stype)     // o WRITE_SAVE não relê: o PC lê de volta e compara
     } finally { c.transport.close() }
     val hex = (crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')

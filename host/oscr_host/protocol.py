@@ -10,6 +10,17 @@ PROTO_VERSION = 1
 MAGIC = b"\xA5\x5A"
 MAX_PAYLOAD = 1024
 DEFAULT_BLOCK = 512
+# Leapster (D278): o `writeEEP` do OSCR grava 256 bytes por leitura do "arquivo" com `delay(50)` por byte (~13 s); o ACK do bloco só sai
+# depois disso, então o PC manda blocos de 256 e espera até 40 s por ACK em vez de reenviar em 10 s.
+LEAP_EEPROM_BLOCK = 256
+LEAP_EEPROM_BLOCK_TIMEOUT = 40.0
+
+
+def save_write_timing(system: int, mapper: int, block: int) -> tuple[int, float | None]:
+    """Bloco e espera por ACK do WRITE_SAVE (`None` = a espera padrão do cliente)."""
+    if system == 47 and mapper == 0:
+        return (block or LEAP_EEPROM_BLOCK, LEAP_EEPROM_BLOCK_TIMEOUT)
+    return (block or DEFAULT_BLOCK, None)
 MIN_BLOCK = 64                   # abaixo disso cada quadro leva um ACK por poucos bytes: 1 byte por bloco passa de 90 s para 128 KB (D199)
 MAX_BLOCK = 516                  # OSCR_MAX_PAYLOAD (520) menos o offset de 4 bytes
 HEADER_LEN = 6
@@ -66,7 +77,7 @@ def snes_acc_ext(name: str) -> str:
 
 SYSTEMS = {  # nome -> (id, extensão)
     "snes": (1, ".sfc"), "nes": (2, ".nes"), "famicom": (3, ".nes"),
-    "md": (4, ".md"), "gba": (5, ".gba"), "gb": (6, ".gb"), "flash": (7, ".bin"), "sms": (8, ".sms"), "gg": (9, ".gg"), "sg1000": (10, ".sg"), "n64": (11, ".z64"), "coleco": (12, ".col"), "ngp": (13, ".ngp"), "vectrex": (14, ".vec"), "a2600": (15, ".a26"), "a5200": (16, ".a52"), "a7800": (17, ".a78"), "a8bit": (18, ".rom"), "lynx": (19, ".lnx"), "jaguar": (20, ".jag"), "arcadia": (21, ".bin"), "rca2": (22, ".bin"), "pyuuta": (23, ".bin"), "supervision": (24, ".sv"), "pv1000": (25, ".bin"), "astrocade": (26, ".bin"), "channelf": (27, ".bin"), "odyssey2": (28, ".bin"), "pokemini": (29, ".min"), "vsmile": (30, ".bin"), "msx": (31, ".rom"), "trs80": (32, ".ccc"), "vic20": (35, ".bin"), "c64": (36, ".bin"), "jammer": (37, ".bin"), "vb": (38, ".vb"), "intellivision": (39, ".int"), "pce": (40, ".pce"), "ws": (41, ".ws"), "pcw": (42, ".pcw"), "jammerpro": (43, ".bin"), "ti99": (44, ".bin"), "loopy": (45, ".bin"), "supercan": (46, ".bin"), "gbsmart": (33, ".gb"), "gbmem": (34, ".gb"), "mock": (255, ".bin"),
+    "md": (4, ".md"), "gba": (5, ".gba"), "gb": (6, ".gb"), "flash": (7, ".bin"), "sms": (8, ".sms"), "gg": (9, ".gg"), "sg1000": (10, ".sg"), "n64": (11, ".z64"), "coleco": (12, ".col"), "ngp": (13, ".ngp"), "vectrex": (14, ".vec"), "a2600": (15, ".a26"), "a5200": (16, ".a52"), "a7800": (17, ".a78"), "a8bit": (18, ".rom"), "lynx": (19, ".lnx"), "jaguar": (20, ".jag"), "arcadia": (21, ".bin"), "rca2": (22, ".bin"), "pyuuta": (23, ".bin"), "supervision": (24, ".sv"), "pv1000": (25, ".bin"), "astrocade": (26, ".bin"), "channelf": (27, ".bin"), "odyssey2": (28, ".bin"), "pokemini": (29, ".min"), "vsmile": (30, ".bin"), "msx": (31, ".rom"), "trs80": (32, ".ccc"), "vic20": (35, ".bin"), "c64": (36, ".bin"), "jammer": (37, ".bin"), "vb": (38, ".vb"), "intellivision": (39, ".int"), "pce": (40, ".pce"), "ws": (41, ".ws"), "pcw": (42, ".pcw"), "jammerpro": (43, ".bin"), "ti99": (44, ".bin"), "loopy": (45, ".bin"), "supercan": (46, ".bin"), "leapster": (47, ".bin"), "gbsmart": (33, ".gb"), "gbmem": (34, ".gb"), "mock": (255, ".bin"),
 }
 SYSTEM_BY_ID = {v[0]: k for k, v in SYSTEMS.items()}
 

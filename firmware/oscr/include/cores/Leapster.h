@@ -57,6 +57,11 @@ namespace OSCR::Cores::Leapster
   void readEEP();
   void writeEEP();
   void setCart();
+#   if OSCR_DUMPER
+  // fork oscr_minimal (D278): a costura escolhe o tamanho (o "Set Size" do menu) e lê o título que o `cartOn` achou
+  extern uint8_t leapsize;
+  extern char ROMTitle[50];
+#   endif /* OSCR_DUMPER */
 } /* namespace OSCR::Cores::Leapster */
 
 # endif /* HAS_LEAP */

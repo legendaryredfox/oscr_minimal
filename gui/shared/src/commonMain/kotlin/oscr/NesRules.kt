@@ -95,6 +95,7 @@ object Rules {
         CartSystem.PV1000 -> if (kb in setOf(8, 16)) null else Problem(S.V_PV1000_SIZE)     // o cartucho não informa o tamanho (PvCore.h)
         CartSystem.ODYSSEY2 -> if (kb in setOf(2, 4, 8, 12, 16)) null else Problem(S.V_ODY2_SIZE)     // o cartucho não informa o tamanho (OdyCore.h)
         CartSystem.VSMILE -> if (kb in setOf(4096, 6144, 8192, 16384)) null else Problem(S.V_VSMILE_SIZE)     // o cartucho não informa o tamanho (VsmCore.h)
+        CartSystem.LEAPSTER -> if (kb in setOf(4096, 8192, 16384)) null else Problem(S.V_LEAPSTER_SIZE)     // o cartucho não informa o tamanho (LeapCore.h)
         CartSystem.SUPERCAN -> if (kb == 0 || (kb % 512 == 0 && kb <= 8192)) null else Problem(S.V_SUPERACAN_SIZE)     // 0 = a assinatura em $2000 diz (AcanCore.h)
         CartSystem.LOOPY -> if (kb == 0 || (kb % 512 == 0 && kb <= 4096)) null else Problem(S.V_LOOPY_SIZE)     // 0 = o cabeçalho diz (LoopyCore.h)
         CartSystem.VB -> if (kb == 0 || kb in setOf(64, 512, 1024, 2048, 4096)) null else Problem(S.V_VB_SIZE)     // 0 = o serial do cabeçalho diz (VbCore.h)

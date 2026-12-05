@@ -19,7 +19,7 @@ def cmd_ports(args) -> int:
 
 # Opções específicas de cada sistema (as de --mapper, --prg, --chr e --ram; o sentido de cada uma está em --help)
 SYSTEM_OPTIONS = {"snes": ["prg"], "nes": ["mapper", "prg", "chr", "ram"], "famicom": ["mapper", "prg", "chr", "ram"],
-                  "md": ["mapper", "prg"], "gba": ["mapper"], "gb": ["mapper"], "sms": ["mapper", "prg"], "gg": ["mapper", "prg"], "sg1000": ["prg"], "n64": ["mapper", "prg"], "coleco": ["prg"], "ngp": ["prg"], "vectrex": ["prg"], "a2600": ["mapper"], "a5200": ["mapper", "prg"], "a7800": ["mapper", "prg"], "a8bit": ["mapper", "prg"], "lynx": [], "jaguar": ["mapper", "prg"], "arcadia": ["prg"], "rca2": ["prg"], "pyuuta": ["prg"], "supervision": ["prg"], "pv1000": ["prg"], "astrocade": ["prg"], "channelf": ["mapper", "prg"], "odyssey2": ["mapper", "prg"], "pokemini": [], "vsmile": ["prg"], "msx": ["mapper", "prg", "ram"], "trs80": ["prg"], "vic20": ["mapper", "prg", "chr"], "c64": ["mapper", "prg"], "jammer": ["prg"], "vb": ["prg", "ram"], "intellivision": ["mapper", "prg"], "pce": ["mapper", "prg", "ram"], "ws": ["prg"], "pcw": [], "jammerpro": [], "ti99": ["mapper", "prg"], "loopy": ["prg"], "supercan": ["mapper", "prg"], "gbsmart": ["mapper"], "gbmem": ["mapper"], "mock": []}
+                  "md": ["mapper", "prg"], "gba": ["mapper"], "gb": ["mapper"], "sms": ["mapper", "prg"], "gg": ["mapper", "prg"], "sg1000": ["prg"], "n64": ["mapper", "prg"], "coleco": ["prg"], "ngp": ["prg"], "vectrex": ["prg"], "a2600": ["mapper"], "a5200": ["mapper", "prg"], "a7800": ["mapper", "prg"], "a8bit": ["mapper", "prg"], "lynx": [], "jaguar": ["mapper", "prg"], "arcadia": ["prg"], "rca2": ["prg"], "pyuuta": ["prg"], "supervision": ["prg"], "pv1000": ["prg"], "astrocade": ["prg"], "channelf": ["mapper", "prg"], "odyssey2": ["mapper", "prg"], "pokemini": [], "vsmile": ["prg"], "msx": ["mapper", "prg", "ram"], "trs80": ["prg"], "vic20": ["mapper", "prg", "chr"], "c64": ["mapper", "prg"], "jammer": ["prg"], "vb": ["prg", "ram"], "intellivision": ["mapper", "prg"], "pce": ["mapper", "prg", "ram"], "ws": ["prg"], "pcw": [], "jammerpro": [], "ti99": ["mapper", "prg"], "loopy": ["prg"], "supercan": ["mapper", "prg"], "leapster": ["mapper", "prg"], "gbsmart": ["mapper"], "gbmem": ["mapper"], "mock": []}
 
 
 def cmd_systems(args) -> int:
@@ -29,7 +29,7 @@ def cmd_systems(args) -> int:
     emit(args, {"systems": rows, "planned": planned},
          [f"{r['name']:8} id {r['id']:3}  {r['extension']:5} {tr('systems.options')}: {', '.join(r['options']) or '-'}" for r in rows]
          + ["", tr("systems.planned")] + [f"  {p['name']:13} {p['label']}" + (f"  [{tr('systems.3v3')}]" if p["voltage"] else "") for p in planned]
-         + ["", tr("systems.3v3_note")])
+         + (["", tr("systems.3v3_note")] if any(p["voltage"] for p in planned) else []))   # D278: nenhum planejado de 3,3 V sobrou
     return 0
 
 

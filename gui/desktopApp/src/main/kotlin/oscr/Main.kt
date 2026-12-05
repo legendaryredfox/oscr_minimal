@@ -223,7 +223,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         system == CartSystem.INTELLIVISION -> Rules.intv(mapN, prgN)
         system == CartSystem.PCE -> Rules.pce(mapN, prgN)
         system == CartSystem.TI99 -> Rules.ti99(mapN, prgN)
-        system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.SUPERCAN || system == CartSystem.WS -> Rules.romSize(system, prgN)
+        system == CartSystem.SNES || system == CartSystem.MD || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.LEAPSTER || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.SUPERCAN || system == CartSystem.WS -> Rules.romSize(system, prgN)
         isGba && read369 -> Rules.gba369(block369.toIntOrNull() ?: 0, size369.toIntOrNull() ?: 0)
         else -> null
     }
@@ -765,7 +765,8 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                 say("${t(S.BACKUP_SAVED)}: $bf — CRC32 ${cur.crcHex}")
                 stage = S.STAGE_WRITING_SAVE; progress = 0f
             }
-            val crc = withContext(Dispatchers.IO) { c.writeSave(system, req.data, Proto.DEFAULT_BLOCK, mapUse, ramArg(), ticker(), snesTypeArg()) }
+            val (wBlock, wTimeout) = Proto.saveWriteTiming(system.id, mapUse, 0)     // Leapster: EEPROM lenta (D278)
+            val crc = withContext(Dispatchers.IO) { c.writeSave(system, req.data, wBlock, mapUse, ramArg(), ticker(), snesTypeArg(), wTimeout) }
             say("${t(S.DONE)}: ${req.data.size} ${t(S.BYTES)}, CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
             if (verifySave) {                                    // o WRITE_SAVE não relê: lê o save de volta e compara
                 stage = S.STAGE_VERIFYING_SAVE; progress = 0f
@@ -1112,6 +1113,15 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             if (stub == null && system == CartSystem.WS) Callout(t(S.WS_HINT), Tone.WARN)
             if (stub == null && system == CartSystem.PCW) Callout(t(S.PCW_HINT), Tone.INFO)
             if (stub == null && system == CartSystem.JAMMERPRO) Callout(t(S.JAMMERPRO_HINT), Tone.WARN)
+            if (stub == null && system == CartSystem.LEAPSTER) {           // D278: o `mapper` escolhe o save (EEPROM ou flash)
+                Callout(t(S.LEAPSTER_HINT), Tone.WARN)
+                LabeledField(t(S.LEAPSTER_SAVE_PART)) {
+                    ComboBox(value = t(if (mapN == 1) S.LEAPSTER_FLASH else S.LEAPSTER_EEPROM), modifier = Modifier.fillMaxWidth()) { close ->
+                        DropdownMenuItem(text = { Text(t(S.LEAPSTER_EEPROM)) }, onClick = { close(); mapper = "0" })
+                        DropdownMenuItem(text = { Text(t(S.LEAPSTER_FLASH)) }, onClick = { close(); mapper = "1" })
+                    }
+                }
+            }
             if (stub == null && system == CartSystem.VIC20) {
                 Callout(t(S.VIC20_HINT), Tone.INFO)
                 LabeledField(t(S.VIC20_MAP)) {
@@ -1332,7 +1342,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                         supportingText = { Text(t(S.N64_SAVE_HINT)) }, modifier = Modifier.width(260.dp))
                 }
             }
-            if (stub == null && (system == CartSystem.MD || system == CartSystem.SNES || system == CartSystem.SMS || system == CartSystem.GG || system == CartSystem.SG1000 || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.SUPERCAN || system == CartSystem.WS || system == CartSystem.ODYSSEY2)) {
+            if (stub == null && (system == CartSystem.MD || system == CartSystem.SNES || system == CartSystem.SMS || system == CartSystem.GG || system == CartSystem.SG1000 || system == CartSystem.COLECO || system == CartSystem.NGP || system == CartSystem.VECTREX || system == CartSystem.JAGUAR || system == CartSystem.ARCADIA || system == CartSystem.RCA2 || system == CartSystem.PYUUTA || system == CartSystem.SUPERVISION || system == CartSystem.PV1000 || system == CartSystem.ASTROCADE || system == CartSystem.CHANNELF || system == CartSystem.VSMILE || system == CartSystem.LEAPSTER || system == CartSystem.TRS80 || system == CartSystem.JAMMER || system == CartSystem.VB || system == CartSystem.LOOPY || system == CartSystem.SUPERCAN || system == CartSystem.WS || system == CartSystem.ODYSSEY2)) {
                 OutlinedTextField(prgKb, { prgKb = it.filter(Char::isDigit).take(5) }, label = { Text(t(S.ROM_SIZE_KB)) }, singleLine = true, isError = problem != null,
                     supportingText = { problem?.let { Text(describeProblem(lang, it)) } }, modifier = Modifier.fillMaxWidth())
             }
