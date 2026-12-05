@@ -113,3 +113,16 @@ def test_nomes_iguais_no_kotlin():
     # A5200 e A7800 compartilham ids 0 a 2: confere pelo conjunto de (id, nome)
     pares = set(re.findall(r'Mapper\((\d+), "([^"]+)"', kt))
     assert pares == {(str(i), n) for i, n in A.A5200.items()} | {(str(i), n) for i, n in A.A7800.items()}
+
+
+def test_jaguar_ser_no_pj0():
+    """D281: o SER do 74HC595 sai no PJ0 (pino 4 do slot SNES); o PE3 do upstream não chega ao slot SNES."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    core = (root / "firmware/oscr/src/cores/AtariJaguar.cpp").read_text(encoding="utf-8")
+    fork = core[core.index("fork oscr_minimal (D281): nenhum slot"):]
+    assert fork.index("#define SER_SET PORTJ |= (1 << 0);") < fork.index("# else") < fork.index("#define SER_SET PORTE |= (1 << 3);")
+    r = subprocess.run([sys.executable, str(root / "tools/check_adaptador_jaguar.py")], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout

@@ -338,6 +338,9 @@ namespace OSCR::Cores::AtariJaguar
     // Set Address Pins to Output ADDR(PE3)(PJ0), SRCLR(PE4), SRCLK(PE5), RCLK(PG5)
     DDRE |= (1 << 3) | (1 << 4) | (1 << 5);
     DDRG |= (1 << 5);
+# if OSCR_DUMPER   // fork oscr_minimal (D281): o SER do 74HC595 vai no PJ0 (pino 4 do slot SNES); o PE3 não chega ao slot SNES
+    DDRJ |= (1 << 0);
+# endif /* OSCR_DUMPER */
 
     // Set Control Pins to Output OEH(PH3), OEL(PH4), CE(PH5), WE(PH6)
     DDRH |= (1 << 3) | (1 << 4) | (1 << 5) | (1 << 6);
@@ -408,8 +411,13 @@ namespace OSCR::Cores::AtariJaguar
   // CLOCK (SRCLK/SHCP) PIN 11 - LO/HI TO READ ADDRESS  = PE5
   // RESET (/SRCLR//MR) PIN 10  = PE4
 
+# if OSCR_DUMPER   // fork oscr_minimal (D281): nenhum slot tem o PE3 e o PL7 (D23) juntos; no slot SNES o SER fica no PJ0, pino 4
+  #define SER_CLEAR PORTJ &= ~(1 << 0);
+  #define SER_SET PORTJ |= (1 << 0);
+# else
   #define SER_CLEAR PORTE &= ~(1 << 3);
   #define SER_SET PORTE |= (1 << 3);
+# endif /* OSCR_DUMPER */
   #define SRCLR_CLEAR PORTE &= ~(1 << 4);
   #define SRCLR_SET PORTE |= (1 << 4);
   #define CLOCK_CLEAR PORTE &= ~(1 << 5);

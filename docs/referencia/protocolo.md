@@ -93,7 +93,7 @@ bit 0: modo `MOCK` ligado (dados sintéticos, sem cartucho); bit 1: Si5351 detec
 | 17 | Atari 7800 (adaptador de 32 pinos no slot SNES, 5 V, relógio do Si5351; F-20, D209) | `.a78` |
 | 18 | Atari 8 bits 400/800/XL/XE (adaptador de 30 pinos no slot SNES, 5 V; F-20, D210) | `.rom` |
 | 19 | Atari Lynx (adaptador de 34 pinos no slot SNES, 5 V; F-20, D210) | `.lnx` |
-| 20 | Atari Jaguar (adaptador com 74HC595 no slot SNES, 5 V; **adaptador pendente**; F-20, D211) | `.jag` |
+| 20 | Atari Jaguar (adaptador com 74HC595 no slot SNES, 5 V; SER no pino 4, PJ0; F-20, D211, D281) | `.jag` |
 | 21 | Emerson Arcadia 2001 (adaptador de 30 pinos no slot SNES, 5 V; F-20, D215) | `.bin` |
 | 22 | RCA Studio II (adaptador de 22 pinos no slot SNES, 5 V; F-20, D216) | `.bin` |
 | 23 | Tomy Pyuuta (adaptador de 36 pinos no slot SNES, 5 V; F-20, D217) | `.bin` |
@@ -144,7 +144,7 @@ Mesma ideia do 2600: os núcleos `Atari5200.cpp` e `Atari7800.cpp` do OSCR escol
 
 ### Opções para Atari Jaguar (D211)
 
-Leitura de ROM, EEPROM e Memory Track (D212). O `readROM` do OSCR lê 32 bits por vez (dados em PF, PK, PL e PC) e gera o endereço com 74HC595 (PE3, PE4, PE5 e PG5); `romSize` do núcleo (índice 0, 1 ou 2) é preenchido pela costura com o `prg_kb` do protocolo: **1024, 2048 ou 4096** (o cartucho não informa o tamanho; outro valor dá `ERRO 0x0004`). Única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. A ordem dos bytes é a do núcleo (palavra alta e depois palavra baixa, cada uma com o byte alto primeiro). `DETECT` lê os 32 bytes do cabeçalho `ATARI APPROVED DATA HEADER ATRI!` em $400 (só para saber se há cartucho: `status` 1 se todos iguais, `$00` ou `$FF`) e devolve `JAGUAR` com `rom_size` = `prg_kb` × 1024. 
+Leitura de ROM, EEPROM e Memory Track (D212). O `readROM` do OSCR lê 32 bits por vez (dados em PF, PK, PL e PC) e gera o endereço com 74HC595 (SER, SRCLR, SRCLK e RCLK: PJ0 no fork, PE4, PE5 e PG5; o upstream usa o PE3 para o SER, que não chega ao slot SNES, D281); `romSize` do núcleo (índice 0, 1 ou 2) é preenchido pela costura com o `prg_kb` do protocolo: **1024, 2048 ou 4096** (o cartucho não informa o tamanho; outro valor dá `ERRO 0x0004`). Única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`. A ordem dos bytes é a do núcleo (palavra alta e depois palavra baixa, cada uma com o byte alto primeiro). `DETECT` lê os 32 bytes do cabeçalho `ATARI APPROVED DATA HEADER ATRI!` em $400 (só para saber se há cartucho: `status` 1 se todos iguais, `$00` ou `$FF`) e devolve `JAGUAR` com `rom_size` = `prg_kb` × 1024. 
 
 **`mapper` na ROM (`DUMP_ROM`):** 0 = ROM do cartucho (`readROM`); 1 = ROM U1 do Memory Track (`readMEMORY`). Nos dois o `prg_kb` (1024, 2048 ou 4096) é obrigatório. **Quirk do OSCR, mantido:** `readMEMORY` chama `cartOn`, que refaz `cartSize` em MB pelo `romSize` (mínimo 1 MB), então a ROM do Memory Track (128 KB reais) sai com 1, 2 ou 4 MB, espelhada; use os primeiros 128 KB.
 
