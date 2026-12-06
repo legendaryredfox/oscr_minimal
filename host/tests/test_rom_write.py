@@ -973,3 +973,20 @@ def test_begin_timeout_cobre_o_apagamento_do_mega_drive():
     from oscr_host.cli.cmd_rom import begin_timeout_for
     assert begin_timeout_for("md", "md-flash") == 600.0 and begin_timeout_for("gba", "gba-flash") == 600.0
     assert begin_timeout_for("n64", "n64-flash") == 600.0 and begin_timeout_for("nes", "a29040b") == 90.0
+
+
+def test_h9_mega_drive_em_bin(tmp_path, capsys):
+    """H-9: `.bin` vale para o Mega Drive. A saída guarda a extensão que o usuário deu (só sem extensão vira `.md`), e rom-write e identify leem o `.bin`
+    pelo conteúdo, sem olhar a extensão."""
+    from oscr_host.cli.output import out_path
+    assert out_path(types.SimpleNamespace(output=str(tmp_path / "jogo.bin")), ".md", "x").name == "jogo.bin"
+    assert out_path(types.SimpleNamespace(output=str(tmp_path / "jogo")), ".md", "x").name == "jogo.md"
+    f = tmp_path / "jogo.bin"
+    f.write_bytes(md_rom(524288))
+    code, out = run(capsys, "--simulate", "--json", "rom-write", "-s", "mock", "-i", str(f), "--chip", "md-flash", "--yes")
+    assert code == 0 and json.loads(out)["bytes"] == 524288
+    dat = tmp_path / "md.dat"
+    dat.write_text('<?xml version="1.0"?><datafile><game name="Teste MD (Brazil)"><rom name="Teste MD (Brazil).md" size="524288" crc="%08X"/></game></datafile>'
+                   % zlib.crc32(f.read_bytes()))
+    code, out = run(capsys, "--json", "--no-builtin-db", "identify", "-s", "md", str(f), "--db", str(dat))
+    assert code == 0 and json.loads(out)["results"][0]["game"]["name"] == "Teste MD (Brazil)"

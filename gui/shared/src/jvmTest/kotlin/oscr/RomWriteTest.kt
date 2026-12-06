@@ -183,6 +183,20 @@ class RomWriteTest {
         assertEquals(64, run("--simulate", "--json", "rom-write", "-s", "md", "-i", f.path, "--chip", "nesmaker", "--yes").first)
     }
 
+    /** H-9: `.bin` vale para o Mega Drive. A saída guarda a extensão dada (só sem extensão vira `.md`); rom-write e identify leem o `.bin` pelo conteúdo. */
+    @Test fun h9MegaDriveEmBin() {
+        val d = tmp()
+        assertEquals("jogo.bin", oscr.cli.outPath(oscr.cli.Args("dump", mapOf("output" to "$d/jogo.bin"), emptySet()), ".md", "x").name)
+        assertEquals("jogo.md", oscr.cli.outPath(oscr.cli.Args("dump", mapOf("output" to "$d/jogo"), emptySet()), ".md", "x").name)
+        val f = File(d, "jogo.bin").also { it.writeBytes(mdRom(524288)) }
+        val r = run("--simulate", "--json", "rom-write", "-s", "mock", "-i", f.path, "--chip", "md-flash", "--yes")
+        assertEquals(0, r.first, r.second); assertTrue("\"bytes\":524288" in r.second)
+        val crc = (crc32(f.readBytes()).toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')
+        val dat = File(d, "md.dat").also { it.writeText("<?xml version=\"1.0\"?><datafile><game name=\"Teste MD (Brazil)\"><rom name=\"Teste MD (Brazil).md\" size=\"524288\" crc=\"$crc\"/></game></datafile>") }
+        val r2 = run("--json", "--no-builtin-db", "identify", "-s", "md", f.path, "--db", dat.path)
+        assertEquals(0, r2.first, r2.second); assertTrue("Teste MD (Brazil)" in r2.second)
+    }
+
     // ---------------------------------------------------------------- SNES: 2 e 4 chips, 8 MB, P0/P1
     @Test fun snesPlanoVetores() {
         val m = SnesLayouts.MB
