@@ -99,3 +99,32 @@ def test_gb_checksum_do_cabecalho():
     rom[0x14D] ^= 1
     assert verify_rom(6, bytes(rom)).status == "mismatch"
     assert verify_rom(6, b"\x00" * 0x200).status == "na"                  # sem o logo: não é um cabeçalho de GB
+
+
+def test_h8_status_do_detect_que_pede_aviso():
+    from oscr_host.verify import detect_suspect
+
+    assert [s for s in range(6) if detect_suspect(s)] == [1, 3, 4]       # 2 (sem DETECT) e 5 (índice do GB Smart) não avisam
+
+
+def test_h8_dump_avisa_quando_o_detect_nao_reconhece(tmp_path, capsys, monkeypatch):
+    """Cartucho de SNES no slot e leitura de Mega Drive (relato de 2026-12-01): o DETECT antes da leitura dá status 4 e a CLI avisa."""
+    import json
+    from oscr_host.cli import main
+    from oscr_host.client import Client
+
+    real = Client.detect
+
+    def fake(self, system, chip=0, prg_kb=0, chr_kb=0):
+        r = real(self, system, chip, prg_kb, chr_kb)
+        return {**r, "status": 4}
+    monkeypatch.setattr(Client, "detect", fake)
+    assert main(["--simulate", "--json", "dump", "-s", "mock", "-o", str(tmp_path / "a")]) == 0
+    o = json.loads(capsys.readouterr().out)
+    assert o["ok"] and o["detect_status"] == 4
+    assert main(["--simulate", "--lang", "en", "dump", "-s", "mock", "-o", str(tmp_path / "t")]) == 0
+    out = capsys.readouterr()
+    assert "the mock DETECT answered" in out.out + out.err
+    monkeypatch.setattr(Client, "detect", real)
+    assert main(["--simulate", "--json", "dump", "-s", "mock", "-o", str(tmp_path / "b")]) == 0
+    assert "detect_status" not in json.loads(capsys.readouterr().out)

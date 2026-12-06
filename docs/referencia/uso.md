@@ -38,6 +38,7 @@ Na CLI, `--json` (antes do comando) imprime o resultado em uma linha de JSON, pa
 2. Conecte (GUI: porta + **Conectar**; CLI: automático).
 3. **Detectar**: mostra título, tamanho da ROM e do save.
 4. **Ler ROM** e escolha onde salvar. A extensão vem do sistema (`.sfc`, `.nes`, `.md`, `.gba`).
+   Antes de ler, o programa faz um **Detectar** do sistema escolhido. Se a resposta for "nenhum cartucho", "erro de hardware" ou "cabeçalho inválido", a GUI pergunta antes de ler (os slots dividem o barramento: um cartucho de outro sistema também responde, e o arquivo sairia com a extensão errada) e a CLI lê igual, com um aviso. Cartucho pirata sem o cabeçalho padrão também dá esse aviso: confira e leia assim mesmo (H-8, D282).
 5. A GUI e a CLI mostram o **CRC32** (8 dígitos hexadecimais). Compare com o banco No-Intro (por exemplo, no DAT do sistema). Igual = dump íntegro e idêntico ao original.
 
 ### 2.2 Fazer backup do save (jogos com bateria)

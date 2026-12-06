@@ -88,6 +88,16 @@ def verify_rom(system: int, data: bytes) -> Check:
     return Check("na")
 
 
+
+# H-8: status do DETECT que, antes de um DUMP_ROM, indicam slot vazio, erro ou cartucho de outro sistema (os slots dividem o
+# barramento: um SNES no slot dele respondia ao DETECT do Mega Drive). 2 (sem DETECT) e 5 (índice do GB Smart) não contam.
+DETECT_SUSPECT = (1, 3, 4)
+
+
+def detect_suspect(status: int) -> bool:
+    """True se o status do DETECT feito antes da leitura pede aviso (CLI) ou confirmação (GUI). Igual a detectSuspect em Verify.kt."""
+    return status in DETECT_SUSPECT
+
 # Tipo de save do GBA, pelas cadeias que o SDK da Nintendo grava na ROM (mesma numeração do OSCR e do --mapper).
 _GBA_SAVE_IDS = (
     (b"FLASH1M_V", 5, "Flash 128 KB"),

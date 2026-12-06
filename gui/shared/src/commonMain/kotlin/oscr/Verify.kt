@@ -59,6 +59,11 @@ fun verifyRom(system: CartSystem, data: ByteArray): Check = when (system) {
     else -> Check(CheckStatus.NA)
 }
 
+/** H-8: status do `DETECT` que, antes de um `DUMP_ROM`, indicam slot vazio, erro ou cartucho de outro sistema (os slots dividem o barramento: um SNES no
+ *  slot dele respondia ao `DETECT` do Mega Drive). 2 (sem `DETECT`) e 5 (índice do GB Smart) não contam. Igual a detect_suspect em verify.py. */
+val DETECT_SUSPECT = setOf(1, 3, 4)
+fun detectSuspect(status: Int): Boolean = status in DETECT_SUSPECT
+
 /** Tipo de save do GBA achado na ROM (mesma numeração do OSCR e do campo "tipo de save"). Igual a gba_save_hint em verify.py. */
 data class GbaSaveHint(val type: Int, val label: String, val tag: String)
 

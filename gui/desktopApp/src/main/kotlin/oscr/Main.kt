@@ -137,7 +137,8 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     var pending by remember { mutableStateOf<Pending?>(null) }
     var voltReq by remember { mutableStateOf(false) }                       // alerta de 3,3 V -> 5 V aberto (D138)
     var writeReq by remember { mutableStateOf<WriteRequest?>(null) }
-    var ramTestAsk by remember { mutableStateOf(false) }               // confirmação do Test RAM do SNES (F-10, D178)
+    var ramTestAsk by remember { mutableStateOf(false) }
+    var dumpAsk by remember { mutableStateOf<Int?>(null) }              // H-8: status do DETECT antes da leitura que pede confirmação               // confirmação do Test RAM do SNES (F-10, D178)
     var romReq by remember { mutableStateOf<RomWriteRequest?>(null) }
     var verifyRom by remember { mutableStateOf(Prefs.verifyRom) }
     var romChip by remember { mutableStateOf<FlashChip?>(null) }          // null = automático (pelo mapper do cabeçalho)
@@ -664,13 +665,27 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         }
     }
 
-    fun actDumpRom() {
+    fun detectStatusText(st: Int) = t(when (st) { 1 -> S.CART_NONE; 3 -> S.CART_HW_ERROR; else -> S.CART_BAD_HEADER })
+
+    /** `force` = o usuário confirmou a leitura depois do aviso do `DETECT` (H-8). */
+    fun actDumpRom(force: Boolean = false) {
         if (planned != null) return
         if (accGpc) { say(t(S.ERR_PREFIX) + ": " + t(S.ACC_GPC_IS_SAVE)); return }
         if (isFlash) { actFpRead(); return }
         val c = client ?: return
         if (problem != null) { say(describeProblem(lang, problem)); return }
         run(S.STAGE_READING_ROM) {
+            if (!force && !accSufami && !(system == CartSystem.GB && mapN != 0)) {     // H-8: os slots dividem o barramento; um SNES no slot dele saía como .md. Sufami Turbo e acessórios do GB não têm o cabeçalho do sistema
+                val pre = withContext(Dispatchers.IO) {
+                    try { c.detect(system, if (system == CartSystem.GBSMART || system == CartSystem.GBMEM) mapN else 0, 0, snesTypeArg()) }
+                    catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) null else throw e }
+                }
+                if (pre != null && detectSuspect(pre.status)) {
+                    say(f(S.DUMP_ASK_TITLE, system.name) + ": " + detectStatusText(pre.status))
+                    dumpAsk = pre.status
+                    return@run
+                }
+            }
             val n64 = if (system == CartSystem.N64) (n64Resolve(c, true, false) ?: return@run) else null
             val prgUse = n64?.first ?: prgN
             val r369 = isGba && read369
@@ -1635,6 +1650,16 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             text = { Text(f(S.FW_CONFIRM_BODY, req.hex.name, req.port)) },
             confirmButton = { Button(onClick = { fwReq = null; actFwConfirmed(req) }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t(S.FW_FLASH)) } },
             dismissButton = { OutlinedButton(onClick = { fwReq = null }) { Text(t(S.CANCEL)) } },
+        )
+    }
+
+    dumpAsk?.let { st ->
+        AlertDialog(
+            onDismissRequest = { dumpAsk = null },
+            title = { Text(f(S.DUMP_ASK_TITLE, system.name)) },
+            text = { Text(f(S.DUMP_ASK_BODY, system.name, detectStatusText(st))) },
+            confirmButton = { OutlinedButton(onClick = { dumpAsk = null; actDumpRom(force = true) }) { Text(t(S.DUMP_ASK_YES)) } },
+            dismissButton = { Button(onClick = { dumpAsk = null }) { Text(t(S.CANCEL)) } },       // o botão destacado é o seguro: cancelar
         )
     }
 

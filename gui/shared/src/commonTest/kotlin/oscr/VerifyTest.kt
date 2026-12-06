@@ -53,4 +53,8 @@ class VerifyTest {
         "EEPROM_V124".forEachIndexed { i, c -> rom[0x2000 + i] = c.code.toByte() }
         assertEquals(5, gbaSaveHint(rom)!!.type)   // Flash tem prioridade, como no Python
     }
+
+    @Test fun h8StatusDoDetectQuePedeAviso() {
+        assertEquals(listOf(1, 3, 4), (0..5).filter { detectSuspect(it) })     // 2 (sem DETECT) e 5 (índice do GB Smart) não avisam; igual ao verify.py
+    }
 }

@@ -16,7 +16,7 @@ from .. import gbmem as GBM
 from .. import n64 as N64
 from .. import protocol as P
 from ..client import TimeoutError_
-from ..verify import gba_save_hint, verify_rom
+from ..verify import detect_suspect, gba_save_hint, verify_rom
 from . import common
 from .common import game_options, load_db, system_id
 from .messages import tr
@@ -79,6 +79,7 @@ def cmd_dump(args) -> int:
             if found[1]["status"] != 0:                   # candidato fraco (H-11)
                 print(tr("auto.weak"), file=sys.stderr)
     title = ""
+    pre_status = None                                     # H-8: status do DETECT antes da leitura, só quando pede aviso
     acc = getattr(args, "accessory", None)
     if acc:
         common.snes_type_code(args)                       # valida (só no SNES, ROM só do Sufami Turbo) antes de falar com o cartucho
@@ -88,11 +89,15 @@ def cmd_dump(args) -> int:
         except CliError:
             t.close()
             raise
-    elif not args.output:                                 # sem -o: nome do arquivo pelo título do cartucho
+    else:                                                 # sem -o: nome do arquivo pelo título do cartucho; H-8: o status avisa se o cartucho não parece do sistema pedido
         try:
-            title = c.detect(sid, args.mapper if sid in (33, 34) else 0, 0, common.snes_type_code(args)).get("name", "")   # GB Smart: o título do jogo pedido
+            r = c.detect(sid, args.mapper if sid in (33, 34) else 0, 0, common.snes_type_code(args))   # GB Smart: o título do jogo pedido
         except (P.DeviceError, P.ProtocolError, TimeoutError_):
-            title = ""
+            r = {}
+        if not args.output:
+            title = r.get("name", "")
+        if not (acc or sid == 6 and args.mapper) and detect_suspect(r.get("status", 0)):   # Sufami Turbo e acessórios do GB não têm o cabeçalho do sistema
+            pre_status = r["status"]
     if getattr(args, "split", False) and not (sid == GBM.SID and args.mapper == GBM.MAPPER_ROM):
         t.close()
         raise CliError("usage", tr("gbmem.split_only"), EXIT_USAGE)
@@ -122,6 +127,9 @@ def cmd_dump(args) -> int:
     chk = verify_rom(6 if gbs_game else sid, res.data) if not (acc or gb_acc) else verify_rom(0, b"")      # o cabeçalho do Sufami Turbo não é o do SNES
     notes = []
     extra: dict = {"checksum": chk.status}
+    if pre_status is not None:                            # H-8: o arquivo sai igual (pirata sem cabeçalho padrão também cai aqui), mas avisado
+        extra["detect_status"] = pre_status
+        notes.append(tr("dump.not_detected", system=args.system, status=tr(f"detect.status.{pre_status}").split(" (")[0]))
     if res2 is not None:
         extra["twice"] = True
         notes.append(tr("dump.twice_ok", crc=f"{res.crc32:08X}"))

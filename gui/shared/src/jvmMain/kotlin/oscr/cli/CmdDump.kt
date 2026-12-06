@@ -62,9 +62,14 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
     if (sys == CartSystem.SNES) chr = stype                       // SNES: o 3º campo é o tipo forçado (F-2) ou o acessório (F-10), nunca CHR
     val c = c0 ?: connect(io, a)
     var title = ""
+    var preStatus: Int? = null                        // H-8: status do DETECT antes da leitura, só quando pede aviso
     if (sys == CartSystem.N64) {                      // o tamanho vem da base (CRC1 do cabeçalho) ou de --prg (em MB); D158
         try { val r = n64Size(c, a, prg); prg = r.first; title = r.second } catch (e: CliError) { c.transport.close(); throw e }
-    } else if (a.opts["output"] == null) title = try { c.client.detect(sys, if (sys == CartSystem.GBSMART || sys == CartSystem.GBMEM) mapper else 0, 0, stype).name } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) "" else throw e }
+    } else {                                          // sem -o: nome do arquivo pelo título do cartucho; H-8: o status avisa se o cartucho não parece do sistema pedido
+        val r = try { c.client.detect(sys, if (sys == CartSystem.GBSMART || sys == CartSystem.GBMEM) mapper else 0, 0, stype) } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) null else throw e }
+        if (a.opts["output"] == null) title = r?.name ?: ""
+        if (r != null && acc == null && !(sys == CartSystem.GB && mapper != 0) && detectSuspect(r.status)) preStatus = r.status     // Sufami Turbo e acessórios do GB não têm o cabeçalho do sistema
+    }
     val twice = "twice" in a.flags
     var res2: DumpResult? = null
     val est = if (a.opts["progress"] == "none") 0L else c.client.estimateSize(sys, false, mapper, prg, chr, if (sys == CartSystem.N64) prg.toLong() shl 20 else 0L)   // progresso: tamanho do DETECT (D199)
@@ -80,6 +85,10 @@ internal fun cmdDump(io: CliIo, a0: Args): Int {
     val chk = if (acc != null || gbAcc) verifyRom(CartSystem.MOCK, ByteArray(0)) else verifyRom(if (gbsGame) CartSystem.GB else sys, res.data)      // o cabeçalho do Sufami Turbo não é o do SNES
     val extra = linkedMapOf<String, Any?>("checksum" to chk.status.name.lowercase())
     val notes = mutableListOf<String>()
+    preStatus?.let { st ->                             // H-8: o arquivo sai igual (pirata sem cabeçalho padrão também cai aqui), mas avisado
+        extra["detect_status"] = st
+        notes += Msg.t("dump.not_detected", "system" to sys.name.lowercase(), "status" to Msg.t("detect.status.$st").substringBefore(" ("))
+    }
     if (res2 != null) { extra["twice"] = true; notes += Msg.t("dump.twice_ok", "crc" to res.crcHex) }
     if (chk.status != CheckStatus.NA) notes += if (chk.status == CheckStatus.MISMATCH) Msg.t("dump.warning") + Msg.t("check.mismatch", "name" to chk.name, "expected" to (chk.expected and 0xFFFF), "computed" to (chk.computed and 0xFFFF))
                  else Msg.t("check.ok", "name" to chk.name, "value" to (chk.expected and 0xFFFF))
