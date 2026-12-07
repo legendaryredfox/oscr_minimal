@@ -4,8 +4,11 @@
 1. cada entrada tem os campos obrigatórios, URL https e SHA-256 de 64 dígitos hexadecimais;
 2. o arquivo existe em adaptadores/<chave>/<versao>/<arquivo>, tem esse SHA-256 e abre como zip sem erro;
 3. a pasta da versão tem README.md, que cita o autor, a URL de origem e o SHA-256;
-4. a chave tem seção em docs/planos/adaptadores.md (âncora adaptador-<chave>);
-5. nenhum arquivo dentro de adaptadores/<chave>/ ficou fora da lista (além dos README.md).
+4. a chave tem seção em docs/planos/adaptadores.md (âncora adaptador-<chave>, ou a do campo opcional
+   "secao"; "secao": null quando a seção ainda não existe, o que só vale com "conferencia": "pendente");
+5. cada item de "pedido" (os zips que vão para o fabricante, D287) existe, tem o SHA-256 registrado e
+   o conteúdo que o tools/adaptador_pedido.py deriva do arquivo baixado;
+6. nenhum arquivo dentro de adaptadores/<chave>/ ficou fora da lista (além dos README.md).
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -19,9 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from adaptadores_doc import secao  # noqa: E402
+from adaptador_pedido import conferir_item  # noqa: E402
 
 BASE = ROOT / "adaptadores"
-CAMPOS = ("chave", "versao", "arquivo", "url", "discussao", "autor", "autor_conferido", "licenca", "sha256", "baixado_em", "modificado", "conferencia")
+CAMPOS = ("chave", "versao", "arquivo", "url", "discussao", "autor", "autor_conferido", "licenca", "sha256", "baixado_em", "modificado", "conferencia", "pedido")
 
 
 def conferir(base: Path = BASE) -> list[str]:
@@ -70,10 +74,20 @@ def conferir(base: Path = BASE) -> list[str]:
             for campo in ("autor", "url", "sha256"):
                 if e[campo] not in texto:
                     erros.append(f"{nome}: {leia.relative_to(ROOT)} não cita o {campo} ({e[campo]})")
-        try:
-            secao(e["chave"])
-        except KeyError:
-            erros.append(f"{nome}: sem seção adaptador-{e['chave']} em docs/planos/adaptadores.md")
+        if not e["pedido"]:
+            erros.append(f"{nome}: pedido vazio (sem gerbers prontos, o adaptador vai para a lista de fazer)")
+        for item in e["pedido"]:
+            erros.extend(f"{nome}: {m}" for m in conferir_item(pasta, e, item))
+            listados.add(pasta / item.get("arquivo", ""))
+        sec = e.get("secao", e["chave"])
+        if sec is None:
+            if e["conferencia"] != "pendente":
+                erros.append(f"{nome}: sem seção no plano, a conferência tem que ser 'pendente'")
+        else:
+            try:
+                secao(sec)
+            except KeyError:
+                erros.append(f"{nome}: sem seção adaptador-{sec} em docs/planos/adaptadores.md")
     for p in sorted(base.rglob("*")):
         if p.is_file() and p.parent != base and p.name != "README.md" and p not in listados:
             erros.append(f"arquivo fora de fontes.json: {p.relative_to(ROOT)}")

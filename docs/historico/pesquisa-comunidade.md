@@ -91,7 +91,7 @@ Origem: discussão `sanni/cartreader#354` ("User-contributed PCBs and adapters",
 | `odyssey2` | Odyssey 2 / Videopac | — | https://github.com/sanni/cartreader/files/10367706/Magnavox.Odyssey.2.Adapter.zip |
 | `pce` | PC Engine / TurboGrafx-16 | 5 V | discussão https://github.com/sanni/cartreader/discussions/345 (lida em 2026-11-29, D267): https://github.com/sanni/cartreader/files/8242599/PCE_adapter_GERBER.zip (Ryurron, D0 a D7 invertidos), https://github.com/sanni/cartreader/files/8596209/PCE_adapter_GERBER_2.zip (higashis, corrigido), https://github.com/sanni/cartreader/files/9400217/PCE_GERBER_220823.zip (SAVE-THE-HERO, CC BY 4.0, testado); o 3 em 1 acima (`ctvintv`) não tem o conector de 38 contatos |
 | `pcw` | Pocket Challenge W | — | https://github.com/sanni/cartreader/files/10367699/Benesse.Pocket.Challenge.W.Adapter.zip |
-| `rca2` | RCA Studio II | — | **nenhum adaptador encontrado** (o firmware tem o núcleo) |
+| `rca2` | RCA Studio II | — | **nenhum adaptador encontrado** (o firmware tem o núcleo). *Correção (D287): existe, de sakman55, https://github.com/sanni/cartreader/files/14234226/RCA.Studio.II.Adapter.zip* |
 | `satellaview` | Satellaview (BS-X) | 5 V | sem adaptador: usa o slot de SNES (cartucho BS-X; precisa do gerador de clock). Regravar 8M: wiki `Reflashing-BSX-8M-carts` |
 | `sfm` | SF Memory (Nintendo Power) | 5 V | sem adaptador: slot de SNES, precisa de clock. Wiki `Reflashing-NP-carts` |
 | `sms` | Master System | 5 V | oficial: https://github.com/sanni/cartreader/tree/master/hardware/mastersystem_adapter ; Mark III/SG-1000 pelo adaptador da Raphnet |

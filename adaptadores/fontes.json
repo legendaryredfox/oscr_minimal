@@ -1,6 +1,308 @@
 {
-  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286). O arquivo fica como foi baixado; tools/check_adaptador_fontes.py confere o SHA-256. autor_conferido=true: o autor é quem postou o anexo, conferido no texto da discussão. Licenças e permissões de todos os adaptadores: adaptadores/README.md.",
+  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286, D287). O arquivo fica como foi baixado; \"pedido\" lista os zips para o fabricante, derivados dele sem mudar nenhum byte de gerber (tools/adaptador_pedido.py). tools/check_adaptador_fontes.py confere tudo. autor_conferido=true: o autor é quem postou o arquivo, conferido no texto. conferencia: decisão que conferiu os gerbers contra o plano, ou \"pendente\". Lista completa, licenças e o que falta fazer: adaptadores/README.md.",
   "adaptadores": [
+    {
+      "chave": "a2600",
+      "versao": "v1.0",
+      "arquivo": "Atari.2600.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367698/Atari.2600.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "734b35c13119bd0e34507ff3ff2122a13bff356d3660842fd75d5efb31bc5a0d",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Atari 2600 Adapter/2600-sanni.zip",
+          "placa_mm": "100,0 × 66,3",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/2600-sanni.zip",
+          "sha256": "29810fa19c6d541d3fa9c3264da8aafb0d3142cd8e7d64af4c2237e761bd7e65"
+        }
+      ]
+    },
+    {
+      "chave": "a5200",
+      "versao": "v1.0",
+      "arquivo": "Atari.5200.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/12571079/Atari.5200.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "95cfdd3ff85ee0ceaf5a2eab37fff0cdf0cc1455e63c99b2814cde35473eb435",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Atari 5200 Adapter/5200.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/5200.zip",
+          "sha256": "5c116467f8f3f3c87479222349510da865e6570d64ac632f6f70aae67dd6113e"
+        },
+        {
+          "de": "Atari 5200 Adapter/5200+key.zip",
+          "placa_mm": "100,0 × 82,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/5200+key.zip",
+          "sha256": "4f14df74fc39d556f3575fefb64180bfa6721315646c299ea931de7cb3f8fe93"
+        }
+      ]
+    },
+    {
+      "chave": "a7800",
+      "versao": "v1.0",
+      "arquivo": "Atari.7800.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/12571080/Atari.7800.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "5dee00b44c52b0e51092aaf42e36fcdfac38c49e53cc13abad22b120351a0f0f",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Atari 7800 Adapter/7800.zip",
+          "placa_mm": "100,0 × 46,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/7800.zip",
+          "sha256": "549376ff37b0663685ffbad597e129a2c9ab8206a50796f089c0c11c75250bbb"
+        }
+      ]
+    },
+    {
+      "chave": "a7800",
+      "versao": "v1.0",
+      "arquivo": "Atari.7800.Adapter.v0.2.zip",
+      "url": "https://github.com/sanni/cartreader/files/14680657/Atari.7800.Adapter.v0.2.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "21923d4e9d28e795bed490553e13506b91c724e608e5b44f7bb1712ba533a90a",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "arquivo": "pedido/Atari.7800.Adapter.v0.2-pedido.zip",
+          "excluir": "\\.txt$",
+          "placa_mm": "100,0 × 46,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "sha256": "2883bea4334075d161abe925fb7c04b2b64166aa3c16c7c9f14ad022072c6480"
+        }
+      ]
+    },
+    {
+      "chave": "a8bit",
+      "versao": "v1.0",
+      "arquivo": "Atari.8bit.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/15445470/Atari.8bit.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "6dc8ee3ed8450303678c5ff1a6b35468716fa9366e3e683f3b9d97498ffea445",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Atari 8bit Adapter/8bit.zip",
+          "placa_mm": "100,0 × 63,3",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/8bit.zip",
+          "sha256": "8e4e70cf73bfb14a733e9b6ee164fe6d0ea769062eff8b070876800fdf72cfde"
+        }
+      ]
+    },
+    {
+      "chave": "jaguar",
+      "versao": "v1.0",
+      "arquivo": "Atari.Jaguar.Adaptor.zip",
+      "url": "https://github.com/user-attachments/files/16446406/Atari.Jaguar.Adaptor.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "Cephiros",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada e nenhuma permissão escrita; entra por decisão do usuário (D287: sem licença conta como utilizável), com crédito, e sai a pedido do autor",
+      "sha256": "1bbdee97ff4bd33e4ba5d6062b896dc0a814aea7efad5d4390eb1cf819c4e3a8",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "SNS2Jag.zip",
+          "placa_mm": "103,7 × 71,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/SNS2Jag.zip",
+          "sha256": "8e08913effee0c72ee83bd3ca50054345ca348ed64c98cfbfdd4a609d299297c"
+        }
+      ]
+    },
+    {
+      "chave": "lynx",
+      "versao": "v1.0",
+      "arquivo": "LYNXSNES_ADAPTER_1.zip",
+      "url": "https://raw.githubusercontent.com/partlyhuman/cartreader/f3b77c5710e12bf932f66585056d3069f53aa743/hardware/lynx_snes_adapter/production/LYNXSNES_ADAPTER_1.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "partlyhuman",
+      "autor_conferido": true,
+      "licenca": "CC BY 4.0 (post do autor na discussão #354 e hardware/LICENSE.txt do branch)",
+      "sha256": "a1bc4d017c47b83b7c0b604c87b233295bae358fd3ba92ab42a33eb5a4940c45",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "placa_mm": "90,1 × 55,1",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "LYNXSNES_ADAPTER_1.zip",
+          "sha256": "a1bc4d017c47b83b7c0b604c87b233295bae358fd3ba92ab42a33eb5a4940c45"
+        }
+      ]
+    },
+    {
+      "chave": "astrocade",
+      "versao": "v1.0",
+      "arquivo": "Bally.Astrocade.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234223/Bally.Astrocade.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "3ea2c0827c00d6dd7ef4b958e5dc36af68c8bba28d9f733efef9ccd40d2d5d60",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Bally Astrocade Adapter/bally.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/bally.zip",
+          "sha256": "a5b68cf77efb4f57569cb4e170e42fbc36159ff1a63de0f742e1fdd2bf4e3946"
+        },
+        {
+          "de": "Bally Astrocade Adapter/bally-spacer.zip",
+          "placa_mm": "100,0 × 83,1",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/bally-spacer.zip",
+          "sha256": "003bf631c2c7a729f2fb8487b3f1b3f8e0bb774b9b162246bf1cdb50997b1a11"
+        }
+      ]
+    },
+    {
+      "chave": "loopy",
+      "versao": "v1.0",
+      "arquivo": "OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip",
+      "url": "https://raw.githubusercontent.com/partlyhuman/cartreader/785f109b591d5eff56e5988053b8c762359855a4/hardware/loopy_adapter/loopy_adapter_makeshift/production/OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "partlyhuman",
+      "autor_conferido": true,
+      "licenca": "CC BY 4.0 (post do autor na discussão #354 e hardware/LICENSE.txt do branch)",
+      "sha256": "52477bbaa0d3ec6ef6007945034e7ebfc47b8dccc774ce22b0af4c7f79c71d7b",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "placa_mm": "111,1 × 85,6",
+          "camadas": 2,
+          "espessura_mm": 1.6,
+          "arquivo": "OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip",
+          "sha256": "52477bbaa0d3ec6ef6007945034e7ebfc47b8dccc774ce22b0af4c7f79c71d7b"
+        }
+      ]
+    },
+    {
+      "chave": "pv1000",
+      "versao": "v1.0",
+      "arquivo": "Casio.PV-1000.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234224/Casio.PV-1000.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "4580708bdcecb329d7af82506ec3b467d051f21513c7eaa3e67ee3022d46860e",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Casio PV-1000 Adapter/pv1000.zip",
+          "placa_mm": "100,0 × 70,3",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/pv1000.zip",
+          "sha256": "b4aa98f88988d5ab8aaa78275cb085f864676c95706d881d1701f037b847dd4e"
+        }
+      ]
+    },
+    {
+      "chave": "channelf",
+      "versao": "v1.0",
+      "arquivo": "Fairchild.Channel.F.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367705/Fairchild.Channel.F.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "59bfe92c432d509e92b57ece93a3b0740f9a1ae4f99af36054957480b9f2e7aa",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Fairchild Channel F Adapter/fairchild.zip",
+          "placa_mm": "100,0 × 40,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/fairchild.zip",
+          "sha256": "85ae7b31af37024e5c3f3b6012efcc5bf1c4795142abcf1412a5b9f054c1f5ce"
+        }
+      ]
+    },
+    {
+      "chave": "coleco",
+      "versao": "v1.0",
+      "arquivo": "Colecovision.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367702/Colecovision.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "4826da0fa96432dc164e2968ba49bd803dbd42a2092f11fb0e1ae080ced4de94",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Colecovision Adapter/colecovision.zip",
+          "placa_mm": "100,0 × 40,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/colecovision.zip",
+          "sha256": "2822b88c05bf2e4d68c56968c0e545b8c9a39b9ffc7b2b10e1db94436fe0d50b"
+        }
+      ]
+    },
     {
       "chave": "c64",
       "versao": "v1.0",
@@ -13,7 +315,495 @@
       "sha256": "964fe4ca55c1d2f21c86552c7baa49ca50167945935e1073c7e1158e379aea4f",
       "baixado_em": "2026-12-07",
       "modificado": false,
-      "conferencia": "D259"
+      "conferencia": "D259",
+      "pedido": [
+        {
+          "de": "Commodore 64 Adapter/c64.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/c64.zip",
+          "sha256": "4a5e43e4b35a0c553734e0fd81a68c200f48950e6629dae1b173e01525194e87"
+        }
+      ]
+    },
+    {
+      "chave": "vic20",
+      "versao": "v1.0",
+      "arquivo": "Commodore.VIC-20.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234225/Commodore.VIC-20.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "521778b428da79e200676054b9867f479b3ea1722d809464acf2893b46a18ef1",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Commodore VIC-20 Adapter/vic20.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/vic20.zip",
+          "sha256": "20670f877e168cc434073009a8ab056390840996102570073b81907852bd0391"
+        }
+      ]
+    },
+    {
+      "chave": "intellivision",
+      "versao": "v1.0",
+      "arquivo": "Mattel.Intellivision.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367707/Mattel.Intellivision.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "0e6151dbc2bfcaeaba78a8e89fe20a21bf07f2bb0edc1c7e0fa2599b054273dc",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D265",
+      "secao": "intv",
+      "pedido": [
+        {
+          "de": "Mattel Intellivision Adapter/intellivision.zip",
+          "placa_mm": "100,0 × 40,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/intellivision.zip",
+          "sha256": "e9cabc17aec81677f77145b58eb3e48a75b4fd57ec999664016b258e2899d280"
+        }
+      ]
+    },
+    {
+      "chave": "leapster",
+      "versao": "v1.0",
+      "arquivo": "Leapster.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/15445471/Leapster.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "8f2273c13c2b76b75cdab64bc936293c0efcbd19622a94180bb0e16bcd0576ab",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D278",
+      "pedido": [
+        {
+          "de": "Leapster Adapter/leap.zip",
+          "placa_mm": "100,0 × 50,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/leap.zip",
+          "sha256": "f738011d7484a34c2166bf7aedc9036330724a19953db59678375c4ca39c3476"
+        }
+      ]
+    },
+    {
+      "chave": "jammer",
+      "versao": "v1.0",
+      "arquivo": "Bandai.Little.Jammer.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14736867/Bandai.Little.Jammer.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "2fd3209631d377816d2ffb2f41ea0ce24a97d273ae972769bdb7eac4d6ccd76d",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Bandai Little Jammer Adapter/littlejammer.zip",
+          "placa_mm": "100,0 × 42,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/littlejammer.zip",
+          "sha256": "3624978c4c418ffa1aab25e9455052e652d039869de813d99bc93b7b54ec4192"
+        }
+      ]
+    },
+    {
+      "chave": "jammerpro",
+      "versao": "v1.0",
+      "arquivo": "Bandai.Little.Jammer.Pro.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14736869/Bandai.Little.Jammer.Pro.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "8b3f593c886f2c45c860e79177599217e7d5cde41f250d7e80febacab6acef21",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D272",
+      "pedido": [
+        {
+          "de": "Bandai Little Jammer Pro Adapter/littlejammerpro.zip",
+          "placa_mm": "100,0 × 42,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/littlejammerpro.zip",
+          "sha256": "a35174238bf034a8d1e25ed35e9bcb2e37125400b26f031b7121c0672dd5c9a6"
+        }
+      ]
+    },
+    {
+      "chave": "vb",
+      "versao": "v1.0",
+      "arquivo": "Nintendo.VirtualBoy.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367709/Nintendo.VirtualBoy.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "592eb02d49c0d3d1618055345d706e316964f85499f08885cd59295f0ee9554a",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D264",
+      "pedido": [
+        {
+          "de": "Nintendo VirtualBoy Adapter/vboy-snes.zip",
+          "placa_mm": "100,0 × 67,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/vboy-snes.zip",
+          "sha256": "4a2f1dca3a1f209d7b2881b189c343b3a40ff6a0ade66fb852013936f9864955"
+        }
+      ]
+    },
+    {
+      "chave": "pokemini",
+      "versao": "v1.0",
+      "arquivo": "Pokemon.Mini.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/11717129/Pokemon.Mini.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "2f353f45850a6dbe8b36229f03c0f466a7114502ea8f50b180a99b12919fa82d",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Pokemon Mini Adapter/pokemini.zip",
+          "placa_mm": "100,0 × 65,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/pokemini.zip",
+          "sha256": "277cb1149c291d90e899281f43749d68bb95c3ae3f237c3cfcbd0c1cee87722c"
+        }
+      ]
+    },
+    {
+      "chave": "ngp",
+      "versao": "v1.0",
+      "arquivo": "ngp_adapter.zip",
+      "url": "https://raw.githubusercontent.com/sanni/cartreader/bd3eaa106b6e4cbdffbfa89a3fb5fedf3e028b17/pcb/adapters/ngp_adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/tree/bd3eaa106b6e4cbdffbfa89a3fb5fedf3e028b17/pcb/adapters",
+      "autor": "sanni (OSCR)",
+      "autor_conferido": true,
+      "licenca": "CC BY 4.0 (hardware do OSCR, repositório sanni/cartreader)",
+      "sha256": "667412ca3b8842f083334c55c716c2da171ac901ae05070f6c182473e8c2e93d",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "placa_mm": "64,8 × 37,3",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "ngp_adapter.zip",
+          "sha256": "667412ca3b8842f083334c55c716c2da171ac901ae05070f6c182473e8c2e93d"
+        }
+      ]
+    },
+    {
+      "chave": "odyssey2",
+      "versao": "v1.0",
+      "arquivo": "Magnavox.Odyssey.2.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367706/Magnavox.Odyssey.2.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "9535721c27fb887bce538ffdb90e07a1fa97969bb3df2355b65c4bd5967cdd05",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Magnavox Odyssey 2 Adapter/odyssey2.zip",
+          "placa_mm": "100,0 × 40,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/odyssey2.zip",
+          "sha256": "f37510b1d746323864753c29dbb4e891d38ec385322fef665f37ba9ab299ca5b"
+        }
+      ]
+    },
+    {
+      "chave": "pce",
+      "versao": "v1.0",
+      "arquivo": "PCE_GERBER_220823.zip",
+      "url": "https://github.com/sanni/cartreader/files/9400217/PCE_GERBER_220823.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/345",
+      "autor": "SAVE-THE-HERO",
+      "autor_conferido": true,
+      "licenca": "CC BY 4.0 (escrita na serigrafia de baixo do PCB)",
+      "sha256": "4207ec3c111520e893beee814517c13d3dfc55f1032fce944a891cc47097f2e1",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D267",
+      "pedido": [
+        {
+          "arquivo": "pedido/PCE_GERBER_220823-pedido.zip",
+          "excluir": "\\.(apr|DRR)$",
+          "placa_mm": "100,0 × 75,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "sha256": "5c3d9cf11553ee8369d243cf6d40559f7a8846da427ec85b013b5a3e67ae0ff9"
+        }
+      ]
+    },
+    {
+      "chave": "pcw",
+      "versao": "v1.0",
+      "arquivo": "Benesse.Pocket.Challenge.W.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367699/Benesse.Pocket.Challenge.W.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "1ba2315a0016ac8a722cbd64bb2818335c96f6f4a723936895054c3980403934",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Benesse Pocket Challenge W Adapter/pcw-snes.zip",
+          "placa_mm": "100,0 × 56,5",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/pcw-snes.zip",
+          "sha256": "941567999f729d2beaae4f939fae283843da7b57424f3cf35880966240a18583"
+        }
+      ]
+    },
+    {
+      "chave": "rca2",
+      "versao": "v1.0",
+      "arquivo": "RCA.Studio.II.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234226/RCA.Studio.II.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "1323c99bcf78a23030ad85b18368a5feddd2eb456eb1c7b107e75824ddb497ff",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "RCA Studio II Adapter/rca.zip",
+          "placa_mm": "100,0 × 44,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/rca.zip",
+          "sha256": "b3680b8884f572109698ba222ff610c74afc3052e56d321c7ffc5c544f038552"
+        }
+      ]
+    },
+    {
+      "chave": "supercan",
+      "versao": "v1.0",
+      "arquivo": "SuperAcanAdapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10810685/SuperAcanAdapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/pull/715",
+      "autor": "splash5",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada e nenhuma permissão escrita; entra por decisão do usuário (D287: sem licença conta como utilizável), com crédito, e sai a pedido do autor",
+      "sha256": "1a3f512cf09cbde1e4ccfee67b01af801ffe0c275696a11cea1c38aa4abd9bd8",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D276",
+      "pedido": [
+        {
+          "placa_mm": "100,3 × 39,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "SuperAcanAdapter.zip",
+          "sha256": "1a3f512cf09cbde1e4ccfee67b01af801ffe0c275696a11cea1c38aa4abd9bd8"
+        }
+      ]
+    },
+    {
+      "chave": "supervision",
+      "versao": "v1.0",
+      "arquivo": "Watara.Supervision.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367710/Watara.Supervision.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "b4878cdf91a1d7741d5b622822621e0734efcdcb6d0446ec6469d5bc17764323",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Watara Supervision Adapter/watara.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/watara.zip",
+          "sha256": "15e3b0b07af9017a0a31f22f2388d81e1daf0403755645e43057cb5fe14fea4d"
+        }
+      ]
+    },
+    {
+      "chave": "ti99",
+      "versao": "v1.0",
+      "arquivo": "TI-99.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234227/TI-99.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "13ffb8b5526426e952c0f33ffc0e37285300f5bea6bb26e8009e899a6c90aefd",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "D273",
+      "pedido": [
+        {
+          "de": "TI-99 Adapter/ti99.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/ti99.zip",
+          "sha256": "96c3c3cfcc41f23bf6786fef4f5b04a2ea58621a3e689abc74bcaa05a5c443c6"
+        }
+      ]
+    },
+    {
+      "chave": "pyuuta",
+      "versao": "v1.0",
+      "arquivo": "Tomy.Pyuuta.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234228/Tomy.Pyuuta.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "3c0dc0435bc247c6094c1d4e5dc59c533236d34825877473d54cb1669fef6cc6",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Tomy Pyuuta Adapter/pyuuta.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/pyuuta.zip",
+          "sha256": "8c779bd430beb0663b1b5952b8f49077f71b26db7539f0452e5115ccdc0d6022"
+        }
+      ]
+    },
+    {
+      "chave": "trs80",
+      "versao": "v1.0",
+      "arquivo": "TRS-80.Color.Computer.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/14234230/TRS-80.Color.Computer.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "ef23653f2b10285b99bf39a237fe2337e63a1d621a32ad36735e26509337869a",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "TRS-80 Color Computer Adapter/trs80.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/trs80.zip",
+          "sha256": "8a5eefa3e52f75637691a1cde1ef547048fe1db76787c4e6f8f6961252152ab9"
+        }
+      ]
+    },
+    {
+      "chave": "vectrex",
+      "versao": "v1.0",
+      "arquivo": "Vectrex.Adapter.v0.2.zip",
+      "url": "https://github.com/sanni/cartreader/files/13757714/Vectrex.Adapter.v0.2.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "20d20c8f85f5e52a17c5fad6a4fe343357cb8713b3165a71f6598361a8f2e895",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "Vectrex.Adapter.v0.2.zip",
+          "sha256": "20d20c8f85f5e52a17c5fad6a4fe343357cb8713b3165a71f6598361a8f2e895"
+        }
+      ]
+    },
+    {
+      "chave": "vsmile",
+      "versao": "v1.0",
+      "arquivo": "V.Smile.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/15445474/V.Smile.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "65a86c413708b5b7171a655e4d8063c546616bced5232f3ed8fb057c386865a6",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "V.Smile Adapter/vsmile.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/vsmile.zip",
+          "sha256": "acd29ba1dee5c350f0ba423a021d3cac0f3a3dc5622fc4f2f5f081b4a247dcd5"
+        }
+      ]
+    },
+    {
+      "chave": "ws",
+      "versao": "v1.0",
+      "arquivo": "ws_adapter_v2.zip",
+      "url": "https://github.com/sanni/cartreader/files/8146787/ws_adapter_v2.zip",
+      "discussao": "https://github.com/sanni/cartreader/pull/337",
+      "autor": "splash5",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada e nenhuma permissão escrita; entra por decisão do usuário (D287: sem licença conta como utilizável), com crédito, e sai a pedido do autor",
+      "sha256": "a54383b88cbe69c26b8a07fdafac78c98bb3fb779f4173bf72e711f5cefd85c0",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "wonderswan_adapter_v2.zip",
+          "placa_mm": "90,3 × 35,4",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/wonderswan_adapter_v2.zip",
+          "sha256": "7da998d6e3e01786f77aadf59c0a81efe07adbf72303e4c3a7b1bd3163c3c601"
+        }
+      ]
     },
     {
       "chave": "msx",
@@ -27,7 +817,114 @@
       "sha256": "326988900305d99fcb36f02745bd446ab941424e8d2aa805cbfdf752f6ffc740",
       "baixado_em": "2026-12-07",
       "modificado": false,
-      "conferencia": "D261"
+      "conferencia": "D261",
+      "pedido": [
+        {
+          "de": "MSX Adapter/msx.zip",
+          "placa_mm": "100,0 × 40,8",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/msx.zip",
+          "sha256": "3731cc88fea143a800b715e06a0b2c227eb533ca5aa7629712bcde283373bfae"
+        }
+      ]
+    },
+    {
+      "chave": "arcadia",
+      "versao": "v1.0",
+      "arquivo": "Emerson.Arcadia.2001.Adapter.zip",
+      "url": "https://github.com/sanni/cartreader/files/10367703/Emerson.Arcadia.2001.Adapter.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "sakman55",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
+      "sha256": "24b6880ee6e3516d18b12896eb0ae7ac700182a288dc57286525bdbab901684e",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "pedido": [
+        {
+          "de": "Emerson Arcadia 2001 Adapter/arcadia2001.zip",
+          "placa_mm": "100,0 × 63,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "pedido/arcadia2001.zip",
+          "sha256": "e2490955cf6ff78e3feb3f357c87d7a549a02a4ac18979c854e350464b7eca60"
+        }
+      ]
+    },
+    {
+      "chave": "gg",
+      "versao": "v1.0",
+      "arquivo": "gg-JLCPCB_rev2_.zip",
+      "url": "https://github.com/sanni/cartreader/files/12780190/gg-JLCPCB_rev2_.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/354",
+      "autor": "SAVE-THE-HERO",
+      "autor_conferido": true,
+      "licenca": "CC BY 4.0 (escrita na serigrafia de baixo do PCB)",
+      "sha256": "62b283c29fd2b7b579bd173f200761e7c327e7c1d1857925b09b8f94fb47d0cd",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "secao": null,
+      "pedido": [
+        {
+          "placa_mm": "83,5 × 51,7",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "arquivo": "gg-JLCPCB_rev2_.zip",
+          "sha256": "62b283c29fd2b7b579bd173f200761e7c327e7c1d1857925b09b8f94fb47d0cd"
+        }
+      ]
+    },
+    {
+      "chave": "gg",
+      "versao": "v1.0",
+      "arquivo": "SMS-to-GG-AdapterGerber.zip",
+      "url": "https://raw.githubusercontent.com/StarshadeRETRO/KiCadFiles/7a32c2b862c12c3798b1ed3ca9b136b2376b3c1c/GameSystems/Adapters/SMS-to-GG/Gerber/SMS-to-GG-AdapterGerber.zip",
+      "discussao": "https://github.com/StarshadeRETRO/KiCadFiles/tree/7a32c2b862c12c3798b1ed3ca9b136b2376b3c1c/GameSystems/Adapters/SMS-to-GG",
+      "autor": "StarshadeRETRO",
+      "autor_conferido": true,
+      "licenca": "BSD-3-Clause, Copyright (c) 2022, StarshadeRETRO (texto completo no README da pasta); o logotipo Starshade fica fora da licença: pode ficar em até 5 placas por revisão para uso pessoal e tem que sair para vender",
+      "sha256": "58cd09f5fb409448a8d5e17a4a31ceda3feceeb9c5add1cae50fb75e211ea82d",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "secao": null,
+      "pedido": [
+        {
+          "placa_mm": "93,6 × 51,7",
+          "camadas": 4,
+          "espessura_mm": 1.6,
+          "arquivo": "SMS-to-GG-AdapterGerber.zip",
+          "sha256": "58cd09f5fb409448a8d5e17a4a31ceda3feceeb9c5add1cae50fb75e211ea82d"
+        }
+      ]
+    },
+    {
+      "chave": "sms",
+      "versao": "v1.0",
+      "arquivo": "MARK3toMD_adapter_GERBER.zip",
+      "url": "https://github.com/sanni/cartreader/files/8242598/MARK3toMD_adapter_GERBER.zip",
+      "discussao": "https://github.com/sanni/cartreader/discussions/345",
+      "autor": "Ryurron",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada e nenhuma permissão escrita; entra por decisão do usuário (D287: sem licença conta como utilizável), com crédito, e sai a pedido do autor",
+      "sha256": "6bd2296dcab44a259c12464556e8277059ba1b957b018d658a8e77c857c9c8dd",
+      "baixado_em": "2026-12-07",
+      "modificado": false,
+      "conferencia": "pendente",
+      "secao": null,
+      "pedido": [
+        {
+          "arquivo": "pedido/MARK3toMD_adapter_GERBER-pedido.zip",
+          "excluir": "\\.(apr|DRR)$",
+          "placa_mm": "83,5 × 55,0",
+          "camadas": 2,
+          "espessura_mm": 1.2,
+          "sha256": "2ed5336427442a165cc0d608444de4f888c43af2d0d2d3767cb0359c7d7e6e2e"
+        }
+      ]
     }
   ]
 }
