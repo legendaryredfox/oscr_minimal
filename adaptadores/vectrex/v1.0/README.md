@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** conferir pino a pino: o /OE (pino 12 do conector) tem que ir ao GND e o pino 57 do slot ficar sem ligação (D205); se o PCB ligar o 12 ao 57, pede v1.1.
+**Situação nas placas daqui:** pronto para pedir. O PCB liga o /OE (pino 12 do conector) ao pino 57 do slot (D288), e o firmware deixa o CLK1 do Si5351 desligado e parado em nível baixo durante a leitura (D289): a leitura precisa do Si5351. Plano B, se a bancada reprovar: cortar a trilha do dedo 57 e ligar o pino 12 ao GND com um fio.
 
 ## `Vectrex.Adapter.v0.2.zip`
 

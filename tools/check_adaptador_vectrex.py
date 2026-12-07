@@ -4,7 +4,7 @@
 1. o quadro "Cartridge Pinout" no começo de firmware/oscr/src/cores/Vectrex.cpp (pino do conector -> sinal);
 2. o pinmap do slot SNES (pino do slot -> porta AVR);
 3. as portas que o núcleo usa (A0-A7 PF, A8-A15 PK, D0-D7 PC, /CART PH3, PB6 PH5, R/W PH6);
-4. que o pino 57 do slot SNES NÃO é o PH1 (o /OE do Vectrex): o documento prende o /OE ao GND por isso.
+4. que o pino 57 do slot SNES NÃO é o PH1 e sim o CLK1 do Si5351, ao qual o PCB da comunidade liga o /OE: a costura o deixa parado em nível baixo (D289).
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -78,6 +78,13 @@ def main() -> int:
             errs.append(f"pino {p} do slot SNES não é '{want}' no pinmap")
     if pins.get(57, ("?", "?"))[1] == "PH1":
         errs.append("o pino 57 do slot SNES agora é PH1: o /OE pode ir a ele; atualize o documento")
+    if pins.get(57, ("?", "?"))[0] != "CLK1 (Si5351)":
+        errs.append("o pino 57 do slot SNES não é mais o CLK1 do Si5351 no pinmap: reveja a D289")
+    src = (ROOT / "firmware/oscr/src/dumper/Dumper.cpp").read_text(encoding="utf-8")
+    for fn in ("vecProbe", "vecRead"):
+        m = re.search(rf"\n    \w+ {fn}\([^)]*\)\n    \{{\n(.*?)\n    \}}\n", src, re.S)
+        if not m or "holdPin57(false)" not in m.group(1):
+            errs.append(f"{fn} da costura não chama holdPin57(false) (D289)")
     if not re.search(r"/OE\(PH1\)", CORE.read_text(encoding="utf-8")):
         errs.append("o núcleo não declara mais /OE(PH1)")
     for e in errs:

@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** conferir pino a pino contra o plano antes de pedir.
+**Situação nas placas daqui:** pronto para pedir. O PCB liga o E (pino 6 do conector) ao pino 57 do slot (D288), e o firmware deixa o CLK1 do Si5351 desligado e parado em nível alto durante a leitura (D289); os cartuchos de 64 e 128 KB (com troca de banco) precisam do Si5351. Plano B, se a bancada reprovar: cortar a trilha do dedo 57 e ligar o pino 6 ao +5V com um fio.
 
 ## `TRS-80.Color.Computer.Adapter.zip`
 

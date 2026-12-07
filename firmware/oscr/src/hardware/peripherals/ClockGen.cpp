@@ -55,6 +55,14 @@ namespace OSCR
 # endif
 
       if (i2c_found) stop();
+# if OSCR_DUMPER
+      if (i2c_found)                                      // D289: saídas desligadas em nível baixo, gravado em vez de herdado do chip (o pino 57 do slot SNES é o /OE do Vectrex)
+      {
+        clockgen.set_clock_disable(SI5351_CLK0, SI5351_CLK_DISABLE_LOW);
+        clockgen.set_clock_disable(SI5351_CLK1, SI5351_CLK_DISABLE_LOW);
+        clockgen.set_clock_disable(SI5351_CLK2, SI5351_CLK_DISABLE_LOW);
+      }
+# endif
 
       return i2c_found;
 #else

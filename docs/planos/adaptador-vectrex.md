@@ -40,6 +40,8 @@ Pinos fixos do conector: +5V nos 2 e 4 (slot 27 e 58, 5 V fixo, sem problema de 
 
 ## Achado: `/OE` (pino 12 do conector) não chega ao slot SNES daqui
 
+**Resolvido no firmware (D289):** o PCB da comunidade liga o `/OE` ao pino 57, e a costura deixa o CLK1 do Si5351 parado em nível baixo durante a leitura. O texto abaixo é o raciocínio da D205.
+
 O comentário do núcleo diz "`/OE` (PH1) = SNES CPUCLK" (pino 57 do slot). Neste repositório o pino 57 do slot SNES é o `CPU_Clock_57`, ligado ao **Si5351 CLK1**; o PH1 só está nos slots Mega Drive (B19 `VCLK`) e GBA (`CLK_2`). Então o Mega não consegue dirigir o `/OE` do Vectrex pelo slot SNES. **O núcleo mantém o `/OE` em nível baixo o tempo todo** (`cartOn`: "Set /OE LOW", e nenhuma leitura o muda), então a proposta é **ligar o pino 12 do conector ao GND no próprio adaptador**, o que é elétricamente o mesmo. Isto é uma dedução do código, não está confirmado em cartucho; conferir em bancada (continuidade pino 12 a GND e uma leitura de um jogo de 4 KB). O pino 57 do slot fica sem ligação no adaptador (senão o clock do Si5351 iria ao `/OE`).
 
 Falta o desenho do PCB (conector de 36 posições, 2 fileiras, 2,54 mm, chaveamento e espessura no slot SNES a confirmar).

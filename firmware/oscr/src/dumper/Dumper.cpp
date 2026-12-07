@@ -160,6 +160,7 @@ namespace OSCR::Dumper
     jmp_buf escape;
     bool armed = false;
     bool clockTest = false;                     // saídas de teste do CLOCK ligadas (o fim de todo comando as desliga: runCore zera)
+    bool clk1HeldHigh = false;                  // D289: o CLK1 parado em alto (E do TRS-80); o runCore o devolve ao nível baixo
 
     uint8_t rxBuf[OSCR_MAX_PAYLOAD];
     uint8_t txBuf[OSCR_MAX_PAYLOAD + 10];
@@ -260,6 +261,13 @@ namespace OSCR::Dumper
       armed = false;
       OSCR::Power::disableCartridge();           // chama ClockGen::stop(): as saídas de teste do CLOCK também param
       clockTest = false;
+#if defined(ENABLE_CLOCKGEN)
+      if (clk1HeldHigh)                          // D289: o pino 57 volta ao nível baixo, o padrão dos outros adaptadores
+      {
+        OSCR::ClockGen::clockgen.set_clock_disable(SI5351_CLK1, SI5351_CLK_DISABLE_LOW);
+        clk1HeldHigh = false;
+      }
+#endif
       OSCR::Storage::Shared::sharedFile.close();
       return ok && (softErrors || !errorFlag);
     }
@@ -593,6 +601,24 @@ namespace OSCR::Dumper
       (void)on;
 #endif
     }
+    /**
+     * Pino 57 do slot SNES parado num nível (D289). Os PCBs da comunidade do Vectrex e do TRS-80 ligam o `/OE` e o `E` ao pino 57 (CLK1 do Si5351), onde o núcleo
+     * esperava o PH1 ("SNES CPUCLK") parado: baixo no Vectrex, alto no TRS-80. Com a saída desligada o Si5351 segura o pino no nível do registro 24 (`set_clock_disable`);
+     * o alto é o VDDO do módulo, 3,3 V. Devolve false sem Si5351. Depois do núcleo, o `runCoreImpl` devolve o CLK1 ao nível baixo.
+     */
+    bool holdPin57(bool high)
+    {
+#if defined(ENABLE_CLOCKGEN)
+      if (!a8ClockPresent()) return false;
+      OSCR::ClockGen::clockgen.output_enable(SI5351_CLK1, 0);
+      OSCR::ClockGen::clockgen.set_clock_disable(SI5351_CLK1, high ? SI5351_CLK_DISABLE_HIGH : SI5351_CLK_DISABLE_LOW);
+      clk1HeldHigh = high;
+      return true;
+#else
+      (void)high;
+      return false;
+#endif
+    }
     void a8Read(uint16_t slot, uint16_t kb)
     {
       A8::atari8right = slot == 1;
@@ -699,6 +725,7 @@ namespace OSCR::Dumper
     uint8_t vecProbe()
     {
       uint8_t sample[32];
+      holdPin57(false);                                                 // /OE baixo pelo CLK1 parado (D289); o `prepare` já exigiu o Si5351
       VX::cartOn();
       PORTH &= ~(1 << 5);                                               // PB6 baixo: banco 0
       for (uint8_t i = 0; i < sizeof sample; i++) sample[i] = VX::readData(i);
@@ -709,6 +736,7 @@ namespace OSCR::Dumper
     {
       OSCR::Cores::fromCRDB = false;
       OSCR::Cores::romSize = oscr::vec::sizeIndex(kb);                  // índice da tabela `romSizes` do núcleo
+      holdPin57(false);                                                 // /OE baixo pelo CLK1 parado (D289)
       VX::readROM();                                                    // trocas do PB6 (macros do núcleo), cartOn/cartOff e o "arquivo": tudo do OSCR (D215)
     }
 
@@ -1024,11 +1052,13 @@ namespace OSCR::Dumper
      * TRS-80 Color Computer (F-20, D248): a leitura chama o `readROM` do OSCR com `romSize` = índice da tabela `romSizes` (2 a 128 KB; 32 KB lê o segundo chip
      * pelo /SCS, 64 e 128 KB trocam de banco em $FF40); única mudança no núcleo: o `matchCRC` final sob `#if !OSCR_DUMPER`.
      * A ROM do CoCo não tem assinatura fixa: a sondagem lê 32 bytes de $C000 com o `readData` do OSCR (que baixa e sobe o /CTS) e só separa slot vazio de slot com dados.
-     * E (PH1 no núcleo) não chega ao slot SNES: o adaptador o prende em nível alto, o que o `cartOn` do núcleo também faz (docs/planos/adaptadores.md#adaptador-trs80).
+     * E (PH1 no núcleo) não chega ao slot SNES: o PCB da comunidade o liga ao pino 57 (CLK1 do Si5351), e a costura deixa o CLK1 parado em nível alto (3,3 V),
+     * o que o `cartOn` do núcleo faz no PH1 (D289; docs/planos/adaptadores.md#adaptador-trs80).
      */
     uint8_t trsProbe()
     {
       uint8_t sample[32];
+      holdPin57(true);
       TR::cartOn();
       for (uint8_t i = 0; i < sizeof sample; i++) sample[i] = TR::readData(oscr::trs::kBase + i);
       TR::cartOff();
@@ -1416,6 +1446,7 @@ namespace OSCR::Dumper
     {
       OSCR::Cores::fromCRDB = false;
       OSCR::Cores::romSize = oscr::trs::sizeIndex(kb);                  // índice da tabela `romSizes` do núcleo: 2, 4, 8, 10, 16, 32, 64 ou 128 KB
+      holdPin57(true);                                                  // E alto pelo CLK1 parado (D289); 64 e 128 KB: o `prepare` já exigiu o Si5351
       TR::readROM();                                                    // liga e desliga o cartucho, pulsa o /RESET e abre/fecha o "arquivo" sozinha
     }
 
@@ -3279,6 +3310,7 @@ namespace OSCR::Dumper
         if (system == oscr::SYS_VEC)
         {
           if (oscr::vec::sizeIndex(optPrgKb) == oscr::vec::kBadIndex) { err = oscr::E_ARGUMENTO; return false; }     // 4, 8, 12, 16, 32 ou 64 KB, sempre informado pelo PC
+          if (!a8ClockPresent()) { err = oscr::E_CARTUCHO_IO; return false; }   // o /OE vem do CLK1 parado em baixo (D289): sem Si5351 ficaria solto
           uint8_t st = oscr::vec::kNoCart;
           bool ran = runCore([&st] { st = vecProbe(); });
           if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }
@@ -3494,6 +3526,7 @@ namespace OSCR::Dumper
         if (system == oscr::SYS_TRS80)
         {
           if (oscr::trs::sizeIndex(optPrgKb) == oscr::trs::kBadIndex) { err = oscr::E_ARGUMENTO; return false; }   // 2, 4, 8, 10, 16, 32, 64 ou 128 KB, sempre informado pelo PC
+          if (optPrgKb >= 64 && !a8ClockPresent()) { err = oscr::E_CARTUCHO_IO; return false; }   // 64 e 128 KB trocam de banco com o E alto, do CLK1 parado (D289)
           uint8_t st = oscr::trs::kNoCart;
           bool ran = runCore([&st] { st = trsProbe(); });
           if (!ran) { err = oscr::E_CARTUCHO_IO; return false; }

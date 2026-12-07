@@ -4,7 +4,7 @@
 1. o quadro "Cartridge Pinout" (duas colunas) no começo de firmware/oscr/src/cores/TRS80.cpp (pino do conector -> sinal);
 2. a lista "CONTROL PINS" do mesmo arquivo (sinal de controle -> bit de PORTH) e o `readData` (A0-A7 em PORTF, A8-A15 em PORTK, dados em PINC);
 3. o pinmap do slot SNES (pino do slot -> porta AVR).
-Também confere que o E (PH1 no núcleo) não está no slot SNES e que a seção manda prendê-lo em nível alto.
+Também confere que o E (PH1 no núcleo) não está no slot SNES, que o pino 57 é o CLK1 do Si5351 e que a costura o deixa parado em nível alto (D289).
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -106,8 +106,11 @@ def main() -> int:
     if "PH1" in by_port:
         errs.append(f"PH1 apareceu no slot SNES (pino {by_port['PH1']}): o E pode ir ao Mega em vez de ficar preso em nível alto")
     doc = DOC.read_text(encoding="utf-8")
-    if "**E (6): preso ao +5V no adaptador" not in doc:
-        errs.append("a seção não diz que o E (pino 6) vai preso ao +5V")
+    if "**E (6): pino 57 do slot, CLK1 do Si5351 parado em nível alto (D289)" not in doc:
+        errs.append("a seção não diz que o E (pino 6) vai ao pino 57, com o CLK1 parado em nível alto (D289)")
+    if pins.get(57, ("?", "?"))[0] != "CLK1 (Si5351)":
+        errs.append("o pino 57 do slot SNES não é mais o CLK1 do Si5351 no pinmap: reveja a D289")
+    errs += costura_d289("trs", "true")
     for p, want in ((5, "GND"), (36, "GND"), (27, "5V (fixo)"), (58, "5V (fixo)")):
         if pins.get(p, ("?", "?"))[0] != want:
             errs.append(f"pino {p} do slot SNES não é '{want}' no pinmap")
@@ -115,6 +118,17 @@ def main() -> int:
         print("ERRO", e)
     print("adaptador TRS-80:", "divergências" if errs else f"ok ({len(rows)} linhas, {len(fixed)} fixos e {len(unused)} não conduzidos conferidos)")
     return 1 if errs else 0
+
+
+def costura_d289(pref: str, nivel: str) -> list[str]:
+    """A sondagem e a leitura da costura chamam `holdPin57(<nivel>)` (D289)."""
+    src = (ROOT / "firmware/oscr/src/dumper/Dumper.cpp").read_text(encoding="utf-8")
+    out = []
+    for fn in (f"{pref}Probe", f"{pref}Read"):
+        m = re.search(rf"\n    \w+ {fn}\([^)]*\)\n    \{{\n(.*?)\n    \}}\n", src, re.S)
+        if not m or f"holdPin57({nivel})" not in m.group(1):
+            out.append(f"{fn} da costura não chama holdPin57({nivel}) (D289)")
+    return out
 
 
 if __name__ == "__main__":
