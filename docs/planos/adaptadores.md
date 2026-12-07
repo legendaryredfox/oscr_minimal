@@ -938,6 +938,8 @@ Pinos fixos do conector: VCC no 24, no 25 e no 27 (3,3 V do LDO do adaptador, ve
 
 ## Adaptador do MSX para o slot SNES (F-20, D230)
 
+**PCB no repositório:** [`adaptadores/msx/v1.0/`](../../adaptadores/msx/v1.0/README.md) (original do OSCR, sem mudança, conferido na D261; F-21, D285).
+
 O núcleo `MSX.cpp` do OSCR usa o barramento do slot SNES em bytes: endereço A0 a A15 em PF e PK, dados D0 a D7 em PC. O `cartOn` deixa **/SLTSL** (PH3) baixo o tempo todo (cartucho selecionado) e **/RESET** (PH0) alto; o `readData` põe o endereço, desce **/RD** (PH6), lê PC e sobe /RD; o `writeData` (troca de banco dos mappers e escrita da SRAM) põe o dado em PC e dá um pulso em **/WR** (PH5). Os chip selects **/CS1** ($4000 a $7FFF), **/CS2** ($8000 a $BFFF) e **/CS12** ($4000 a $BFFF) vão em PL0, PL1 e PL2 (A16, A17 e A18 do slot SNES); **/MERQ** vai em PH4 e só desce nos mappers HAL Note, MSX-DOS2 e Super Lode Runner. Os sinais de controle são ativos em nível baixo. O cartucho não diz o mapper nem o tamanho: vêm sempre do PC (faixas em `firmware/oscr/include/dumper/MsxCore.h`). O adaptador não foi desenhado aqui; o do OSCR (abaixo) serve sem mudança.
 
 ### Tensão: 5 V
@@ -1100,6 +1102,8 @@ Pinos fixos do conector: +5V no 21 (slot 27 e 58, 5 V fixo), GND no 1, no 22, no
 <a id="adaptador-c64"></a>
 
 ## Adaptador do Commodore 64 para o slot SNES (F-20, D257)
+
+**PCB no repositório:** [`adaptadores/c64/v1.0/`](../../adaptadores/c64/v1.0/README.md) (original do OSCR, sem mudança, conferido na D259; F-21, D285).
 
 O núcleo `Commodore64.cpp` do OSCR lê o cartucho pelo barramento do slot SNES. O endereço sai por PF (A0 a A7) e PK (A8 a A15); os dados D0 a D7 entram por PC, em ordem normal (e saem por PC nas escritas de troca de banco). Os seletores da ROM saem pelas linhas de banco do SNES: **/ROML** (PL0, slot 41, `$8000-$9FFF`) e **/ROMH** (PL1, slot 42, `$A000-$BFFF` ou `$E000-$FFFF` no Ultimax); **/IO1** (PL2, `$DE00-$DEFF`) e **/IO2** (PL3, `$DF00-$DFFF`) só baixam nas escritas de troca de banco (`bankSwitch`). **R/W** sai pelo /RD do SNES (PH6) e **/RESET** pelo /RESET (PH0). **/GAME** (PH3, o /CS do SNES) e **/EXROM** (PH4, o /IRQ) são **entradas**: o `readROM` lê os dois (`readPorts`) para saber se o cartucho é Normal ou Ultimax. **PHI2:** com o Si5351 (`clockgen = true` no `user.ini`), o `cartOn` do núcleo liga a saída **CLK1 a 1 MHz** e é ela que chega ao pino 57 do slot SNES (CPU clock); o PH1 que o núcleo pulsa no `bankSwitch` não vai ao slot SNES. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de borda de 44 posições, passo de 2,54 mm, duas faces: 1 a 22 na frente, A a Z atrás, sem G, I, O e Q).
 
