@@ -3,7 +3,8 @@
 """Confere as tabelas dos adaptadores do Atari 8 bits e do Atari Lynx (docs/planos/adaptadores.md#adaptador-a8bit e docs/planos/adaptadores.md#adaptador-lynx, D210) contra
 1. o quadro de pinos no começo de firmware/oscr/src/cores/Atari8.cpp e AtariLynx.cpp (pino do conector -> sinal);
 2. o pinmap do slot SNES (pino do slot -> porta AVR);
-3. as portas que o núcleo usa. No Lynx só os sinais confirmados pelo código entram na tabela; A12 a A19 e AUDIN estão PENDENTES (o teste exige que o documento diga isso).
+3. as portas que o núcleo usa. No Lynx, A12 a A19 e AUDIN (os bits do número do bloco, que o código não liga a uma linha) vêm do PCB
+   da comunidade conferido contra os gerbers (D288): PK3 a PK7 e PL0 a PL3, em ordem.
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ def port_of(sig: str, a_hi: int) -> str | None:
 def rows_of(doc: Path) -> list[tuple[str, str, str, str]]:
     rows = []
     for line in doc.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^\| ([AD]\d+|/S4|/S5|R/W|/CCTL|/OE|/WE|PHI2) \| (\d+) \| (P[A-Z]\d|-) \| (\w+) \|$", line)
+        m = re.match(r"^\| ([AD]\d+|/S4|/S5|R/W|/CCTL|/OE|/WE|PHI2|AUDIN) \| (\d+) \| (P[A-Z]\d|-) \| (\w+) \|$", line)
         if m:
             rows.append(m.groups())
     return rows
@@ -109,23 +110,21 @@ def main() -> int:
         errs.append("a8bit: o pinmap SNES passou a ter PH1; revisar a nota do PHI2")
     # --- Lynx
     pl = lynx_pinout()
-    e, used = check("lynx", secao_doc("lynx"), pl, 21, 10, {}, {"1": "GND"}, {"31": "VCC", "33": "VCC", "34": "SWVCC"}, 34)  # type: ignore[misc]
+    # bits 11 a 18 do endereço do núcleo (o número do bloco) nas linhas A12 a A19 do cartucho, e AUDIN no PL3 (D288)
+    bloco = {f"A{12 + i}": ("PK" + str(3 + i) if i < 5 else "PL" + str(i - 5)) for i in range(8)} | {"AUDIN": "PL3"}
+    e, used = check("lynx", secao_doc("lynx"), pl, 30, 10, bloco, {"1": "GND"}, {"31": "VCC", "33": "VCC", "34": "SWVCC"}, 34)  # type: ignore[misc]
     errs += e
-    pend = {"26", "25", "24", "23", "19", "20", "21", "22", "32"}   # A12 a A19 e AUDIN
-    if (set(pl) - set(used)) != pend:
-        errs.append(f"lynx: os pinos fora da tabela deveriam ser os PENDENTES {sorted(pend)}, são {sorted(set(pl) - set(used))}")
-    for k in sorted(pend, key=int):
-        if not re.fullmatch(r"A1[2-9]|AUDIN", pl.get(k, "")):
-            errs.append(f"lynx: pino {k} do quadro deveria ser A12-A19 ou AUDIN, é '{pl.get(k)}'")
+    if sorted(used) != sorted(pl):
+        errs.append(f"lynx: pinos do conector que faltam ou sobram: {sorted(set(pl) ^ set(used))}")
     doc_l = (secao_doc("lynx")).read_text(encoding="utf-8")
-    if "PENDENTES" not in doc_l:
-        errs.append("lynx: o documento tem que listar A12 a A19 e AUDIN como PENDENTES")
+    if "PENDENTE" in doc_l or "D288" not in doc_l:
+        errs.append("lynx: o documento tem que dar A12 a A19 e AUDIN pelo PCB conferido (D288), sem PENDENTE")
     for p, want in ((5, "GND"), (36, "GND"), (27, "5V (fixo)"), (58, "5V (fixo)")):
         if pins.get(p, ("?", "?"))[0] != want:
             errs.append(f"pino {p} do slot SNES não é '{want}' no pinmap")
     for e in errs:
         print("ERRO", e)
-    print("adaptadores Atari 8 bits e Lynx:", "divergências" if errs else "ok (8 bits 26 linhas, Lynx 21 linhas; PENDENTES conferidos)")
+    print("adaptadores Atari 8 bits e Lynx:", "divergências" if errs else "ok (8 bits 26 linhas, Lynx 30 linhas)")
     return 1 if errs else 0
 
 

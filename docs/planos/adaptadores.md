@@ -41,7 +41,7 @@ Regras que valem para todos:
 
 ## Adaptador do ColecoVision para o slot SNES (F-20, D204)
 
-**PCB no repositório:** [`adaptadores/coleco/v1.0/`](../../adaptadores/coleco/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/coleco/v1.0/`](../../adaptadores/coleco/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `Colecovision.cpp` do OSCR (D201) usa o barramento do slot SNES: A0 a A7 em PF, A8 a A14 em PK0 a PK6, D0 a D7 em PC e os quatro seletores de chip em PH3 a PH6 (`/8000` no `/Cart`, `/A000` no `/IRQ`, `/C000` no `/WR`, `/E000` no `/RD`; comentário do próprio núcleo: "CHIP SELECT PINS ... SNES /CS, /IRQ, /WR, /RD"). O adaptador só liga o conector do cartucho ao slot.
 
@@ -87,7 +87,7 @@ Pinos do slot sem uso: os demais. **Tensão: o ColecoVision é 5 V**, o VCC do s
 
 ## Adaptador do Neo Geo Pocket para o slot SNES (F-20, D203)
 
-**PCB no repositório:** [`adaptadores/ngp/v1.0/`](../../adaptadores/ngp/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/ngp/v1.0/`](../../adaptadores/ngp/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `NeoGeoPocket.cpp` do OSCR (D202) usa os mesmos pinos do slot SNES: A0 a A15 em PF e PK, A16 a A20 em PL0 a PL4 (BA0 a BA4 do slot), D0 a D7 em PC, `/CE0` em PH3 (`/Cart`), `/CE1` em PH0 (`/RESET`), `/OE` em PH6 (`/RD`), `/WE` em PH5 (`/WR`) e `PWR` em PH4 (`/IRQ`, entrada com pull-up). **O adaptador é só um cartão que liga o conector do cartucho do NGP a esses pinos do slot.**
 
@@ -157,7 +157,9 @@ Opções (precisa de decisão do usuário):
 
 ## Adaptador do Vectrex para o slot SNES (F-20, D205)
 
-**PCB no repositório:** [`adaptadores/vectrex/v1.0/`](../../adaptadores/vectrex/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/vectrex/v1.0/`](../../adaptadores/vectrex/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** o PCB de sakman55 liga o `/OE` (pino 12 do conector) ao **pino 57 do slot** (CLK1 do Si5351), não ao GND: o achado abaixo se confirma. Com as placas daqui o v1.0 só serve com corte da trilha do dedo 57 e um fio do pino 12 ao GND; a v1.1 faz isso no cobre. O resto bate com a tabela (27 de 27 linhas; +5V nos 1, 2 e 4; GND nos 25, 27 e 28).
 
 O núcleo `Vectrex.cpp` do OSCR usa o barramento do slot SNES: A0 a A7 em PF, A8 a A15 em PK, D0 a D7 em PC, `/CART` em PH3 (`/Cart`, pino 49), `PB6` em PH5 (`/WR`, pino 54, a troca de banco dos cartuchos de 64 KB) e `R/W` em PH6 (`/RD`, pino 23). O adaptador liga o conector de 36 pinos do cartucho a esses pinos.
 
@@ -207,7 +209,7 @@ Falta o desenho do PCB (conector de 36 posições, 2 fileiras, 2,54 mm, chaveame
 
 ## Adaptador do Atari 2600 para o slot SNES (F-20, D206)
 
-**PCB no repositório:** [`adaptadores/a2600/v1.0/`](../../adaptadores/a2600/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/a2600/v1.0/`](../../adaptadores/a2600/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `Atari2600.cpp` do OSCR usa só o barramento de endereços e dados do slot SNES: A0 a A7 em PF, A8 a A12 em PK0 a PK4 e D0 a D7 em PC. **Não há sinal de controle**: o cartucho de 2600 não tem `/CE` nem `/OE` (a ROM é selecionada pelo A12), e o núcleo deixa PH0 a PH6 em nível alto sem ligá-los a nada ("Set Control Pins to Output [UNUSED]"). O adaptador liga o conector de 24 pinos do cartucho a esses pinos.
 
@@ -247,7 +249,7 @@ Falta o desenho do PCB (conector de 24 posições, 2 fileiras, 2,54 mm, chaveame
 
 ## Adaptador do Atari 5200 para o slot SNES (F-20, D209)
 
-**PCB no repositório:** [`adaptadores/a5200/v1.0/`](../../adaptadores/a5200/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/a5200/v1.0/`](../../adaptadores/a5200/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `Atari5200.cpp` do OSCR usa o barramento do slot SNES: A0 a A7 em PF, A8 a A13 em PK0 a PK5 e D0 a D7 em PC, mais dois selects: `/4000` (PH5, ROM em $4000-$7FFF) e `/8000` (PH6, ROM em $8000-$BFFF). Os dois ficam em PH5 e PH6, que no slot SNES são os pinos 54 e 23. O núcleo deixa PH0, PH1, PH3 e PH4 em nível alto sem ligá-los a nada.
 
@@ -290,7 +292,9 @@ Falta o desenho do PCB (conector de 36 posições, 2 fileiras, 2,54 mm, chaveame
 
 ## Adaptador do Atari 7800 para o slot SNES (F-20, D209)
 
-**PCB no repositório:** [`adaptadores/a7800/v1.0/`](../../adaptadores/a7800/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/a7800/v1.0/`](../../adaptadores/a7800/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** o `Atari.7800.Adapter.v0.2` bate com a tabela (27 de 27 linhas, com o `HALT` no pino 26 do slot). O conector tem 18 posições por fileira: os 2 pinos de cada ponta do cartucho ficam depois de uma posição vazia, como o núcleo manda ("USE 36P CONNECTOR"). O `7800.zip` (versão anterior) não liga o `HALT`: serve para os cartuchos que não o usam.
 
 O núcleo `Atari7800.cpp` do OSCR usa o barramento do slot SNES: A0 a A7 em PF, A8 a A15 em PK0 a PK7 e D0 a D7 em PC, mais `R/W` (PH6), `HALT` (PH0) e o relógio `CLK`. Com `clockgen = true` (o caso desta placa) o relógio de 2 MHz vem da saída CLK1 do Si5351, que no slot SNES é o pino 57 ("CPU clock"); sem o Si5351 o núcleo usa PH1 como saída, mas PH1 não chega ao slot, então **o 7800 exige o módulo Si5351 instalado**. `HALT` e `R/W` ficam em PH0 e PH6, pinos 26 e 23 do slot. A escrita de bancos (`writeData` e `bankSwitch`) usa o `R/W` e o `CLK`: o PAL16 do cartucho SuperGame trava o endereço com 8 pulsos de `CLK`.
 
@@ -336,7 +340,9 @@ Falta o desenho do PCB (conector de 32 posições em 2 fileiras de 16, 2,54 mm, 
 
 ## Adaptador do Atari 8 bits (400/800/XL/XE) para o slot SNES (F-20, D210)
 
-**PCB no repositório:** [`adaptadores/a8bit/v1.0/`](../../adaptadores/a8bit/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/a8bit/v1.0/`](../../adaptadores/a8bit/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** bate com a tabela (26 de 26 linhas). O PCB de sakman55 liga o `RD4` (`A`) ao pino 26 do slot (PH0) e o `RD5` (14) ao pino 18 (PH4), como o comentário do núcleo; o núcleo os deixa como entrada e não os lê, então não atrapalha.
 
 O núcleo `Atari8.cpp` do OSCR usa o barramento do slot SNES: A0 a A7 em PF, A8 a A12 em PK0 a PK4 e D0 a D7 em PC, mais os selects `/S4` (PH6, ROM em $8000-$9FFF), `/S5` (PH3, ROM em $A000-$BFFF), `R/W` (PH5) e `/CCTL` (PL0, o bloco de controle $D500 que troca de banco). Conector do cartucho de 30 pinos (15 por lado, pinos `A` a `S` no lado da etiqueta e 1 a 15 no lado de baixo).
 
@@ -385,15 +391,15 @@ Falta o desenho do PCB (conector de 30 posições, 2,54 mm; o do slot direito us
 
 ## Adaptador do Atari Lynx para o slot SNES (F-20, D210)
 
-**PCB no repositório:** [`adaptadores/lynx/v1.0/`](../../adaptadores/lynx/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/lynx/v1.0/`](../../adaptadores/lynx/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `AtariLynx.cpp` do OSCR usa o barramento do slot SNES: A0 a A7 em PF, os bits seguintes do endereço em PK e PL, D0 a D7 em PC, `/OE` (PH6, pino 9 do Arduino) e `/WE` (PH5, pino 8 do Arduino; só a gravação de flash escreve). O `/CE` do cartucho fica no GND (o núcleo diz: "CE is tied low, not accessible"). O cartucho do Lynx não é lido pelo slot de 2,54 mm: o adaptador do OSCR ("SNES-Lynx adapter") liga o conector de cartucho do Lynx (34 posições, quadro no núcleo) ao slot SNES.
 
-### Fonte (conferida) e o que ficou PENDENTE
+### Fonte (conferida) e os bits do bloco pelo PCB (D288)
 
-Pinagem do cartucho: o quadro no começo de `firmware/oscr/src/cores/AtariLynx.cpp` (34 pinos). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_atari8_lynx.py` confere o quadro, o `pinmap` e as portas que o núcleo escreve. Não vi desenho de adaptador do OSCR para o Lynx.
+Pinagem do cartucho: o quadro no começo de `firmware/oscr/src/cores/AtariLynx.cpp` (34 pinos). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_atari8_lynx.py` confere o quadro, o `pinmap` e as portas que o núcleo escreve. O desenho é o de partlyhuman (`adaptadores/lynx/v1.0/`, CC BY 4.0), conferido contra os gerbers com `tools/adaptador_conferencia.py` (D288).
 
-**Só entram na tabela os sinais cuja ligação o núcleo confirma.** `setAddr` faz `PORTF = addr`, `PORTK = addr >> 8` e `PORTL = (addr >> 16) & 0xF`, e o comentário do núcleo diz "A11 doesn't exist" e "AUDIN connected to L3". Os bits 11 a 18 do endereço do núcleo são o **número do bloco** (256 blocos), e o quadro do cartucho nomeia as linhas de bloco `A12` a `A19`: **qual linha do cartucho recebe qual bit** (PK3 a PK7 e PL0 a PL3) e se `A19` (pino 22) e `AUDIN` (pino 32) vão ambos a PL3 não está no código, e eu não inventei: ficam PENDENTES até conferir com um adaptador do OSCR ou com o usuário.
+**Só entram na tabela os sinais cuja ligação o núcleo confirma.** `setAddr` faz `PORTF = addr`, `PORTK = addr >> 8` e `PORTL = (addr >> 16) & 0xF`, e o comentário do núcleo diz "A11 doesn't exist" e "AUDIN connected to L3". Os bits 11 a 18 do endereço do núcleo são o **número do bloco** (256 blocos), e o quadro do cartucho nomeia as linhas de bloco `A12` a `A19`: **qual linha do cartucho recebe qual bit** (PK3 a PK7 e PL0 a PL3) e se `A19` (pino 22) e `AUDIN` (pino 32) vão ambos a PL3 não está no código, e eu não inventei: ficaram em aberto até a conferência do PCB de partlyhuman (D288), que liga os bits em ordem, A12 ao PK3 até A19 ao PL2, e `AUDIN` ao PL3, como diz o comentário do núcleo.
 
 | Sinal | Pino do slot SNES | Porta AVR | Pino do conector |
 |---|---|---|---|
@@ -408,6 +414,14 @@ Pinagem do cartucho: o quadro no começo de `firmware/oscr/src/cores/AtariLynx.c
 | A8 | 9 | PK0 | 28 |
 | A9 | 8 | PK1 | 29 |
 | A10 | 7 | PK2 | 30 |
+| A12 | 6 | PK3 | 26 |
+| A13 | 37 | PK4 | 25 |
+| A14 | 38 | PK5 | 24 |
+| A15 | 39 | PK6 | 23 |
+| A16 | 40 | PK7 | 19 |
+| A17 | 41 | PL0 | 20 |
+| A18 | 42 | PL1 | 21 |
+| A19 | 43 | PL2 | 22 |
 | D0 | 19 | PC0 | 7 |
 | D1 | 20 | PC1 | 5 |
 | D2 | 21 | PC2 | 3 |
@@ -418,14 +432,17 @@ Pinagem do cartucho: o quadro no começo de `firmware/oscr/src/cores/AtariLynx.c
 | D7 | 53 | PC7 | 9 |
 | /OE | 23 | PH6 | 10 |
 | /WE | 54 | PH5 | 27 |
+| AUDIN | 44 | PL3 | 32 |
 
-PENDENTES (não ligados até confirmar): `A12` a `A19` (pinos 26, 25, 24, 23, 19, 20, 21 e 22 do conector) e `AUDIN` (32). Pinos fixos: GND no 1 (slot 5 e 36); `VCC` nos 31 e 33 e `SWVCC` no 34 (slot 27 e 58, 5 V fixo; **sem problema de tensão**, mas o que o `SWVCC` pede não está no código). **Sem os bits altos o adaptador só enxerga os 2 KB do primeiro bloco: não serve para ler cartucho** até resolver os PENDENTES.
+Pinos fixos: GND no 1 (slot 5 e 36); `VCC` nos 31 e 33 (slot 27 e 58, 5 V fixo; **sem problema de tensão**). O `SWVCC` (34) **fica sem ligação no PCB de partlyhuman** (D288); o que ele pede não está no código do núcleo, e a bancada dirá se algum cartucho precisa dele no VCC.
 
 <a id="adaptador-jaguar"></a>
 
 ## Adaptador do Atari Jaguar para o slot SNES (F-20, D211; SER no PJ0, D281)
 
-**PCB no repositório:** [`adaptadores/jaguar/v1.0/`](../../adaptadores/jaguar/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/jaguar/v1.0/`](../../adaptadores/jaguar/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** o PCB de Cephiros (três 74HC595 em SOIC-16, as duas ROMs e a EEPROM no conector do cartucho) bate com a tabela em 14 dos 15 sinais. **O `SER` (pino 14 do primeiro 74HC595) vai ao pino 31 do slot SNES**, que não tem ligação nas placas daqui (nem no HW5; `pinmap.md`), e a dois pads THT de 1,5 mm (fio para o PE3); **o pino 4 do slot fica sem ligação**. Com o v1.0: um fio de um desses pads ao dedo 4. A v1.1 leva o `SER` ao dedo 4 no cobre (D281).
 
 O núcleo `AtariJaguar.cpp` do OSCR lê 32 bits por vez e **gera o endereço com 74HC595 em cascata** (3 bytes deslocados por `shiftOutFAST`), então o adaptador do Jaguar leva os dois chips de ROM (U1 nos bits 0 a 15 e U2 nos bits 16 a 31 do dado) e os registradores de deslocamento. A leitura de ROM está no firmware (D211). Nenhum slot da placa tinha todos os pinos que o núcleo usa; **o fork tirou o `SER` do PE3 e o pôs no PJ0, pino 4 do slot SNES** (D281, decisão do usuário: só firmware, sem mudar as placas).
 
@@ -461,7 +478,7 @@ Ainda falta, para desenhar o adaptador: a pinagem do conector do cartucho do Jag
 
 ## Adaptador do Emerson Arcadia 2001 para o slot SNES (F-20, D215)
 
-**PCB no repositório:** [`adaptadores/arcadia/v1.0/`](../../adaptadores/arcadia/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/arcadia/v1.0/`](../../adaptadores/arcadia/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `Arcadia2001.cpp` do OSCR usa o barramento do slot SNES só para leitura: A0 a A7 em PF, A8 a A13 em PK (A14 e A15 ficam sem uso), D0 a D7 em PC. Os pinos de controle (`PH0`, `PH1`, `PH3` a `PH6`) e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**; os endereços A16 a A23 (PL) e os dados PA ficam sem ligação. O cartucho é de 5 V (o slot SNES é 5 V fixo em todas as placas), então não há problema de tensão. O adaptador não foi desenhado: falta o PCB (conector de 30 posições, 2 fileiras, 2,54 mm, chaveamento a confirmar).
 
@@ -505,7 +522,7 @@ Pinos fixos do conector: +5V no 4 (slot 27 e 58, 5 V fixo), GND nos 2, 25 e 27 (
 
 ## Adaptador do RCA Studio II para o slot SNES (F-20, D216)
 
-**PCB no repositório:** [`adaptadores/rca2/v1.0/`](../../adaptadores/rca2/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/rca2/v1.0/`](../../adaptadores/rca2/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `RCAStudio2.cpp` do OSCR usa o barramento do slot SNES só para leitura. O Studio II tem 8 linhas de endereço multiplexadas: o núcleo põe o byte alto de A8 a A15 em PF (PORTF), trava com **TPA** (PH6), e depois põe o byte baixo (A0 a A7) em PF; os dados D0 a D7 entram por PC. O **/MRD** (PH3) abre a leitura. O resto dos pinos de controle (`PH0`, `PH1`, `PH4`, `PH5`) e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**; PK, PL e PA ficam sem ligação. O cartucho é de 5 V (o slot SNES é 5 V fixo em todas as placas). O adaptador não foi desenhado: falta o PCB (conector de 22 posições, 3,96 mm, chaveamento a confirmar).
 
@@ -546,7 +563,7 @@ Pinos fixos do conector: +5V no 15 (slot 27 e 58, 5 V fixo), GND no 7 (slot 5 e 
 
 ## Adaptador do Tomy Pyuuta para o slot SNES (F-20, D217)
 
-**PCB no repositório:** [`adaptadores/pyuuta/v1.0/`](../../adaptadores/pyuuta/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/pyuuta/v1.0/`](../../adaptadores/pyuuta/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `TomyPyuuta.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço de 16 bits sai por PF (A0 a A7 do slot, byte baixo) e PK (A8 a A15, byte alto); os dados D0 a D7 entram por PC. **/DBIN** (PH4) abre a leitura e **/CS0** (PH3) e **/CS1** (PH6) escolhem a janela: /CS0 em `$8000-$BFFF` (8 e 16 KB), /CS1 em `$4000-$7FFF` (os 16 KB a mais dos cartuchos de 32 KB, jogos 3D). O `/RESET` (PH0) é levado a nível alto pelo núcleo. O resto dos pinos de controle (`PH1`, `PH5`) e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**; PL e PA ficam sem ligação. O cartucho é de 5 V (o slot SNES é 5 V fixo em todas as placas). O adaptador não foi desenhado: falta o PCB (conector de 36 posições, 2,54 mm, duas fileiras, chaveamento a confirmar).
 
@@ -601,7 +618,9 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58, 5 V fixo), GND no 1 e no 2 (sl
 
 ## Adaptador do Watara Supervision para o slot SNES (F-20, D218)
 
-**PCB no repositório:** [`adaptadores/supervision/v1.0/`](../../adaptadores/supervision/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/supervision/v1.0/`](../../adaptadores/supervision/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** bate com a tabela (27 de 27 linhas). O PCB de sakman55 também liga os pinos de link **L0 (20), L1 (24), L2 (23) e L3 (19)** aos pinos **42, 43, 44 e 45 do slot (PL1 a PL4)**, os bits 17 a 20 do endereço do núcleo: é a ligação da variante MAGNUM, que a nota abaixo deixa em aberto para os cartuchos de 512 KB. O VCC (40) vai direto ao 5 V do slot: precisa do regulador de 3,3 V.
 
 O núcleo `Supervision.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço sai por PF (A0 a A7), PK (A8 a A15) e PL (`addr >> 16`, o A16 em PL0); os dados D0 a D7 entram por PC. **/RD** (PH6) fica baixo durante a leitura e **/WR** (PH5) fica alto o tempo todo. Os outros pinos de controle (`PH0`, `PH1`, `PH3`, `PH4`) e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**. O adaptador não foi desenhado: falta o PCB (conector de 40 posições, 2,5 mm, duas fileiras, chaveamento a confirmar).
 
@@ -655,7 +674,7 @@ Pinos fixos do conector: VCC no 40 (3,3 V do LDO do adaptador, ver acima), GND n
 
 ## Adaptador do Casio PV-1000 para o slot SNES (F-20, D219)
 
-**PCB no repositório:** [`adaptadores/pv1000/v1.0/`](../../adaptadores/pv1000/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/pv1000/v1.0/`](../../adaptadores/pv1000/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `CasioPV1000.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço de 16 bits sai por PF (A0 a A7, byte baixo) e PK (A8 a A15, byte alto); os dados D0 a D7 entram por PC, sem inversão de bits (ordem normal). **/RD** (PH6) abre a leitura e **/CS1** (PH4) ou **/CS2** (PH3) escolhem a ROM: /CS1 para o cartucho de 8 KB, /CS2 para o de 16 KB (o `readROM` baixa um deles por vez e lê `$0000` em diante). **/WR** (PH5) fica alto o tempo todo. `PH0` e `PH1` (também altos) e `TIME` (PJ0) **não chegam ao cartucho**; PL e PA ficam sem ligação. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de 36 posições em duas fileiras de 18, 2,54 mm; o quadro do núcleo chama de "36P 2.54mm pitch").
 
@@ -707,7 +726,7 @@ Pinos fixos do conector: +5V em B01 e B18 (slot 27 e 58, 5 V fixo), GND em A01 e
 
 ## Adaptador do Bally Astrocade para o slot SNES (F-20, D223)
 
-**PCB no repositório:** [`adaptadores/astrocade/v1.0/`](../../adaptadores/astrocade/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/astrocade/v1.0/`](../../adaptadores/astrocade/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `BallyAstrocade.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço sai por PF (A0 a A7) e PK (A8 a A12; o núcleo escreve o byte alto inteiro em PK, mas A13 a A15 ficam sempre em 0 e não chegam ao cartucho); os dados D0 a D7 entram por PC, em ordem normal. **/ENABLE** (PH3) abre a leitura: o `readData` do núcleo o baixa, espera 5 NOP, lê PC e o sobe. `PH0`, `PH1`, `PH4`, `PH5`, `PH6` e `TIME` (PJ0) ficam altos e **não chegam ao cartucho**; PL e PA ficam sem ligação. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de 26 posições numa fileira, 2,54 mm segundo o quadro do núcleo, "26P 2.54mm pitch connector").
 
@@ -753,7 +772,7 @@ Pinos fixos do conector: +5V no 25 (slot 27 e 58, 5 V fixo), GND no 1, no 13 e n
 
 ## Adaptador do Fairchild Channel F para o slot SNES (F-20, D224)
 
-**PCB no repositório:** [`adaptadores/channelf/v1.0/`](../../adaptadores/channelf/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/channelf/v1.0/`](../../adaptadores/channelf/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O cartucho do Channel F **não tem barramento de endereço**: o F8 (CPU do console) pede cada byte por um código ROMC de 5 bits e o chip de memória do cartucho (3851 PSU ou equivalente) guarda o contador de programa por dentro. O núcleo `ChannelF.cpp` do OSCR imita o console: o código ROMC sai por **PF0 a PF4** (ROMC0 a ROMC4, nos pinos A0 a A4 do slot SNES), o relógio **PHI** por PH3 (pino /CS do slot), **WRITE** por PH5 (/WR) e os dados D0 a D7 entram por PC, em ordem normal. **/INTREQ** (PH4, pino /IRQ do slot) fica alto. A leitura é `setROMC(8)` (zera o PC0), `setREAD` e `readData` em sequência; o `readROM` procura o cabeçalho (`$55` seguido de `$08`, `$2B`, `$AA` ou `$BB`) em até `$4800` leituras e grava daí. `PH0`, `PH1`, `PH6` e `TIME` (PJ0) ficam altos e **não chegam ao cartucho**; PK, PL e PA ficam sem ligação. O adaptador não foi desenhado: falta o PCB (conector de 22 contatos, 2,54 mm, numa largura de 27 posições segundo o quadro do núcleo, "22P (27P Width) 2.54mm pitch connector").
 
@@ -795,7 +814,7 @@ Pinos fixos do conector: VDD (+5V) no 19 e no 20 (slot 27 e 58, 5 V fixo), GND n
 
 ## Adaptador do Magnavox Odyssey 2 / Philips Videopac para o slot SNES (F-20, D226)
 
-**PCB no repositório:** [`adaptadores/odyssey2/v1.0/`](../../adaptadores/odyssey2/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/odyssey2/v1.0/`](../../adaptadores/odyssey2/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `Odyssey2.cpp` do OSCR usa o barramento do slot SNES. O endereço sai por PF (A0 a A7) e PK (A8 a A13); os dados D0 a D7 entram por PC, em ordem normal. **/PSEN** (PH6) abre a leitura: o `readData` do núcleo o baixa, espera 5 NOP, lê PC e o sobe. **CS3** (PH3) fica baixo o tempo todo; **T0** (PH0) fica alto. A troca de banco dos cartuchos de 12 e 16 KB (Videopac+) é uma escrita do número do banco (invertido) no endereço `$80` com **/CS1** (PH4) e **/WR** (PH5) baixos (`bankSwitch` do núcleo). `PH1` e `TIME` (PJ0) ficam altos e **não chegam ao cartucho**; PA e PL ficam sem ligação. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de 30 posições em duas fileiras de 15, 3,96 mm segundo o quadro do núcleo, "30P 3.96mm pitch connector").
 
@@ -849,7 +868,9 @@ Pinos fixos do conector: +5V no D (slot 27 e 58, 5 V fixo), GND no B e no C (slo
 
 ## Adaptador do Pokémon Mini para o slot SNES (F-20, D227)
 
-**PCB no repositório:** [`adaptadores/pokemini/v1.0/`](../../adaptadores/pokemini/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/pokemini/v1.0/`](../../adaptadores/pokemini/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** bate com a tabela (24 de 24 linhas). O conector do console tem 33 posições em uma fileira, com as duas faces do cartucho alternadas; a posição sem número do quadro do núcleo (`--`, entre A7 e A8) é um pad sem ligação. O VCC (A1, A7, B1) vai direto ao 5 V do slot: precisa do regulador de 3,3 V.
 
 O núcleo `PokemonMini.cpp` do OSCR usa o barramento do slot SNES só para leitura. O cartucho tem o endereço **multiplexado e travado no próprio cartucho**: o `readData` do núcleo põe A10 a A17 em PF e A18 a A20 em PK0 a PK2 e dá um pulso em **HALE** (PH0); depois põe A0 a A7 em PF e A8 e A9 em PK0 e PK1 e sobe **LALE** (PH4). Com LALE alto, sobe **OE** (PH6), espera 5 NOP, lê D0 a D7 em PC e desce OE e LALE. **CS** (PH3) fica alto o tempo todo (os sinais de controle do cartucho são ativos em nível alto); **WE** (PH5) fica baixo. `PH1`, `TIME` (PJ0), PA e PL vão a nível alto e **não chegam ao cartucho**. A leitura tem sempre 512 KB (o núcleo: "ALL ROMS ARE 512K"). O adaptador não foi desenhado: falta o PCB.
 
@@ -903,7 +924,7 @@ Pinos fixos do conector: VCC no B1, no A1 e no A7 (3,3 V do LDO do adaptador, ve
 
 ## Adaptador do V.Smile para o slot SNES (F-20, D228)
 
-**PCB no repositório:** [`adaptadores/vsmile/v1.0/`](../../adaptadores/vsmile/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/vsmile/v1.0/`](../../adaptadores/vsmile/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `VSmile.cpp` do OSCR usa o barramento do slot SNES só para leitura, em palavras de 16 bits. O `read_rom_word` do núcleo põe o endereço de palavra em PF (A1 a A8), PK (A9 a A16) e PL0 a PL5 (A17 a A22), espera 1 µs, sobe **CSB2** (PH4), desce **CSB1** (PH6) e **OE** (PH3), lê D0 a D7 em PC e D8 a D15 em PA e sobe OE e CSB1. O segundo chip dos cartuchos de 6 MB é lido com CSB2 baixo e CSB1 alto (`read_rom2_word`); o segundo chip dos V.Motion de 16 MB, com CSB1 e CSB2 baixos (`read_rom3_word`). Os sinais de controle são ativos em nível baixo. O `cartOn` põe PH3, PH4 e PH6 como saída e os outros bits de PH como entrada com pull-up; PL6 e PL7 também ficam como entrada. O tamanho vem sempre do PC: 4, 6, 8 ou 16 MB (tabela `romSizes` do núcleo). O adaptador não foi desenhado: falta o PCB.
 
@@ -1043,7 +1064,9 @@ Sem ligação: RSV (5 e 16), /WAIT (7, saída do cartucho que o núcleo não lê
 
 ## Adaptador do TRS-80 Color Computer para o slot SNES (F-20, D248)
 
-**PCB no repositório:** [`adaptadores/trs80/v1.0/`](../../adaptadores/trs80/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/trs80/v1.0/`](../../adaptadores/trs80/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** o PCB de sakman55 liga o `E` (pino 6 do conector) ao **pino 57 do slot** (CLK1 do Si5351), não ao +5V que a nota abaixo pede. A leitura de ROM não usa o `E`; os cartuchos com banco (Predator, RoboCop) precisam dele alto: com o v1.0, corte da trilha do dedo 57 e fio do pino 6 ao +5V; a v1.1 faz isso no cobre. O resto bate com a tabela (28 de 28 linhas).
 
 O núcleo `TRS80.cpp` do OSCR usa o barramento do slot SNES só para leitura (mais uma escrita de troca de banco). O endereço de 16 bits sai por PF (A0 a A7) e PK (A8 a A15); os dados D0 a D7 entram por PC, em ordem normal. **/CTS** (PH3) seleciona a ROM em `$C000-$FFFF`: o `readData` do núcleo o baixa, espera 5 NOP, lê PC e o sobe. **/SCS** (PH4) dá o segundo chip do Mind-Roll (32 KB, lido em `$8000`) e, com **R/W** (PH5) baixo, a escrita do número do banco em `$FF40` no Predator (64 KB) e no RoboCop (128 KB): o latch 74LS175 do cartucho trava D0 a D3. O `readROM` pulsa **/RESET** (PH0) por 100 ms antes de ler (o /RESET zera o latch). `PH6`, `TIME` (PJ0), PL e PA ficam altos e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de borda de 40 posições, 2,54 mm, duas faces: ímpares em cima, pares embaixo).
 
@@ -1096,7 +1119,9 @@ Pinos fixos do conector: +5V no 9 (slot 27 e 58, 5 V fixo), GND no 33 e no 34 (s
 
 ## Adaptador do Commodore VIC-20 para o slot SNES (F-20, D256)
 
-**PCB no repositório:** [`adaptadores/vic20/v1.0/`](../../adaptadores/vic20/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/vic20/v1.0/`](../../adaptadores/vic20/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** bate com a tabela (26 de 26 linhas). O PCB de sakman55 também liga o `/RESET` (`X`) ao pino 26 do slot (PH0), que o núcleo deixa em nível alto: o cartucho fica fora do reset, sem efeito na leitura.
 
 O núcleo `VIC20.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço sai por PF (A0 a A7) e PK0 a PK5 (A8 a A13; o VIC-20 só usa 14 bits); os dados D0 a D7 entram por PC, em ordem normal. Cada bloco de 8 KB do mapa de memória tem o seu seletor, e o `readROM` do núcleo baixa só o do bloco que está lendo: **/BLK1** (PH3, `$2000-$3FFF`), **/BLK2** (PH4, `$4000-$5FFF`), **/BLK3** (PH5, `$6000-$7FFF`) e **/BLK5** (PH6, `$A000-$BFFF`). O `readData` do núcleo põe o endereço, espera 5 NOP e lê PC. `/RESET` do slot (PH0), PH1, `TIME` (PJ0), PL (A16 a A23) e PA ficam altos e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O adaptador não foi desenhado: falta o PCB (conector de borda de 44 posições, passo de 3,96 mm, duas faces: 1 a 22 na frente, A a Z atrás, sem G, I, O e Q).
 
@@ -1203,7 +1228,7 @@ Pinos fixos do conector: +5V no 2 e no 3 (slot 27 e 58, 5 V fixo), GND no 1, no 
 
 ## Adaptador do Bandai Little Jammer para o slot SNES (F-20, D263)
 
-**PCB no repositório:** [`adaptadores/jammer/v1.0/`](../../adaptadores/jammer/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/jammer/v1.0/`](../../adaptadores/jammer/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `LittleJammer.cpp` do OSCR lê a ROM por endereçamento direto, sem troca de banco: o endereço de byte sai por PF (A-1 a A6), PK (A7 a A14) e PL (A15 a A20), ou seja, as linhas A0 a A21 do slot SNES; os dados D0 a D7 entram por PC. O `readData` põe o endereço, baixa **/CE** (PH3) e **/OE** (PH6), lê PC e sobe os dois. **/RESET** (PH0) e **/WE** (PH5) ficam altos o tempo todo (o núcleo não grava). `PH1`, `PH4`, `TIME` (PJ0), PL6, PL7 e PA ficam altos e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo em todas as placas, sem regulador no adaptador). O tamanho vem sempre do PC: 1, 2 ou 4 MB (a base `database/oscr/json/lj.json` traz o índice de cada jogo; o pino 23, A20, só importa nos de 4 MB). O adaptador não foi desenhado aqui: o da comunidade do OSCR (`jammer` em `docs/historico/pesquisa-comunidade.md`) entra na F-21.
 
@@ -1440,7 +1465,9 @@ Pinos fixos: +5V na posição 1 (slot 27 e 58, 5 V fixo); GND na 21 (slot 5 e 36
 
 ## Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)
 
-**PCB no repositório:** [`adaptadores/ws/v1.0/`](../../adaptadores/ws/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/ws/v1.0/`](../../adaptadores/ws/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+
+**Conferência (D288):** bate com a tabela em 43 das 44 linhas. O `CLK` (C47) não vai direto a um dedo: passa por um jumper de solda de 3 pads, com o pino 1 do slot (CLK0 do Si5351) de um lado e o **pino 33 (PE5)** do outro. **Fechar o jumper do lado do pino 33** (o fork usa o PE5, D268); do lado do pino 1 o cartucho recebe o relógio do Si5351. O VDD (C24, C25) vai direto ao 5 V do slot, como a nota abaixo diz: precisa do regulador de 3,3 V.
 
 O núcleo `WonderSwan.cpp` do OSCR (WonderSwan, WonderSwan Color e Benesse Pocket Challenge V2) usa o barramento do slot SNES com **dados de 16 bits**: o endereço de byte sai por PF (A-1 a A6), PK (A7 a A14) e PL0 a PL3 (A15 a A18), D0 a D7 entram por PC e **D8 a D15 por PA** (as linhas PA0 a PA7 do slot, que no SNES são o barramento B). Os controles: **/RST** no PH0, **/CART** no PH3, **/MMC** no PH4 (acesso às portas do MMC, com /CART baixo junto), **/WE** no PH5, **/OE** no PH6, **CLK** no PE5 (o núcleo gera os 384 kHz do console em software, `pulseCLK`), **/IO** no PE4 (entrada com pull-up; o MMC de 2003 responde nele durante o destrave) e **INT** no PG5 (entrada com pull-up, alarme do relógio). PL4 a PL7 saem do `cartOn` como saídas (em nível baixo, pelo `PORTL = (addr >> 16) & 0x0F`) e **não chegam ao cartucho**. O cartucho tem MMC: o `cartOn` faz o destrave do MMC2003 e confere o cabeçalho do fim da ROM antes de qualquer leitura; a ROM é lida em bancos de 64 KB pela porta `$C2`, a SRAM em bancos de 64 KB pela porta `$C1` (8 bits, em D0 a D7) e a EEPROM serial pelas portas `$C4` a `$C8` do MMC.
 
@@ -1515,7 +1542,7 @@ Pinos fixos do conector: VDD (3,3 V do LDO do adaptador, ver acima) no C24 e no 
 
 ## Adaptador do Benesse Pocket Challenge W para o slot SNES (F-20, D269)
 
-**PCB no repositório:** [`adaptadores/pcw/v1.0/`](../../adaptadores/pcw/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/pcw/v1.0/`](../../adaptadores/pcw/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `PocketChallengeW.cpp` do OSCR usa o barramento do slot SNES com o **endereço baixo multiplexado**: o `read_rom_byte` põe A16 a A21 em PL0 a PL5 e A8 a A15 em PK, põe A0 a A7 em PC com **LE** (PH0) alto e baixa o LE (o HC573 do cartucho trava o byte baixo); depois baixa **OE** (PH6), solta PC como entrada com pull-up, espera 5 µs e lê D0 a D7 em PC. As entradas **1A** (PH3) e **1B** (PH4) vão à porta NAND 7W00F do cartucho: as duas altas = ROM; 1A baixo = SRAM (LH5164A); 1B baixo = RAM interna e I/O da CPU, onde o multi-pack troca o banco (escrita em $FFFF). **WE** (PH5) grava a SRAM e o registrador de banco. `PH1` e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**; PL6, PL7 e PA também não. O cartucho é de 5 V (`setVoltage(k5V)`; o slot SNES é 5 V fixo, sem regulador no adaptador). O tamanho o núcleo acha sozinho: o `check_multi` lê os valores de troca de banco em $3FFA a $3FFF (multi-pack de etiqueta amarela, 2 ou 4 MB) e o `detect_rom_size` procura o espelho em 1 ou 2 MB (single-pack de 1, 2 ou 4 MB).
 
@@ -1688,7 +1715,7 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58); GND no 2 e no 35 e Vss no 33 
 
 ## Adaptador do Casio Loopy para o slot SNES (F-20, D274)
 
-**PCB no repositório:** [`adaptadores/loopy/v1.0/`](../../adaptadores/loopy/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferência contra os gerbers pendente; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/loopy/v1.0/`](../../adaptadores/loopy/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; entra nos headers do HW5, sem conferência pino a pino; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
 O núcleo `CasioLoopy.cpp` do OSCR lê o cartucho de 90 pinos (2,1 mm) num barramento de 16 bits: endereço A0 a A21 espalhado por PK, PA, PC e PL0 a PL3 (`setAddress`), dados D0 a D15 por PK0, PA0, PF, PE4, PE5, PJ0, PJ1, PG5 e mais dois pinos (`getWord`), e os controles **ROMCE** (PL7), **OE** (PL6), **RAMWE** (PH3), **RAMCS1** (PH4) e **RESET** (PF7). A SRAM de save usa o byte baixo (D0 a D7, `readByte` e `writeByte`). O cartucho é de 5 V (`setVoltage(k5V)`). Os dados ficam em big-endian no arquivo, como no cartucho.
 
