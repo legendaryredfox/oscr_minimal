@@ -47,7 +47,7 @@ def cmd_flash_id(args) -> int:
         t.close()
     if args.bus == "md":
         known = r["status"] == 0
-        label = RI.FLASHPROG_LABEL["md"]
+        label = tr("fp.label.md")
         if known:
             emit(args, {"ok": True, "known": True, "ids": r["name"], "chip": r["name"].rsplit(" ", 1)[0], "size": r["rom_size"], "status": 0},
                  [tr("fid.md_known", label=label, name=r["name"], kb=r["rom_size"] // 1024)])
@@ -59,7 +59,7 @@ def cmd_flash_id(args) -> int:
     legend = tr("fid.legend") if "=" in r["name"] else ""
     ok = r["status"] == 0
     cands = flashdb.candidates(r["name"], args.bus) if ok and args.bus != "eprom" else []
-    lines = [tr("fid.line", label=RI.FLASHPROG_LABEL[args.bus], ids=r["name"], legend=legend) if ok else tr("fid.none", label=RI.FLASHPROG_LABEL[args.bus])]
+    lines = [tr("fid.line", label=tr(f"fp.label.{args.bus}"), ids=r["name"], legend=legend) if ok else tr("fid.none", label=tr(f"fp.label.{args.bus}"))]
     if ok and args.bus != "eprom":
         for cd in cands:
             lines.append(tr("fid.cand", name=cd["name"], type=cd["type"], kb=cd["size"] // 1024, volt=cd["voltage"],
@@ -105,7 +105,7 @@ def cmd_flash_erase(args) -> int:
     if not args.yes:
         if not sys.stdin.isatty():
             raise CliError("refused", tr("refused.erase"), EXIT_REFUSED, tr("refused.repeat"))
-        ans = input(tr("flash.erase_ask", chip=RI.FLASHPROG_LABEL[args.bus], kb=job.prg_kb))
+        ans = input(tr("flash.erase_ask", chip=tr(f"fp.label.{args.bus}"), kb=job.prg_kb))
         if ans.strip().lower() not in ("s", "sim", "y", "yes", "да", "д", "是", "是的"):
             print(tr("cancelled"))
             return 1
@@ -125,7 +125,7 @@ def cmd_flash_write(args) -> int:
         job = RI.split_flashprog(Path(args.input).read_bytes(), args.bus, args.flash_kb, args.flash_type, args.sector_kb, args.buffer)
     except ValueError as e:
         raise CliError("bad_rom", str(e), EXIT_USAGE) from e
-    what = tr("flash.write_what", chip=RI.FLASHPROG_LABEL[args.bus], n=len(job.rom), kb=job.prg_kb)
+    what = tr("flash.write_what", chip=tr(f"fp.label.{args.bus}"), n=len(job.rom), kb=job.prg_kb)
     if not args.yes:
         if not sys.stdin.isatty():
             raise CliError("refused", tr("refused.write"), EXIT_REFUSED, tr("refused.repeat"))

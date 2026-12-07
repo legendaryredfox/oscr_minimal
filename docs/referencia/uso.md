@@ -81,7 +81,7 @@ dumper flash-blank --bus 8 --flash-kb 512 --flash-type 29f032
 dumper flash-write --bus 8 --flash-kb 512 --flash-type 29f032 -i jogo.bin --yes
 ```
 
-O tipo do flash de 8 bits você informa (o OSCR achava no cartão SD pelo ID); **tipo errado pode gravar errado**. A EPROM não se apaga e precisa estar em branco para gravar. Na GUI, escolha o sistema "FLASH".
+O tipo do flash de 8 bits você informa (o OSCR achava no cartão SD pelo ID); **tipo errado pode gravar errado**. A EPROM não se apaga e precisa estar em branco para gravar. Na GUI, escolha o sistema "FLASH"; o botão "Ler ID" mostra as mesmas linhas do `flash-id` (IDs, legenda das rotinas e chips candidatos da tabela do OSCR, com as opções da CLI que correspondem aos campos tipo, tamanho, setor e buffer).
 
 ### 2.7 Usar vários sistemas na mesma sessão
 Troque o sistema na lista; para trocar de **cartucho** desligue o USB (seção 1). SNES, NES e Famicom usam 5 V; GBA 3,3 V. Nunca com dois cartuchos nos slots.

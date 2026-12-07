@@ -28,33 +28,9 @@ internal fun cmdFlashId(io: CliIo, a: Args): Int {
     val job = fpJob(a, detect = true); val bus = fpBus(a)
     val c = connect(io, a)
     val r = try { fpNeed(c); c.client.detect(fpSys(a), job.chip, job.prgKb, job.chrWord) } finally { c.transport.close() }
-    if (bus == "md") {                                    // flash do cartucho de Mega Drive: nome e capacidade pela tabela do firmware
-        val known = r.status == 0
-        val cfi = !known && r.name.startsWith("CFI ")
-        emit(io, a, Json.obj("ok" to known, "known" to known, "ids" to r.name, "chip" to (if (known) r.name.substringBeforeLast(' ') else null), "size" to (if (known || cfi) r.romSize else 0L), "cfi" to cfi, "status" to r.status),
-            listOf(if (known) Msg.t("fid.md_known", "label" to FlashProg.LABEL.getValue(bus), "name" to r.name, "kb" to r.romSize / 1024)
-                else Msg.t("fid.md_unknown", "label" to FlashProg.LABEL.getValue(bus), "ids" to r.name) +
-                    (if (cfi) Msg.t("fid.md_cfi", "kb" to r.romSize / 1024) else "") + Msg.t("fid.nothing_written")))
-        return if (known) EXIT_OK else EXIT_ERROR
-    }
-    val ok = r.status == 0
-    val legend = if ('=' in r.name) Msg.t("fid.legend") else ""
-    val cands = if (ok && bus != "eprom") FlashChips.candidates(r.name, bus) else emptyList()
-    val lines = ArrayList<String>()
-    lines += if (ok) Msg.t("fid.line", "label" to FlashProg.LABEL.getValue(bus), "ids" to r.name, "legend" to legend) else Msg.t("fid.none", "label" to FlashProg.LABEL.getValue(bus))
-    if (ok && bus != "eprom") {
-        val given = fpInt(a, "flash-kb")
-        for (cd in cands) {
-            lines += Msg.t("fid.cand", "name" to cd.name, "type" to cd.type, "kb" to cd.size / 1024, "volt" to cd.voltage,
-                "routine" to (if (cd.routine.isNotEmpty()) Msg.t("fid.cand_routine", "r" to cd.routine) else ""), "opts" to FlashChips.commandHint(cd, bus))
-            if (given != null && given.toLong() != cd.size / 1024) lines += Msg.t("fid.cand_size", "given" to given, "table" to cd.size / 1024, "name" to cd.name)
-        }
-        lines += if (cands.isNotEmpty()) Msg.t("fid.cand_note") else Msg.t("fid.cand_none")
-    }
-    val candJson = cands.map { Json.obj("routine" to it.routine, "id" to it.id, "name" to it.name, "type" to it.type, "flash_type" to it.flashType, "size" to it.size,
-        "sector_kb" to it.sectorKb, "buffer" to it.buffer, "voltage" to it.voltage) }
-    emit(io, a, Json.obj("ok" to ok, "ids" to r.name, "size" to r.romSize, "status" to r.status, "candidates" to candJson), lines)
-    return if (ok) EXIT_OK else EXIT_NO_CART
+    val rep = FlashIdReport.of(r, bus, fpInt(a, "flash-kb"))
+    emit(io, a, rep.json, rep.lines)
+    return rep.exit
 }
 
 internal fun cmdFlashRead(io: CliIo, a: Args): Int {
@@ -81,7 +57,7 @@ internal fun cmdFlashErase(io: CliIo, a: Args): Int {
     val job = fpJob(a, needType = bus == "8" || bus == "plcc32")
     if ("yes" !in a.flags) {
         if (!io.interactive) throw CliError("refused", Msg.t("refused.erase"), EXIT_REFUSED, Msg.t("refused.repeat"))
-        io.err(Msg.t("flash.erase_ask", "chip" to FlashProg.LABEL.getValue(bus), "kb" to job.prgKb))
+        io.err(Msg.t("flash.erase_ask", "chip" to FlashIdReport.label(bus), "kb" to job.prgKb))
         if (io.readLine()?.trim()?.lowercase() !in setOf("y", "yes", "s", "sim", "да", "д", "是", "是的")) { io.out(Msg.t("cancelled")); return EXIT_ERROR }
     }
     val c = connect(io, a)
@@ -94,7 +70,7 @@ internal fun cmdFlashWrite(io: CliIo, a: Args): Int {
     val input = a.opts["input"] ?: throw CliError("usage", Msg.t("args.needs_input", "cmd" to "flash-write"), EXIT_USAGE)
     val bus = fpBus(a)
     val job = try { FlashProg.split(File(input).readBytes(), bus, fpInt(a, "flash-kb"), a.opts["flash-type"], fpInt(a, "sector-kb"), fpInt(a, "buffer")) } catch (e: RomImageException) { throw fpError(e, a) }
-    val what = Msg.t("flash.write_what", "chip" to FlashProg.LABEL.getValue(bus), "n" to job.rom.size, "kb" to job.prgKb)
+    val what = Msg.t("flash.write_what", "chip" to FlashIdReport.label(bus), "n" to job.rom.size, "kb" to job.prgKb)
     if ("yes" !in a.flags) {
         if (!io.interactive) throw CliError("refused", Msg.t("refused.write"), EXIT_REFUSED, Msg.t("refused.repeat"))
         io.err(Msg.t("flash.write_ask", "what" to what))

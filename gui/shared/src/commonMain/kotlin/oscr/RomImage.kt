@@ -84,8 +84,6 @@ class FlashJob(val chip: Int, val prgKb: Int, val chrWord: Int, val body: ByteAr
 /** Programador de flash genérico (firmware/oscr/include/dumper/FlashProg.h). Igual a flashprog_params e split_flashprog em romimage.py. */
 object FlashProg {
     val BUS = linkedMapOf("8" to 1, "plcc32" to 2, "16" to 3, "eprom" to 4, "md" to 5)    // "md" só identifica (flash-id)
-    val LABEL = mapOf("8" to "8-bit flash (flash adapter)", "plcc32" to "8-bit flash PLCC32 (SNES adapter)", "16" to "16-bit flash", "eprom" to "EPROM 27C322 (4 MB)",
-        "md" to "Mega Drive cartridge flash")
     /** Barramentos que só valem em flash-id; ler, apagar e gravar o cartucho de Mega Drive são `dump` e `rom-write`. */
     val DETECT_ONLY = setOf("md")
     const val EPROM_KB = 4096

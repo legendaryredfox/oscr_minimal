@@ -990,3 +990,13 @@ def test_h9_mega_drive_em_bin(tmp_path, capsys):
                    % zlib.crc32(f.read_bytes()))
     code, out = run(capsys, "--json", "--no-builtin-db", "identify", "-s", "md", str(f), "--db", str(dat))
     assert code == 0 and json.loads(out)["results"][0]["game"]["name"] == "Teste MD (Brazil)"
+
+
+def test_flash_id_rotulo_no_idioma_escolhido(monkeypatch, capsys):
+    """H-10: o nome do chip saía sempre em português na CLI Python (e sempre em inglês na Kotlin); agora vem do catálogo."""
+    from oscr_host import cli
+    for lang, start in (("en", "16-bit flash: no chip answered"), ("pt", "flash de 16 bits: nenhum chip respondeu")):
+        fake = _FakeFlash({"system": 7, "status": 1, "rom_size": 0, "save_size": 0, "save_type": 0, "name": "ID FFFF"})
+        monkeypatch.setattr(cli.common, "connect", lambda a, f=fake: (f, _FakeT(), {"flash_prog": True}))
+        assert cli.main(["--lang", lang, "flash-id", "--bus", "16", "--flash-kb", "2048"]) == 2
+        assert capsys.readouterr().out.startswith(start)

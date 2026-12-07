@@ -491,8 +491,6 @@ def verify_written(client, system: int, chip: str, img: RomImage, progress=None)
 
 # ---------------------------------------------------------------- programador de flash genérico (sistema 7)
 FLASHPROG_BUS = {"8": 1, "plcc32": 2, "16": 3, "eprom": 4, "md": 5}      # parte baixa do campo chip (firmware/oscr/include/dumper/FlashProg.h); "md" só identifica
-FLASHPROG_LABEL = {"8": "flash de 8 bits (adaptador de flash)", "plcc32": "flash de 8 bits PLCC32 (adaptador de SNES)",
-                   "16": "flash de 16 bits", "eprom": "EPROM 27C322 (4 MB)", "md": "flash do cartucho de Mega Drive"}
 DETECT_ONLY_BUS = ("md",)       # barramentos que só valem em flash-id; ler, apagar e gravar o cartucho de Mega Drive são `dump` e `rom-write`
 EPROM_KB = 4096
 

@@ -37,6 +37,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import oscr.cli.FlashIdReport
 import oscr.cli.autoDetect
 import oscr.cli.supportedIds
 import java.io.File
@@ -501,10 +502,12 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         val c = client ?: return
         val job = fpJob(detect = true) ?: return
         if (!fpNeedFw()) return
+        val bus = fpBus; val l = lang
+        val givenKb = fpKb.toIntOrNull().takeIf { bus != "eprom" && bus != "md" }
         run(S.STAGE_DETECTING) {
             val r = withContext(Dispatchers.IO) { c.detect(system, job.chip, job.prgKb, job.chrWord) }
-            if (fpBus == "md") { say(if (r.status == 0) "${t(S.FP_ID)}: ${r.name}  (${r.romSize / 1024} KB)" else f(S.FP_MD_UNKNOWN, r.name)); return@run }
-            say(if (r.status == 0) "${t(S.FP_ID)}: ${r.name}" + (if ('=' in r.name) " (I = Intel 28F, A = AMD 29F032, B = AMD 29F1610, S = SST 39SF040)" else "") else t(S.FP_ID_NONE))
+            val rep = FlashIdReport.of(r, bus, givenKb, l)       // as mesmas linhas do `flash-id` da CLI (H-10)
+            say((if (rep.ok) "" else t(S.ERR_PREFIX) + ": ") + rep.lines.joinToString("\n"))
         }
     }
 
