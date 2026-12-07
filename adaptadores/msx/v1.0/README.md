@@ -4,9 +4,9 @@ PCB original do adaptador de MSX ("MSX Plug-in v0.2, 05-28-2023") para o slot de
 
 | Campo | Valor |
 |---|---|
-| Autor | sakman55 (comentário de 12/06/2023 na discussão) |
+| Autor | sakman55 (quem postou o anexo na discussão; conferido no texto, D286) |
 | Origem | <https://github.com/sanni/cartreader/files/11717120/MSX.Adapter.zip>, anexo da discussão <https://github.com/sanni/cartreader/discussions/354> |
-| Licença | nenhuma declarada (entra com crédito; sai a pedido do autor) |
+| Licença | nenhuma declarada. Permissão do autor na mesma discussão (2023-02-06): "Everyone is free to use the designs as they see fit" (<https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961>); ele pede que quem lucrar com o projeto retribua ao sanni. Entra com crédito; sai a pedido do autor |
 | SHA-256 | `326988900305d99fcb36f02745bd446ab941424e8d2aa805cbfdf752f6ffc740` |
 | Baixado em | 2026-12-07 |
 | Conteúdo | `msx.zip` (gerbers EAGLE: GTL, GBL, GTO, GBO, GTS, GBS, GTP, GBP, GKO e furação XLN), fotos de frente e de trás, `Cart Connector.txt` |

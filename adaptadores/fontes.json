@@ -1,5 +1,5 @@
 {
-  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285). O arquivo fica como foi baixado; tools/check_adaptador_fontes.py confere o SHA-256. autor_conferido=false: o autor vem de um resumo da discussão, não do texto do comentário.",
+  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286). O arquivo fica como foi baixado; tools/check_adaptador_fontes.py confere o SHA-256. autor_conferido=true: o autor é quem postou o anexo, conferido no texto da discussão. Licenças e permissões de todos os adaptadores: adaptadores/README.md.",
   "adaptadores": [
     {
       "chave": "c64",
@@ -8,8 +8,8 @@
       "url": "https://github.com/sanni/cartreader/files/12571081/Commodore.64.Adapter.zip",
       "discussao": "https://github.com/sanni/cartreader/discussions/354",
       "autor": "sakman55",
-      "autor_conferido": false,
-      "licenca": "nenhuma declarada",
+      "autor_conferido": true,
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
       "sha256": "964fe4ca55c1d2f21c86552c7baa49ca50167945935e1073c7e1158e379aea4f",
       "baixado_em": "2026-12-07",
       "modificado": false,
@@ -23,7 +23,7 @@
       "discussao": "https://github.com/sanni/cartreader/discussions/354",
       "autor": "sakman55",
       "autor_conferido": true,
-      "licenca": "nenhuma declarada",
+      "licenca": "nenhuma declarada; permissão do autor: \"Everyone is free to use the designs as they see fit\" (sakman55, 2023-02-06, https://github.com/sanni/cartreader/discussions/354#discussioncomment-4878961)",
       "sha256": "326988900305d99fcb36f02745bd446ab941424e8d2aa805cbfdf752f6ffc740",
       "baixado_em": "2026-12-07",
       "modificado": false,
