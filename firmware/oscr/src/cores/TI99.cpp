@@ -84,10 +84,10 @@ namespace OSCR::Cores::TI99
   #define GROM_DATA PORTF &= ~(1 << 1) // A14/MO LOW
   #define GROM_ADDR PORTF |= (1 << 1); // A14/MO HIGH
 
-# if OSCR_DUMPER   // fork oscr_minimal (D273): o PH1 ("SNES CPUCLK") não chega ao slot SNES (o pino 57 é o CLK1 do Si5351, aqui e no HW5); o GRC sai no PA0 (pino 28 do slot), que este núcleo não usa
-  #define GRC_HI PORTA |= (1 << 0)
-  #define GRC_LOW PORTA &= ~(1 << 0)
-  #define GRC_TOGGLE PORTA ^= (1 << 0)
+# if OSCR_DUMPER   // fork oscr_minimal (D273, D290): o PH1 ("SNES CPUCLK") não chega ao slot SNES (o pino 57 é o CLK1 do Si5351, aqui e no HW5); o GRC sai no PL7 (pino 48 do slot), que este núcleo não usa e que o PCB da comunidade alcança (dedo sem ligação)
+  #define GRC_HI PORTL |= (1 << 7)
+  #define GRC_LOW PORTL &= ~(1 << 7)
+  #define GRC_TOGGLE PORTL ^= (1 << 7)
 # else
   #define GRC_HI PORTH |= (1 << 1)
   #define GRC_LOW PORTH &= ~(1 << 1)

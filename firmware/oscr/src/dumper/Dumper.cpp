@@ -160,7 +160,7 @@ namespace OSCR::Dumper
     jmp_buf escape;
     bool armed = false;
     bool clockTest = false;                     // saídas de teste do CLOCK ligadas (o fim de todo comando as desliga: runCore zera)
-    bool clk1HeldHigh = false;                  // D289: o CLK1 parado em alto (E do TRS-80); o runCore o devolve ao nível baixo
+    bool clk1NotLow = false;                    // D289, D291: o CLK1 parado em alto (E do TRS-80) ou solto (TI-99); o runCore o devolve ao nível baixo
 
     uint8_t rxBuf[OSCR_MAX_PAYLOAD];
     uint8_t txBuf[OSCR_MAX_PAYLOAD + 10];
@@ -262,10 +262,10 @@ namespace OSCR::Dumper
       OSCR::Power::disableCartridge();           // chama ClockGen::stop(): as saídas de teste do CLOCK também param
       clockTest = false;
 #if defined(ENABLE_CLOCKGEN)
-      if (clk1HeldHigh)                          // D289: o pino 57 volta ao nível baixo, o padrão dos outros adaptadores
+      if (clk1NotLow)                            // D289: o pino 57 volta ao nível baixo, o padrão dos outros adaptadores
       {
         OSCR::ClockGen::clockgen.set_clock_disable(SI5351_CLK1, SI5351_CLK_DISABLE_LOW);
-        clk1HeldHigh = false;
+        clk1NotLow = false;
       }
 #endif
       OSCR::Storage::Shared::sharedFile.close();
@@ -612,11 +612,25 @@ namespace OSCR::Dumper
       if (!a8ClockPresent()) return false;
       OSCR::ClockGen::clockgen.output_enable(SI5351_CLK1, 0);
       OSCR::ClockGen::clockgen.set_clock_disable(SI5351_CLK1, high ? SI5351_CLK_DISABLE_HIGH : SI5351_CLK_DISABLE_LOW);
-      clk1HeldHigh = high;
+      clk1NotLow = high;
       return true;
 #else
       (void)high;
       return false;
+#endif
+    }
+    /**
+     * Pino 57 do slot SNES solto (D291). O PCB da comunidade do TI-99 liga o `GRC` ao pino 57; o fork pulsa o `GRC` no PL7 (pino 48, F4) e o v1.0 pede corte da
+     * trilha do 57 e um fio do 48. Com o CLK1 em alta impedância durante o núcleo, um v1.0 sem o corte não põe o PL7 contra a saída do Si5351. Sem Si5351 não
+     * há o que soltar. Depois do núcleo, o `runCoreImpl` devolve o CLK1 ao nível baixo.
+     */
+    void floatPin57()
+    {
+#if defined(ENABLE_CLOCKGEN)
+      if (!a8ClockPresent()) return;
+      OSCR::ClockGen::clockgen.output_enable(SI5351_CLK1, 0);
+      OSCR::ClockGen::clockgen.set_clock_disable(SI5351_CLK1, SI5351_CLK_DISABLE_HI_Z);
+      clk1NotLow = true;
 #endif
     }
     void a8Read(uint16_t slot, uint16_t kb)
@@ -1163,13 +1177,14 @@ namespace OSCR::Dumper
     /**
      * Texas Instruments TI-99/4A (F-20, D273): uma parte por leitura, pelo campo `mapper` (TiCore.h). CROM: o `readCROM` do OSCR, com `mapperDetail`
      * apontando para um registro estático com o id do mapper (como no Atari 2600) e `romSize` = índice de `romSizes`. GROM n: o `readGROM` do OSCR com
-     * `gromMap` só com o bit n (um arquivo) e `gromSize` diferente de 0. Mudanças no núcleo: o `matchCRC` sob `#if !OSCR_DUMPER`, o GRC no PA0 (o PH1 não
-     * chega ao slot SNES; decisão do usuário) e a sondagem `probe` (CROM e GROM 3 a partir de $6000).
+     * `gromMap` só com o bit n (um arquivo) e `gromSize` diferente de 0. Mudanças no núcleo: o `matchCRC` sob `#if !OSCR_DUMPER`, o GRC no PL7, pino 48 (o PH1 não
+     * chega ao slot SNES; decisão do usuário, D290) e a sondagem `probe` (CROM e GROM 3 a partir de $6000). O CLK1 fica solto enquanto o núcleo roda (D291).
      */
     uint8_t ti99Probe()
     {
       uint8_t crom[16], grom[16];
       OSCR::Cores::fromCRDB = false;
+      floatPin57();                                                     // v1.0 sem o corte: o PL7 não briga com o Si5351 (D291)
       T9::probe(crom, grom, sizeof crom);                               // liga e desliga o cartucho
       return oscr::ti99::classify(crom, grom, sizeof crom);
     }
@@ -1325,6 +1340,7 @@ namespace OSCR::Dumper
     void ti99Read(uint8_t part, uint16_t kb)
     {
       OSCR::Cores::fromCRDB = false;
+      floatPin57();                                                     // D291
       if (oscr::ti99::isGrom(part))
       {
         T9::gromMap = uint8_t(1U << part);

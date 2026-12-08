@@ -1659,11 +1659,11 @@ Pinos fixos do conector: VCC no 23, no 24, no 25 e no 26 (3,3 V do LDO do adapta
 
 **PCB no repositório:** [`adaptadores/ti99/v1.0/`](../../adaptadores/ti99/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido na D273; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
-O núcleo `TI99.cpp` do OSCR lê duas memórias do cartucho. A **CROM** ($6000-$7FFF) está num barramento comum: o endereço sai por PF (bits 0 a 7) e PK0 a PK4 (bits 8 a 12; $6000 é decodificado no cartucho pelo **/ROMS**, PH6), os dados entram por PC, **/WE** (PH5) faz a troca de banco (escrita em $6000, $6002... ou $6FFE no MBX). Os **GROMs** (3 a 7, 6 KB cada) têm endereço e dado multiplexados em D0 a D7, com o clock **GRC**, a seleção **/GS** (PH3), a direção **DBIN** (PH4), o modo **A14/MO** (PF1) e o **GR** (GROM ready, PL0, entrada). **/RESET** no PH0. O TI-99 numera os bits ao contrário (A0 e D0 são os mais significativos): o adaptador liga A15 ao bit 0 do endereço (PF0) e D7 ao bit 0 do dado (PC0), como no quadro do núcleo ("PCB ADAPTER WIRED FOR DIFFERENCE"). `PJ0`, PL1 a PL7, PK5 a PK7 e PA1 a PA7 saem do `cartOn` como saídas e **não chegam ao cartucho**. O cartucho é de 5 V (`setVoltage(k5V)`).
+O núcleo `TI99.cpp` do OSCR lê duas memórias do cartucho. A **CROM** ($6000-$7FFF) está num barramento comum: o endereço sai por PF (bits 0 a 7) e PK0 a PK4 (bits 8 a 12; $6000 é decodificado no cartucho pelo **/ROMS**, PH6), os dados entram por PC, **/WE** (PH5) faz a troca de banco (escrita em $6000, $6002... ou $6FFE no MBX). Os **GROMs** (3 a 7, 6 KB cada) têm endereço e dado multiplexados em D0 a D7, com o clock **GRC**, a seleção **/GS** (PH3), a direção **DBIN** (PH4), o modo **A14/MO** (PF1) e o **GR** (GROM ready, PL0, entrada). **/RESET** no PH0. O TI-99 numera os bits ao contrário (A0 e D0 são os mais significativos): o adaptador liga A15 ao bit 0 do endereço (PF0) e D7 ao bit 0 do dado (PC0), como no quadro do núcleo ("PCB ADAPTER WIRED FOR DIFFERENCE"). `PJ0`, PL1 a PL6, PK5 a PK7 e PA0 a PA7 saem do `cartOn` como saídas e **não chegam ao cartucho**; o PL7 é o GRC do fork (ver abaixo). O cartucho é de 5 V (`setVoltage(k5V)`).
 
-### Achado: o GRC do núcleo não chega ao slot SNES (D273)
+### Achado: o GRC do núcleo não chega ao slot SNES (D273, D290)
 
-O núcleo pulsa o GRC no **PH1** ("GRC(PH1) - SNES CPUCLK") e o PCB da comunidade liga o pino 27 do conector ao **pino 57** do slot SNES, que aqui (e no HW5) é o CLK1 do Si5351; o PH1 não chega ao slot (mesmo caso do SCLK do Little Jammer Pro, D272). **Decisão do usuário (2026-12-04): o fork pulsa o GRC no PA0** (pino 28 do slot, livre neste núcleo), sob `#if OSCR_DUMPER` (macros `GRC_HI`, `GRC_LOW` e `GRC_TOGGLE`). O adaptador daqui liga o pino 27 do conector ao pino 28 do slot; **o pino 57 fica sem ligação**. A CROM não usa o GRC; os GROMs não leem sem ele.
+O núcleo pulsa o GRC no **PH1** ("GRC(PH1) - SNES CPUCLK") e o PCB da comunidade liga o pino 27 do conector ao **pino 57** do slot SNES, que aqui (e no HW5) é o CLK1 do Si5351; o PH1 não chega ao slot (mesmo caso do SCLK do Little Jammer Pro, D272). A D273 pôs o GRC no PA0 (pino 28 do slot), mas o PCB da comunidade só tem os 46 dedos do meio (5 a 27 e 36 a 58), sem o 28. **Decisão do usuário (2026-12-07, D290): o fork pulsa o GRC no PL7** (pino 48 do slot, livre neste núcleo, com dedo no PCB e sem ligação), sob `#if OSCR_DUMPER` (macros `GRC_HI`, `GRC_LOW` e `GRC_TOGGLE`). O adaptador daqui liga o pino 27 do conector ao pino 48 do slot; **o pino 57 fica sem ligação**. O v1.0 da comunidade serve com um corte na trilha que chega ao dedo 57 e um fio do dedo 48 à trilha do GRC (`adaptadores/ti99/v1.0/README.md`). Enquanto o núcleo roda, o firmware deixa o CLK1 do Si5351 em alta impedância (D291): um v1.0 sem o corte não põe a saída do PL7 contra a do Si5351. A CROM não usa o GRC; os GROMs não leem sem ele.
 
 ### −5 V no pino 29
 
@@ -1671,7 +1671,7 @@ Os cartuchos de TI-99 pedem −5 V no pino 29 ("TI-99 carts require a negative v
 
 ### Fonte (conferida)
 
-Pinagem do cartucho: o quadro "Cartridge Pinout, 36P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/TI99.cpp` e a lista "CONTROL PINS" logo abaixo; a ordem dos bits sai do próprio código (`readROM`: `PORTF = addr & 0xFF`, `PORTK = addr >> 8`; `GROM_DATA`/`GROM_ADDR` no PF1 = A14). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). **Cruzada com o PCB da comunidade** (`ti99` em `docs/historico/pesquisa-comunidade.md`, `TI-99.Adapter.zip`, SHA-256 `13ffb8b5526426e952c0f33ffc0e37285300f5bea6bb26e8009e899a6c90aefd`; gerbers `ti99.GTL` e `.GBL` lidos com `tools/gerber_net.py`, aberturas 10 e 11): todas as ligações batem, menos o GRC (57 lá, 28 aqui). Conector usado nos protótipos: AMP/TE 5530843-3 (alternativa Sullins EBC18DCWN-S371). `python3 tools/check_adaptador_ti99.py` confere o quadro, a lista de controles, o GRC do fork e o pinmap.
+Pinagem do cartucho: o quadro "Cartridge Pinout, 36P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/TI99.cpp` e a lista "CONTROL PINS" logo abaixo; a ordem dos bits sai do próprio código (`readROM`: `PORTF = addr & 0xFF`, `PORTK = addr >> 8`; `GROM_DATA`/`GROM_ADDR` no PF1 = A14). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). **Cruzada com o PCB da comunidade** (`ti99` em `docs/historico/pesquisa-comunidade.md`, `TI-99.Adapter.zip`, SHA-256 `13ffb8b5526426e952c0f33ffc0e37285300f5bea6bb26e8009e899a6c90aefd`; gerbers `ti99.GTL` e `.GBL` lidos com `tools/gerber_net.py`, aberturas 10 e 11): todas as ligações batem, menos o GRC (57 lá, 48 aqui; o dedo 48 existe no PCB, sem ligação). Conector usado nos protótipos: AMP/TE 5530843-3 (alternativa Sullins EBC18DCWN-S371). `python3 tools/check_adaptador_ti99.py` confere o quadro, a lista de controles, o GRC do fork e o pinmap.
 
 | Sinal | Pino do slot SNES | Porta AVR | Pino do conector (36P) |
 |---|---|---|---|
@@ -1697,7 +1697,7 @@ Pinagem do cartucho: o quadro "Cartridge Pinout, 36P 2.54mm pitch connector" no 
 | D1 | 52 | PC6 | 15 |
 | D0 | 53 | PC7 | 17 |
 | RESET | 26 | PH0 | 1 |
-| GRC | 28 | PA0 | 27 |
+| GRC | 48 | PL7 | 27 |
 | GS* | 49 | PH3 | 21 |
 | DBIN | 18 | PH4 | 25 |
 | WE* | 54 | PH5 | 32 |
@@ -1708,7 +1708,7 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58); GND no 2 e no 35 e Vss no 33 
 
 ### Pontos a conferir com o cartucho na mão
 
-- **GRC no PA0:** conferir com o multímetro que o pino 27 do conector vai ao pino 28 do slot e que o 57 está solto.
+- **GRC no PL7:** conferir com o multímetro que o pino 27 do conector vai ao pino 48 do slot e que o 57 está solto (no v1.0, depois do corte e do fio).
 - **−5 V:** medir o pino 29 antes do primeiro cartucho.
 - **Cartucho só de GROM:** "FOR GROM-ONLY BOARDS, TOP PINS DO NOT EXIST" (quadro do núcleo): a CROM lê `FF` e só os GROMs servem.
 - **Tamanhos:** o cartucho não diz quais GROMs existem nem o tamanho da CROM; um GROM ausente lê um valor só. Não há base de jogos com CRC32 aqui: conferir lendo duas vezes (`dump --twice`).

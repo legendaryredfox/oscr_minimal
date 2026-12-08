@@ -1,6 +1,6 @@
 # Adaptadores da comunidade: o que muda depois da conferência (F-21, D288)
 
-Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 e o resto a fazer. Nada foi desenhado, nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290); o ⏸ que sobra é a revisão visual do piloto.
+Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); o resto a fazer. Nada foi desenhado, nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290); o ⏸ que sobra é a revisão visual do piloto.
 
 Filosofia da F-21, que vale aqui: o **v1.0** é o PCB original sem mudança, quando ele funciona com as nossas placas; a **v1.1** só existe onde o v1.0 não serve. Por isso o plano tenta primeiro o firmware e a montagem, e só depois o cobre.
 
@@ -30,7 +30,7 @@ Todas as mudanças ficam na costura (`firmware/oscr/src/dumper/`), sem tocar nos
 
 **F3. Estado padrão do CLK1 escrito, não herdado.** Depois do `ClockGen::initialize()` da costura, gravar `SI5351_CLK_DISABLE_LOW` no CLK1 (e no CLK0 e CLK2), para não depender do conteúdo de fábrica do chip nem do núcleo anterior. É o que F1 pressupõe e o que deixa o pino 57 num nível conhecido para todos os adaptadores que o tocam.
 
-**F4 (decidida, D290; a fazer). TI-99: `GRC` num pino que o PCB alcança.** O `cartOn` do `TI99.cpp` deixa PL1 a PL7 como saída alta sem uso ("Set Unused PORTL Pins HIGH except GR(PL0)"), e os dedos 42 a 48 existem no PCB e não estão ligados. Proposta: `GRC` no **PL7 (pino 48)** pelas macros `GRC_HI`, `GRC_LOW` e `GRC_TOGGLE` sob `OSCR_DUMPER` (hoje no PA0, D273). O v1.0 passa a servir com um corte na trilha do dedo 57 e um fio do dedo 48 à trilha do `GRC`. Alternativa sem corte: CLK1 em `SI5351_CLK_DISABLE_HI_Z` enquanto o núcleo roda, e só o fio. Substitui o PA0 da D273 (decisão do usuário, D290).
+**F4 (decidida, D290; feita, D291). TI-99: `GRC` num pino que o PCB alcança.** O `cartOn` do `TI99.cpp` deixa PL1 a PL7 como saída alta sem uso ("Set Unused PORTL Pins HIGH except GR(PL0)"), e os dedos 42 a 48 existem no PCB e não estão ligados. Proposta: `GRC` no **PL7 (pino 48)** pelas macros `GRC_HI`, `GRC_LOW` e `GRC_TOGGLE` sob `OSCR_DUMPER` (hoje no PA0, D273). O v1.0 passa a servir com um corte na trilha do dedo 57 e um fio do dedo 48 à trilha do `GRC`. Alternativa sem corte: CLK1 em `SI5351_CLK_DISABLE_HI_Z` enquanto o núcleo roda, e só o fio. Substitui o PA0 da D273 (decisão do usuário, D290). **Feito (D291):** macros no PL7; a costura também põe o CLK1 em alta impedância enquanto o núcleo roda (`floatPin57`), para um v1.0 sem o corte não pôr o PL7 contra o Si5351; o passo a passo do corte e do fio está em `adaptadores/ti99/v1.0/README.md`.
 
 Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar no PC é a ordem das chamadas por um falso da biblioteca, se valer a pena. Medir flash e RAM e registrar numa decisão nova.
 
@@ -89,7 +89,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 | Etapa | Entrega | Verificação |
 |---|---|---|
 | 0 | Respostas às decisões da seção 7 (feito: D289, D290) | — |
-| 1 | F1, F2, F3 (feitas, D289) e F4 (a fazer) no firmware; decisão nova em `decisoes.md`; textos do PC só se mudar algum erro | build de todos os ambientes, `pc-tests`, pytest do host, testes Kotlin; flash e RAM medidos |
+| 1 | F1, F2, F3 (feitas, D289) e F4 (feita, D291) no firmware; decisão nova em `decisoes.md`; textos do PC só se mudar algum erro | build de todos os ambientes, `pc-tests`, pytest do host, testes Kotlin; flash e RAM medidos |
 | 2 | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
 | 3 | T1 | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
 | 4 | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
@@ -112,5 +112,5 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 - **Vectrex (F1):** 0 V no dedo 57 com o núcleo rodando; jogo de 4 KB com CRC32 da base.
 - **TRS-80 (F2):** cerca de 3,3 V no dedo 57; Predator ou RoboCop com os quatro bancos diferentes.
 - **Jaguar (M1):** continuidade do pino 14 do primeiro 74HC595 ao dedo 4; leitura de um cartucho.
-- **TI-99 (F4 ou H2):** GROM 3 com o $AA no começo.
+- **TI-99 (F4):** com o corte e o fio, GROM 3 com o $AA no começo; com o núcleo rodando, o pino 57 sem nível imposto pelo Si5351 (alta impedância, D291).
 - **Toda v1.1 de 3,3 V:** sem cartucho, 3,3 V no VCC; com cartucho e o Mega com os sinais altos, VCC até 3,6 V; só então a leitura.

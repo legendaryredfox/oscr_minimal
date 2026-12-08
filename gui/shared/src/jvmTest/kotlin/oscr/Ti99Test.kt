@@ -35,7 +35,7 @@ class Ti99Test {
 
     @Test fun textosNosQuatroIdiomas() {
         for (l in Lang.entries) {
-            assertTrue(I18n.t(l, S.TI99_HINT).contains("TI99.cpp") && I18n.t(l, S.TI99_HINT).contains("28"), "$l")
+            assertTrue(I18n.t(l, S.TI99_HINT).contains("TI99.cpp") && I18n.t(l, S.TI99_HINT).contains("48"), "$l")
             assertTrue(I18n.t(l, S.V_TI99_SIZE).contains("16"), "$l")
             assertTrue(I18n.f(l, S.TI99_GROM, 5).contains("5"), "$l")
             if (l != Lang.EN) assertNotEquals(I18n.t(Lang.EN, S.TI99_HINT), I18n.t(l, S.TI99_HINT))

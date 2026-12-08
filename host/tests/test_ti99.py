@@ -43,9 +43,9 @@ def test_mudancas_no_nucleo():
     assert core.count("ti99CRDB->matchCRC();") == 2
     for m in re.finditer(r"ti99CRDB->matchCRC\(\);", core):
         assert "# if !OSCR_DUMPER" in core[m.start() - 200:m.start()]
-    fork = core[core.index("# if OSCR_DUMPER   // fork oscr_minimal (D273): o PH1"):]
+    fork = core[core.index("# if OSCR_DUMPER   // fork oscr_minimal (D273, D290): o PH1"):]
     fork = fork[:fork.index("# else")]
-    assert "#define GRC_TOGGLE PORTA ^= (1 << 0)" in fork and "#define GRC_LOW PORTA &= ~(1 << 0)" in fork
+    assert "#define GRC_TOGGLE PORTL ^= (1 << 7)" in fork and "#define GRC_LOW PORTL &= ~(1 << 7)" in fork
     corpo = core[core.index("void pulseGRC(int times)"):core.index("void checkGRC()")]
     assert "GRC_TOGGLE;" in corpo and "PORTH ^=" not in corpo
     assert "void probe(uint8_t * crom, uint8_t * grom, uint8_t n)" in core

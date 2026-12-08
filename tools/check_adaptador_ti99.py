@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Confere a tabela do adaptador do Texas Instruments TI-99/4A (docs/planos/adaptadores.md#adaptador-ti99, D273) contra
 1. o quadro "Cartridge Pinout" no começo de firmware/oscr/src/cores/TI99.cpp (desenho em duas colunas: `Sinal -| par ímpar |- Sinal`);
-2. a lista "CONTROL PINS" do mesmo arquivo, o `readROM` (endereço em PORTF e PORTK, dados em PINC) com os bits invertidos do TI-99 e o GRC do fork (PA0);
+2. a lista "CONTROL PINS" do mesmo arquivo, o `readROM` (endereço em PORTF e PORTK, dados em PINC) com os bits invertidos do TI-99 e o GRC do fork (PL7, D290);
 3. o pinmap do slot SNES (pino do slot -> porta AVR).
 Sai com 1 se algo divergir."""
 from __future__ import annotations
@@ -42,7 +42,7 @@ def core_controls(text: str) -> dict[str, str]:
 
 def expected_port(sig: str, ctl: dict[str, str]) -> str | None:
     if sig == "GRC":
-        return "PA0"                                   # o fork tira o GRC do PH1 (D273)
+        return "PL7"                                   # o fork tira o GRC do PH1 (D273, D290)
     m = re.fullmatch(r"A(\d+)(?:/OUT)?", sig)
     if m:
         b = 15 - int(m.group(1))                        # A0 é o bit mais significativo no TI-99
@@ -71,10 +71,12 @@ def main() -> int:
             errs.append(f"readROM do núcleo não tem '{w}'")
     if "#define GROM_DATA PORTF &= ~(1 << 1) // A14/MO LOW" not in text:
         errs.append("A14/MO não está mais no PF1")
-    fork = text[text.index("# if OSCR_DUMPER   // fork oscr_minimal (D273): o PH1"):]
+    fork = text[text.index("# if OSCR_DUMPER   // fork oscr_minimal (D273, D290): o PH1"):]
     fork = fork[:fork.index("# else")]
-    if "#define GRC_TOGGLE PORTA ^= (1 << 0)" not in fork:
-        errs.append("o GRC do fork não está no PA0")
+    if "#define GRC_TOGGLE PORTL ^= (1 << 7)" not in fork:
+        errs.append("o GRC do fork não está no PL7")
+    if "DDRL = 0xFE;" not in text:
+        errs.append("o cartOn do núcleo não deixa mais o PL7 como saída (DDRL = 0xFE)")
 
     rows = []
     for line in DOC.read_text(encoding="utf-8").splitlines():
@@ -101,12 +103,19 @@ def main() -> int:
     if sorted(used) != list(range(1, 37)):
         errs.append("os 36 pinos do conector não aparecem todos uma vez (tabela, fixos e sem ligação)")
     if pins.get(57, ("?", "?"))[0] != "CLK1 (Si5351)":
-        errs.append("o pino 57 do slot SNES não é mais o CLK1 do Si5351: rever o GRC no PA0 (D273)")
+        errs.append("o pino 57 do slot SNES não é mais o CLK1 do Si5351: rever o GRC no PL7 (D290)")
+    src = (ROOT / "firmware/oscr/src/dumper/Dumper.cpp").read_text(encoding="utf-8")
+    for fn in ("ti99Probe", "ti99Read"):
+        m = re.search(rf"\n    \w+ {fn}\([^)]*\)\n    \{{\n(.*?)\n    \}}\n", src, re.S)
+        if not m or "floatPin57();" not in m.group(1):
+            errs.append(f"{fn} da costura não chama floatPin57() (D291)")
+    if "SI5351_CLK_DISABLE_HI_Z" not in src:
+        errs.append("floatPin57 da costura não solta mais o CLK1 (D291)")
     if "setVoltage(OSCR::Voltage::k5V)" not in text:
         errs.append("o núcleo não pede mais 5 V")
     for e in errs:
         print("ERRO", e)
-    print("adaptador TI-99/4A:", "divergências" if errs else f"ok ({len(rows)} linhas, {len(fixed)} fixos e sem ligação conferidos; GRC no PA0)")
+    print("adaptador TI-99/4A:", "divergências" if errs else f"ok ({len(rows)} linhas, {len(fixed)} fixos e sem ligação conferidos; GRC no PL7)")
     return 1 if errs else 0
 
 
