@@ -2,7 +2,7 @@
 
 ![Render 3D da placa famicom (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
 
 Versão mínima de uma função: um slot **Famicom** (60p, 2,54 mm) em shield para Arduino Mega 2560 R3, 100% THT, só USB, **5 V** fixo. Um cartucho por vez. Pinagem idêntica ao OSCR HW5 (`docs/pinmap.md`, recorte da `16_and_8_bits`).
 
@@ -42,7 +42,8 @@ tools/export_fab.sh famicom v1.0
 
 | Versão | O que tem | Projeto KiCad | Fábrica | Renders (cima e baixo) |
 |---|---|---|---|---|
+| v0.9 | A v1.0 em **99,8 × 62,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB, com K-5 corrigida e um capacitor de 100 nF em cada pino de VCC do slot (C2 e C3) mais 10 µF (C4) (D293) | `hardware-v0.9/` | `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv` | `hardware-v0.9/render-cima.png`, `hardware-v0.9/render-baixo.png` |
 | v1.0 | F1 (suporte de fusível); 5V direto nos slots; 107,1 × 61,1 mm, sem os 6 furos do Mega (D142) | `hardware-v1.0/` | `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv` | `hardware-v1.0/render-cima.png`, `hardware-v1.0/render-baixo.png` |
 | v1.1 | v1.0 mais o seletor de tensão 3,3 V/5 V e o J1 (D138; sem resistores em série, D140) | `hardware-v1.1/` | `fab/gerbers-v1.1/`, `fab/dumper-v1.1-jlcpcb.zip`, `fab/bom-v1.1.csv` | `hardware-v1.1/render-cima.png`, `hardware-v1.1/render-baixo.png` (`render.png` = v1.1, de cima) |
 
-O 5V dos slots **não é cortado por software** em nenhuma versão (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board famicom` (v1.1) e `python3 tools/check_netlist.py --board famicom boards/famicom/hardware-v1.0/dumper.kicad_sch` (v1.0).
+O 5V dos slots **não é cortado por software** em nenhuma versão (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board famicom` (v1.1) e `python3 tools/check_netlist.py --board famicom boards/famicom/hardware-v1.0/dumper.kicad_sch` (v1.0; troque a pasta para a v0.9). A v0.9 sai da v1.0 por `tools/boards/v09.py`.

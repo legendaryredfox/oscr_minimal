@@ -2,6 +2,8 @@
 
 > **v1.0 (D142):** mesma lista sem as peças marcadas v1.1 (J1, LDO, Q4, Q5, 2 C, 3 R). Placa de 107,1 × 61,1 mm, só 4 furos não metalizados (os de canto) e **sem os 6 espaçadores do Mega**. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
+> **v0.9 (D293):** a lista da v1.0 mais **C3** (100 nF, no pino 31 do slot; o C2 passa ao pino 30) e **C4** (10 µF / 16 V radial Ø5 mm, passo 2 mm, depois do fusível). Placa de 99,8 × 62,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
+
 Montagem **manual**. Lista gerada de `boards/famicom/fab/bom-v1.1.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais do slot Famicom (D17, D23); direção da etiqueta (D27).
