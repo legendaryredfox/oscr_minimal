@@ -233,6 +233,9 @@
       7
     ],
     "versoes": {
+      "v0.9": {
+        "seletor": false
+      },
       "v1.0": {
         "seletor": false
       },

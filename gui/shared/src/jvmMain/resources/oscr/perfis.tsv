@@ -19,6 +19,7 @@ megadrive	v1.1	1	Mega Drive	4,7,8,9,10	1
 megadrive_sms	v1.0	0	Mega Drive,Master System	4,7,8,9,10	0
 megadrive_sms	v1.1	1	Mega Drive,Master System	4,7,8,9,10	1
 n64	v1.0	1	N64	7,11	0
+nes	v0.9	0	NES	2,7	0
 nes	v1.0	0	NES	2,7	0
 nes	v1.1	1	NES	2,7	1
 snes	v1.0	1	SNES	1,7	0

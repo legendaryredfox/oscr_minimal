@@ -2,6 +2,8 @@
 
 > **v1.0 (D141):** mesma lista sem as peças marcadas v1.1 (J1, LDO, Q1, Q2, 2 C, 3 R). Placa de 110,1 × 61,1 mm, só 4 furos não metalizados (os de canto) e **sem os 6 espaçadores do Mega**. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
+> **v0.9 (D292):** a lista da v1.0 mais **C3** (100 nF, na entrada do Si5351) e **C4** (10 µF / 16 V radial Ø5 mm, passo 2 mm, junto ao slot, depois do fusível). Placa de 99,8 × 62,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
+
 Montagem **manual**. Lista gerada de `boards/nes/fab/bom-v1.1.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais do slot NES e do módulo Si5351 (D17, D23); direção da etiqueta (D27).
