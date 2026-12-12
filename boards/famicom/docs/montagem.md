@@ -1,5 +1,7 @@
 # Montagem — placa famicom (só Famicom) v1.1
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 > **v1.0 (D142):** sem o seletor (passos da v1.1 não valem); sem os 6 furos do Mega, então **não há os 6 espaçadores** (só os 4 de cantos com pés de borracha); o suporte do F1 fica entre o slot e o header de baixo do Mega, sem faixa extra. Sem espaçadores no Mega, segure o shield pelas laterais ao inserir ou retirar o cartucho: a força passa pelos pinos dos headers.
 
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Todas as referências (R1, C1...) estão no silkscreen e em `boards/famicom/docs/bom.md`.
@@ -22,7 +24,7 @@ Ver `boards/famicom/docs/bom.md` (quantidades e referências). Resumo:
 | LED 3 mm | D1 |
 | Slot Famicom 60 pinos | FC1 |
 | Pinos macho longos, 85 posições | pads do shield (A1) |
-| Mecânica | 6 espaçadores M3 nos furos do Mega e 4 espaçadores M3 + pés de borracha nos cantos |
+| Mecânica | 4 espaçadores M3 + pés de borracha nos cantos (sem furos do Mega desde a D296) |
 
 ## 2. Ferramentas
 
@@ -42,7 +44,7 @@ Ver `boards/famicom/docs/bom.md` (quantidades e referências). Resumo:
 6. **Pinos macho longos (85 posições) por último, com o shield encaixado no Mega**, que serve de gabarito de alinhamento:
     - Corte as tiras: header 1x7 (potência), 2 x 1x8 (analógicos), 1x10, 1x8 e 1x8 (digitais) e 2x18 (cantos).
     - Encaixe o shield sobre o Mega com os pinos nos furos do Mega, solde 2 pinos das pontas de cada tira, confira se tudo ficou reto e solde o resto.
-    - Depois fixe os 6 espaçadores M3 nos furos do Mega e os 4 dos cantos com os pés de borracha.
+    - Depois fixe os 4 espaçadores M3 dos cantos com os pés de borracha.
 
 ## 4. Inspeção visual
 

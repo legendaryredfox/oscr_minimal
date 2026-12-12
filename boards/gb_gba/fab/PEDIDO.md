@@ -7,10 +7,10 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 138,1 × 77,1 mm |
+| Dimensões | 138,1 × 70,6 mm |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
-| Furos não metalizados | 2 (M3 de canto, 3,2 mm) |
+| Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
 | Furo mínimo | 0,3 mm (vias) |
 | Demais | trilha/espaço mín. 0,2 mm; sem montagem; sem stencil |
 
@@ -22,6 +22,6 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 138,1 × 77,1 mm | `35af348920c826b1df72b6b633dc06c75bb7121d758eb46965b70160a27768b7` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 138,1 × 70,6 mm | `1ba85c40ac1b946bd5bf7317a0a5e20581cf1100fa229564f49cbfca7767593c` |
 
 Verificação: `python3 tools/check_netlist.py --board gb_gba` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh gb_gba v1.0`.

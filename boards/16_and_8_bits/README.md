@@ -8,8 +8,8 @@
 
 **Versões (regra do usuário: v1.0 = a mínima que funciona, com fusível; outras versões = mais recursos):**
 
-- **v1.0** (144,1 × 118,1 mm): a mínima, com o fusível F1 (D144).
-- **v1.1** (144,1 × 134,1 mm): a v1.0 mais o **seletor de tensão 3,3 V/5 V** nos slots **NES, Famicom e Mega Drive** (LDO LD1117V33 U4, Q1 de bypass, Q2 de comando pelo D18, R3 a R5, C10, C11) e o J1 "TRAVA 3,3 V" (D157, D138, D147). **O SNES fica sempre em 5 V** (o SA-1 não funciona a 3,3 V), assim como o PIC e o Si5351; o GBA tem o regulador U3. Firmware: ambiente `SerialASCII_Volt`.
+- **v1.0** (144,1 × 108,5 mm): a mínima, com o fusível F1 (D144).
+- **v1.1** (144,1 × 108,6 mm): a v1.0 mais o **seletor de tensão 3,3 V/5 V** nos slots **NES, Famicom e Mega Drive** (LDO LD1117V33 U4, Q1 de bypass, Q2 de comando pelo D18, R3 a R5, C10, C11) e o J1 "TRAVA 3,3 V" (D157, D138, D147). **O SNES fica sempre em 5 V** (o SA-1 não funciona a 3,3 V), assim como o PIC e o Si5351; o GBA tem o regulador U3. Firmware: ambiente `SerialASCII_Volt`.
 
 **Estado:** DRC 0 erros nas duas versões (só os 4 avisos de biblioteca do furo M3), netlist confere com `docs/pinmap.md`, gerbers v1.0 e v1.1 em `fab/` (`fab/PEDIDO.md`). A v1.1 foi roteada pelo Freerouting: **revisar o layout no KiCad antes de encomendar**. Nada encomendado nem montado.
 

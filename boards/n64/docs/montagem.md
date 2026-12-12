@@ -1,5 +1,7 @@
 # Montagem — placa n64 (só N64, 3,3 V) v1.0
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 Segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Referências (R1, C1...) estão no silkscreen e em `boards/n64/docs/bom.md`.
 
 > **Segurança:** só um cartucho, de **N64**, e só com o USB desligado ao trocar (o silkscreen avisa). O VCC do slot vem do regulador U2 (3,3 V) e **nunca** do 5V. Os sinais do Mega continuam em 5 V, como o OSCR HW5 no modo 3 V.

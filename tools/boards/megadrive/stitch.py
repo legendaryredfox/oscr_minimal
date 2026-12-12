@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Costura GND: vias de 0,6/0,3 numa grade (passo dado, mm) onde há folga de 0,5 mm de qualquer cobre de outra net
 e que caiam dentro do preenchimento de GND das duas camadas. Evita legendas do silkscreen. Remove antes as vias de GND soltas que este script pôs
-. Antes de rodar, apague as vias de GND da rodada anterior. Uso (Python do venv do KiCad MCP): stitch.py placa.kicad_pcb [passo]"""
+. Antes de rodar, apague as vias de GND da rodada anterior. Uso (Python do venv do KiCad MCP): stitch.py placa.kicad_pcb [passo] [--manter]"""
 import sys, pcbnew
 mm = pcbnew.FromMM
+MANTER = "--manter" in sys.argv      # não apaga as vias de GND que já existem (as do Freerouting, D253)
+sys.argv = [a for a in sys.argv if a != "--manter"]
 path = sys.argv[1]; step = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
 b = pcbnew.LoadBoard(path); gnd = (b.FindNet("GND") or b.FindNet("/GND")).GetNetCode()
 items = list(b.GetTracks()) + [p for f in b.GetFootprints() for p in f.Pads()]
@@ -29,7 +31,7 @@ for k in silk: k.Inflate(mm(0.8))
 def in_zone(pt):
     return all(z.HitTestFilledArea(z.GetLayer(), pt, mm(0.31)) for z in zones)
 for t in list(b.GetTracks()):
-    if t.GetClass() == "PCB_VIA" and t.GetNetCode() == gnd: b.RemoveNative(t)
+    if not MANTER and t.GetClass() == "PCB_VIA" and t.GetNetCode() == gnd: b.RemoveNative(t)
 items = list(b.GetTracks()) + [p for f in b.GetFootprints() for p in f.Pads()]
 n = 0
 y = y0 + 3

@@ -8,7 +8,7 @@ Versão mínima de uma função: um slot **NES** (72p, 2,5 mm) em shield para Ar
 
 **Famicom:** não está nesta placa. O Famicom tem slot próprio de 60 pinos: use `boards/famicom/` (D98). Cartucho Famicom aqui só com adaptador 60→72 pinos, e isso **não foi validado** (D95).
 
-**Estado:** v1.1, 110,1 × 65,1 mm (v1.0: 110,1 × 61,1 mm). ERC 0 violações; DRC sem erros nem ligações abertas (só avisos de biblioteca e paridade, os mesmos das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP), com GND roteado junto e costurado com vias: **revisar o layout no KiCad antes de encomendar**. Nada encomendado nem montado. Montagem: `docs/montagem.md`. Trilhas de alimentação (`+5V`) alargadas até onde cabe, 0,8 mm na maior parte (`tools/historico/revisao/widen_power.py`, D96).
+**Estado:** v1.1, 110,1 × 72,1 mm (v1.0: 110,1 × 61,1 mm). ERC 0 violações; DRC sem erros nem ligações abertas (só avisos de biblioteca e paridade, os mesmos das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP), com GND roteado junto e costurado com vias: **revisar o layout no KiCad antes de encomendar**. Nada encomendado nem montado. Montagem: `docs/montagem.md`. Trilhas de alimentação (`+5V`) alargadas até onde cabe, 0,8 mm na maior parte (`tools/historico/revisao/widen_power.py`, D96).
 
 ## Diferenças em relação à `16_and_8_bits`
 
@@ -17,7 +17,7 @@ Versão mínima de uma função: um slot **NES** (72p, 2,5 mm) em shield para Ar
 | Slots | SNES, NES, Famicom, Mega Drive, GBA | só NES |
 | Mantido | Si5351 (U1, o CLK0 vai ao pino 37 do slot), LED (D1, R1), C1, C3 (VCC do slot; agora C2, D109) | idem |
 | Removido | SNES1, FC1, MD1, GBA1, PIC (U2), R2, regulador U3 e C7, C8, C9, C2, C4, C5, C6, furos M2 | |
-| Placa | 144 × 108 mm | 110,1 × 65,1 mm |
+| Placa | 144 × 108 mm | 110,1 × 72,1 mm |
 
 O slot NES fica entre as fileiras de pinos do Mega, deslocado 9 mm para a esquerda do centro para não encostar no header 2x18 (os pads dele chegam a 116,5 mm). Os 4 furos de canto foram mantidos na v1.1. **A v1.0 não tem os 6 furos do Mega** (só os 4 de canto) e o F1 fica entre o slot e o header de baixo do Mega, sem a faixa extra: 110,1 × 61,1 mm (D141).
 

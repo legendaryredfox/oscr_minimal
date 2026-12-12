@@ -1,5 +1,7 @@
 # BOM — placa completa (SNES, NES, Famicom, Mega Drive, Master System, N64 e GBA) v1.1
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C12** (100 nF, pino 31 do slot Famicom), **C13** (100 nF, pino A31 do slot Mega Drive), **C14** (100 nF, pino 35 do slot Master System), **C15** (100 nF, pino 9 do slot N64), **C16** (100 nF, pino 42 do slot N64), **C17** (10 µF / 16 V, depois do fusível, perto do slot SNES). v1.1: entram **C14** (100 nF, pino 31 do slot Famicom), **C15** (100 nF, pino A31 do slot Mega Drive), **C16** (100 nF, pino 35 do slot Master System), **C17** (100 nF, pino 9 do slot N64), **C18** (100 nF, pino 42 do slot N64), **C19** (10 µF / 16 V, depois do fusível, perto do slot SNES); C12 e C13 mudam de lugar, para junto do U4. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 Montagem **manual** (sem montagem pela JLCPCB). Esta lista vem de `boards/completa/fab/bom-v1.1.csv` (gerado do esquemático) mais as peças que não têm símbolo (pinos, espaçadores, cabo).
 
 > **Pendências antes de comprar (conferir quando as peças chegarem):**

@@ -7,7 +7,7 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 107,1 × 110,1 mm |
+| Dimensões | 107,1 × 63,6 mm |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
@@ -22,7 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 75,1 mm | `ab843ab77533e1c0053c13f432a80ea68a1fea2e694f4d1aaa5d91bf018d68ba` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 110,1 mm | `8734a661f48d9e9bd151260f6a8131ce3c07d3476b3d892adcfd8984276e3cac` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 63,6 mm | `b74e601f7d33aeb99f5e28081fe99e5107b0d405e3588aa6f15fd2c7597f1526` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 63,6 mm | `1ec7e73ea334228d7c63df6ea5a8773ef55503261157c18928578c162a025758` |
 
 Verificação: `python3 tools/check_netlist.py --board megadrive` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh megadrive v1.1`.

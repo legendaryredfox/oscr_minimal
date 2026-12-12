@@ -1,5 +1,7 @@
 # Montagem — placa 16_bits (SNES e Mega Drive) v. 1.2
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 > **Atualização D146:** o R15 (pull-up de `/VRES`, DNP) também foi retirado da v1.2; nenhuma versão o tem mais. Ignore as menções a ele neste documento.
 
 > **Atualização D145:** a v1.2 não tem mais os resistores R3 a R14 (as linhas vão direto do Mega ao slot); a v1.3 ainda os tem.

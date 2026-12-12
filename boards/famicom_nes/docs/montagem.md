@@ -1,8 +1,10 @@
 # Montagem — placa famicom_nes (Famicom e NES) v1.1
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Todas as referências (R1, C1...) estão no silkscreen e em `boards/famicom_nes/docs/bom.md`.
 
-> **v1.0:** não tem os 6 furos do Mega (D149): ignore os 6 espaçadores do centro; só os 4 dos cantos.
+> **Furos:** nenhuma versão tem os 6 furos do Mega (v1.0: D149; v1.1: D296); só os 4 espaçadores dos cantos.
 >
 > **Segurança:** só um cartucho por vez, de NES (72 pinos) **ou** de Famicom (60 pinos), nunca os dois slots ao mesmo tempo (os dois estão ligados em paralelo nos mesmos pinos do Mega). Esta placa não tem 3,3 V: não use adaptador de GB/GBA nela. Para trocar de cartucho, **desligue o USB** (o 5V dos slots não é cortado por software; D139).
 >
@@ -23,7 +25,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 | Header fêmea 1x7 (Si5351) e módulo | U1 |
 | Slots | NES1 (72 pinos), FC1 (Famicom, 60 pinos) |
 | Pinos macho longos, 85 posições | pads do shield (A1) |
-| Mecânica | 6 espaçadores M3 nos furos do Mega e 4 espaçadores M3 + pés de borracha nos cantos |
+| Mecânica | 4 espaçadores M3 + pés de borracha nos cantos |
 
 ## 2. Ferramentas
 
@@ -49,7 +51,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 7. **Pinos macho longos (85 posições) por último, com o shield encaixado no Mega**, que serve de gabarito de alinhamento:
     - Corte as tiras: header 1x7 (potência), 2 x 1x8 (analógicos), 1x10, 1x8 e 1x8 (digitais) e 2x18 (cantos).
     - Encaixe o shield sobre o Mega com os pinos nos furos do Mega, solde 2 pinos das pontas de cada tira, confira se tudo ficou reto e solde o resto.
-    - Depois fixe os 6 espaçadores M3 nos furos do Mega e os 4 dos cantos com os pés de borracha.
+    - Depois fixe os 4 espaçadores M3 dos cantos com os pés de borracha.
 
 ## 4. Inspeção visual
 

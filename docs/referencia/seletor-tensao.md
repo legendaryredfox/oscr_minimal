@@ -11,6 +11,7 @@ Fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de 
 - LDO LD1117V33 (TO-220) com entrada em `+5V_CART` e saída em `VCC_CART`. O Q4 (IRF9540N) liga `+5V_CART` a `VCC_CART` quando o D18 está baixo (5 V); aberto, o LDO dá 3,3 V.
 - Q5 (2N7000) e 220 Ω seguram o `VCC_CART` em 3,3 V quando os sinais de 5 V injetam corrente.
 - 100 kΩ entre o gate do Q4 e `+5V_CART`: com o Mega em reset o Q4 fica aberto (3,3 V, o estado seguro de hardware). O comando do D18 passa por 1 kΩ.
+- O 10 µF da saída e o 100 nF da entrada do LDO ficam junto dele (até 7,5 mm, D294): sem o capacitor de saída por perto o LDO pode oscilar no modo 3,3 V.
 - Só o VCC dos slots com seletor e os capacitores deles ficam no `VCC_CART`; Si5351, PIC e pull-ups ficam no `+5V_CART`.
 - **Sem resistores em série (D140):** as redes DIP-16 de 470 Ω (RN) e os TVS DNP da `16_bits` saíram. As saídas do Mega vão direto aos slots, também no modo 3,3 V: o seletor só baixa o VCC do cartucho, os sinais continuam em 5 V. **Confira a tensão que o cartucho suporta antes de inserir**; um cartucho só de 3,3 V pode ser danificado. A proteção que fica é a do Arduino e do shield (fusível F1 e, na `16_bits`, os resistores série R3 a R14 das linhas de controle).
 - **J1 "TRAVA 3,3 V":** entre o gate do Q4 e `+5V_CART`; fechado, o Q4 nunca conduz e o 5 V fica impossível, mesmo com erro de software ou de GUI. É a única defesa independente do firmware contra 5 V no VCC do cartucho. Opcional.

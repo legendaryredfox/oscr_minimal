@@ -1,5 +1,7 @@
 # BOM — placa 16_bits (SNES e Mega Drive) v. 1.2
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entra **C7** (10 µF / 16 V, depois do fusível, perto do slot SNES). v1.3: entra **C9** (10 µF / 16 V, depois do fusível, perto do slot SNES); C7 e C8 mudam de lugar, para junto do U3. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 > **Atualização D146:** o R15 (pull-up de `/VRES`, DNP) também foi retirado da v1.2; nenhuma versão o tem mais. Ignore as menções a ele neste documento.
 
 > **Atualização D145:** a v1.2 não tem mais R3 a R14 (retirados); a v1.3 ainda os tem. Para a v1.2 ignore as linhas de R3 a R14.

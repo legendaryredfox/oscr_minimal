@@ -7,7 +7,7 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | v1.1: 144,1 × 134,1 mm; v1.0: 144,1 × 118,1 mm |
+| Dimensões | 144,1 × 108,6 mm |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
@@ -22,7 +22,7 @@ Mudam a cada exportação; confira com `sha256sum`.
 
 | Versão | Arquivo | SHA-256 |
 |---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | `c49f3b7641acbf031b1e719af0b4cbbab202e4d7153fa30d6169e323b5436f0b` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | `248f226fa1ca35edf7587e0797f6bab917c6a909513a8c47b93ade1f71e89acb` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | `7a36b69ffc3cda09030f3c6303c2f9980a1236aca42c7ae65bf2f3d214d8551e` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | `738fc39fe38013c5e9c6ffcaf58407496f210151573c37dfcde21a0529ce506d` |
 
 Verificação: `python3 tools/check_netlist.py --board 16_and_8_bits` (v1.1) e `python3 tools/check_netlist.py --board 16_and_8_bits boards/16_and_8_bits/hardware-v1.0/dumper.kicad_sch` (v1.0); ERC e DRC com `kicad-cli` (ver `README.md` da placa).

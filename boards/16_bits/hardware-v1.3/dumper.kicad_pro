@@ -340,6 +340,10 @@
       {
         "netclass": "Power",
         "pattern": "/+5V_CART"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_CART"
       }
     ]
   },

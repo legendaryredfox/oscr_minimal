@@ -7,7 +7,7 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 107,1 × 105,1 mm |
+| Dimensões | 107,1 × 60,6 mm |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
@@ -22,8 +22,8 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D293) | 99,8 × 62,5 mm | `1684ac5e7fa600a8f272b34ee69080d2cea62af450eb62a79a47265528d5d214` |
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 75,1 mm | `8079149dac27d3d13c2cd7a687c9d1b4a02841b090c1f115d89644639edd02e3` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 105,1 mm | `b3ff9a53a6507cbf8f803cf482ec80108160b2167732fae0abe3fa788aa5c96c` |
+| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D293) | 99,9 × 62,6 mm | `df5f3134f12b018fe7f81cde1fa4973715c14f5438720386c3399bf789d024ab` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 61,1 mm | `eeb08a237b9f63949bfc2002939513e03ce485ab70ec32ff5cd35434b8d0d821` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 60,6 mm | `b916189e858303b3970596c4ff62c9dd0cb0bd052f51b9de92f9fe6afb293599` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom v1.1`.

@@ -6,7 +6,7 @@
 
 Versão mínima de dois slots em shield para Arduino Mega 2560 R3, 100% THT, só USB, **5 V** fixo: **Mega Drive** (64p, 2,54 mm) e **Master System / Mark III** (50p, 2,54 mm). Um cartucho por vez. Pinagem idêntica ao OSCR HW5 (`docs/pinmap.md`; o SMS vem do `mastersystem_adapter` do OSCR).
 
-**Estado:** v1.0, 107,1 × 83,1 mm, 5V direto nos slots (nenhuma versão corta o 5V por software, D139: desligue o USB para trocar o cartucho). ERC 0 violações; DRC sem erros nem ligações abertas; netlist confere com `docs/pinmap.md` (`tools/check_netlist.py --board megadrive_sms --sem-troca`); gerbers em `fab/`. Roteada pelo Freerouting e costurada com vias de GND: **revisar o layout no KiCad antes de encomendar**. Nada encomendado, montado nem testado.
+**Estado:** v1.0, 107,1 × 80,6 mm, 5V direto nos slots (nenhuma versão corta o 5V por software, D139: desligue o USB para trocar o cartucho). ERC 0 violações; DRC sem erros nem ligações abertas; netlist confere com `docs/pinmap.md` (`tools/check_netlist.py --board megadrive_sms --sem-troca`); gerbers em `fab/`. Roteada pelo Freerouting e costurada com vias de GND: **revisar o layout no KiCad antes de encomendar**. Nada encomendado, montado nem testado.
 
 ## Decisões (2026-11-08, D136)
 
@@ -21,7 +21,7 @@ Versão mínima de dois slots em shield para Arduino Mega 2560 R3, 100% THT, só
 |---|---|---|
 | Slots | Mega Drive | Mega Drive e Master System (50p) |
 | Capacitores de 100 nF | C2, C3, C4 | C2, C3, C4 e C5 (junto ao 5V do slot SMS) |
-| Placa | 107,1 × 65,1 mm | 107,1 × 83,1 mm (slot SMS abaixo da fileira de baixo do Mega) |
+| Placa | 107,1 × 65,1 mm | 107,1 × 80,6 mm (slot SMS abaixo da fileira de baixo do Mega) |
 | Furos M3 | 4 | 6 |
 
 ## Adaptadores de referência

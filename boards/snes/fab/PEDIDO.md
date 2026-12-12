@@ -7,7 +7,7 @@ Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_M
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 107,1 × 75,1 mm |
+| Dimensões | 107,1 × 63,6 mm |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
@@ -22,6 +22,6 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 75,1 mm | `2edbd0abe23ab5d7a3bd46889225fb43d7dd3f81c2d020ce7d30c23ada33462d` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 63,6 mm | `398be1c0a11421781873d751a624cc68893546d3cda49f117107333d32e928dc` |
 
 Verificação: `python3 tools/check_netlist.py --board snes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh snes v1.0`.

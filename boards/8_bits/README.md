@@ -10,8 +10,8 @@ Versão mínima de três slots em shield para Arduino Mega 2560 R3, 100% THT, s�
 
 ## Versões (regra do usuário, 2026-11-11)
 
-- **v1.0: a mínima que funciona, com fusível.** 5V direto nos slots, atrás do F1 (suporte de fusível 5×20 mm de 500 mA, D144). 117,1 × 97,1 mm.
-- **v1.1: proteção mais robusta.** A v1.0 mais o seletor de tensão 3,3 V/5 V nos três slots (LDO LD1117V33, Q1 de bypass, Q2 de comando pelo D18; D138, D147) e o J1 "TRAVA 3,3 V". 117,1 × 109,1 mm. Firmware: ambiente `SerialASCII_Volt`.
+- **v1.0: a mínima que funciona, com fusível.** 5V direto nos slots, atrás do F1 (suporte de fusível 5×20 mm de 500 mA, D144). 117,1 × 94,6 mm.
+- **v1.1: proteção mais robusta.** A v1.0 mais o seletor de tensão 3,3 V/5 V nos três slots (LDO LD1117V33, Q1 de bypass, Q2 de comando pelo D18; D138, D147) e o J1 "TRAVA 3,3 V". 117,1 × 107,6 mm. Firmware: ambiente `SerialASCII_Volt`.
 
 O 5V dos slots **não é cortado por software** em nenhuma versão (D139): para trocar o cartucho, desligue o USB.
 

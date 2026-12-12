@@ -1,5 +1,7 @@
 # Montagem — placa nes (só NES) v1.1
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 > **v1.0 (D141):** sem o seletor (passos da v1.1 não valem); sem os 6 furos do Mega, então **não há os 6 espaçadores** (só os 4 de cantos com pés de borracha); o suporte do F1 fica entre o slot e o header de baixo do Mega, sem faixa extra. Sem espaçadores no Mega, segure o shield pelas laterais ao inserir ou retirar o cartucho: a força passa pelos pinos dos headers.
 
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Todas as referências (R1, C1...) estão no silkscreen e em `boards/nes/docs/bom.md`.

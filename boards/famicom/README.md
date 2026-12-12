@@ -8,7 +8,7 @@ Versão mínima de uma função: um slot **Famicom** (60p, 2,54 mm) em shield pa
 
 **Sem Si5351 e sem PIC:** o slot Famicom não tem pino de clock nem CIC do SNES; o `pinmap.md` não liga nenhum deles ao slot. A placa é a mais simples de todas: slot, LED, C1 e um capacitor.
 
-**Estado:** v1.1, 107,1 × 65,1 mm (v1.0: 107,1 × 61,1 mm). ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm desde o roteamento (padrão de net class `/+5V` já corrigido, D96). **Revisar o layout no KiCad antes de encomendar.** Nada encomendado nem montado. Montagem: `docs/montagem.md`.
+**Estado:** v1.1, 107,1 × 60,6 mm (v1.0: 107,1 × 61,1 mm). ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm desde o roteamento (padrão de net class `/+5V` já corrigido, D96). **Revisar o layout no KiCad antes de encomendar.** Nada encomendado nem montado. Montagem: `docs/montagem.md`.
 
 **NES:** cartucho de 72 pinos não entra aqui; use `boards/nes/`.
 
@@ -19,7 +19,7 @@ Versão mínima de uma função: um slot **Famicom** (60p, 2,54 mm) em shield pa
 | Slots | SNES, NES, Famicom, Mega Drive, GBA | só Famicom |
 | Mantido | LED (D1, R1), C1, C4 (VCC do slot; agora C2, D109) | idem |
 | Removido | SNES1, NES1, MD1, GBA1, Si5351 (U1), PIC (U2), R2, regulador U3 e C7, C8, C9, C2, C3, C5, C6, furos M2 | |
-| Placa | 144 × 108 mm | 107,1 × 65,1 mm |
+| Placa | 144 × 108 mm | 107,1 × 60,6 mm |
 
 O slot fica entre as fileiras de pinos do Mega, no mesmo lugar que o Mega Drive na `megadrive/`. **A v1.0 não tem os 6 furos do Mega** (só os 4 de canto) e o F1 fica entre o slot e o header de baixo do Mega, sem a faixa extra: 107,1 × 61,1 mm (D142). Na v1.1, os 6 furos não metalizados do Mega e os 4 de canto foram mantidos.
 

@@ -1,5 +1,7 @@
 # Montagem — placa megadrive_sms (Mega Drive + Master System) v1.0
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Todas as referências (R1, C1...) estão no silkscreen e em `boards/megadrive_sms/docs/bom.md`.
 
 > **Segurança:** só um cartucho por vez, **em um dos dois slots** (Mega Drive/Genesis ou Master System/Mark III). A placa não tem 3,3 V: não use adaptador de GB/GBA nela. **Esta versão (v1.0) não tem o desligamento por software:** antes de colocar ou tirar um cartucho, **desligue o cabo USB**; o silkscreen avisa "SÓ TROQUE O CARTUCHO COM O LED AMARELO ACESO".

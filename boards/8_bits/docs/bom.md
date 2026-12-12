@@ -1,5 +1,7 @@
 # BOM — placa 8_bits (NES, Famicom e Master System) v1.1
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C5** (100 nF, pino 31 do slot Famicom), **C6** (100 nF, pino 35 do slot Master System), **C7** (10 µF / 16 V, depois do fusível, perto do slot NES). v1.1: entram **C7** (100 nF, pino 31 do slot Famicom), **C8** (100 nF, pino 35 do slot Master System); C5 e C6 mudam de lugar, para junto do U2. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 Montagem **manual**. Lista gerada de `boards/8_bits/fab/bom-v1.1.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais dos slots e do módulo Si5351 (D17, D23); direção da etiqueta (D27).
@@ -10,7 +12,7 @@ Montagem **manual**. Lista gerada de `boards/8_bits/fab/bom-v1.1.csv` mais as pe
 |---|---|
 | Arquivo | `boards/8_bits/fab/dumper-v1.1-jlcpcb.zip` |
 | Camadas | 2 |
-| Dimensões | 117,1 × 109,1 mm na v1.1 e 117,1 × 97,1 mm na v1.0 (acima de 100 mm: faixa de preço maior) |
+| Dimensões | 117,1 × 107,6 mm na v1.1 e 117,1 × 94,6 mm na v1.0 (acima de 100 mm: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos | metalizados (inclui as vias de costura do GND) e 4 não metalizados de 3,2 mm (cantos) |

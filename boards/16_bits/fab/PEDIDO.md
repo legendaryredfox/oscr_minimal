@@ -17,7 +17,7 @@ Conteúdo (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 108,1 × 86,1 mm |
+| Dimensões | 108,1 × 96,1 mm |
 | Furos metalizados / não metalizados | 404 / 7 (os 7 são M3 de 3,2 mm: 4 de canto e 3 alinhados com o Mega) |
 | Furo mínimo | 0,3 mm (as 87 vias de 0,6/0,3 mm; mais 2 de 0,8/0,4 mm) |
 
@@ -101,6 +101,6 @@ As versões abaixo foram **refeitas** com o PTC F1 (opcional; sem ele, fio ou po
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `bb6429a1a3adc26ce66977211fe9fd9b1c3ecb6e96ca5c9ab3c9e0765bce2753` |
-| v1.2 | `dumper-v1.2-jlcpcb.zip` | 108,1 × 96,1 mm | `866f1e4f2b7c81a02590a1cc7f2e8ef2be19ad0334b8fde78089aef78fbc0f06` |
-| v1.3 | `dumper-v1.3-jlcpcb.zip` | 108,1 × 126,1 mm | `cd290e2e8782435375a3b5cf0f042b050189363f49933d18b50da2194c684134` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `a0dd2f528ca05896891eab3cb4b2fa6912b26f320329e83c2a25f1441486586c` |
+| v1.2 | `dumper-v1.2-jlcpcb.zip` | 108,1 × 96,1 mm | `ee9d2d9ac4e897beb7b4457daaf7878428f4cfb2552f341b067b42a2ab0f51b1` |
+| v1.3 | `dumper-v1.3-jlcpcb.zip` | 108,1 × 90,6 mm | `2f6d6e4d8b350fcfe5cac007fee73a8157cd44b0076bcd5a58f1fd42fa1b6492` |

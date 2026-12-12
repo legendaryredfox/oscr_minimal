@@ -1,5 +1,7 @@
 # BOM — placa famicom (só Famicom) v1.1
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C3** (100 nF, pino 31 do slot Famicom), **C4** (10 µF / 16 V, depois do fusível, perto do slot Famicom). v1.1: entra **C5** (100 nF, pino 31 do slot Famicom); C3 e C4 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 > **v1.0 (D142):** mesma lista sem as peças marcadas v1.1 (J1, LDO, Q4, Q5, 2 C, 3 R). Placa de 107,1 × 61,1 mm, só 4 furos não metalizados (os de canto) e **sem os 6 espaçadores do Mega**. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
 > **v0.9 (D293):** a lista da v1.0 mais **C3** (100 nF, no pino 31 do slot; o C2 passa ao pino 30) e **C4** (10 µF / 16 V radial Ø5 mm, passo 2 mm, depois do fusível). Placa de 99,8 × 62,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
@@ -14,10 +16,10 @@ Montagem **manual**. Lista gerada de `boards/famicom/fab/bom-v1.1.csv` mais as p
 |---|---|
 | Arquivo | `boards/famicom/fab/dumper-v1.1-jlcpcb.zip` |
 | Camadas | 2 |
-| Dimensões | 107,1 × 65,1 mm (acima de 100 mm de largura: faixa de preço maior) |
+| Dimensões | 107,1 × 60,6 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
-| Furos | metalizados (inclui as vias de costura do GND) e 10 não metalizados de 3,2 mm (4 de canto e 6 do Mega) |
+| Furos | metalizados (inclui as vias de costura do GND) e 4 não metalizados de 3,2 mm, os de canto (a v1.1 perdeu os 6 do Mega na D296) |
 | Demais | trilha/espaço mín. 0,2 mm; sem montagem; sem stencil |
 
 ## Componentes
@@ -39,7 +41,6 @@ Sem Si5351, PIC, R2, regulador nem pontos de teste.
 |---|---|---|
 | Pinos macho 2,54 mm, **cauda longa** (≥ 10 mm abaixo, ≥ 5 mm acima) | **85 posições** | Todos os pads do shield, inclusive os sem sinal (2 tiras 1x40 e 1 tira 2x20, corte em 2x18). |
 | Espaçador M3 + pé de borracha | 4 (cantos) | Só apoio. |
-| Espaçador M3 | 6 (furos do Mega) | Seguram o shield no Mega, como na `16_and_8_bits`. |
 | Cabo USB-C | 1 | Interface com o PC. |
 
 ## F1, J1 e seletor de tensão (D138)

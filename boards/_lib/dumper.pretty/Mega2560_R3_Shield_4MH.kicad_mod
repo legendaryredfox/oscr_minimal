@@ -50,6 +50,83 @@
 	)
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start 17.196 -52.4)
+		(end 43.256 -49.2)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "5ff95525-f07a-411a-b73b-575f930d076b")
+	)
+	(fp_rect
+		(start 28.88 -4.14)
+		(end 47.32 -0.94)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "567c5a25-4496-4304-a1a7-cd54c6eaf4bb")
+	)
+	(fp_rect
+		(start 44.12 -52.4)
+		(end 65.1 -49.2)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "60c55ee7-3652-4aa0-909c-84eda388af98")
+	)
+	(fp_rect
+		(start 49.2 -4.14)
+		(end 70.18 -0.94)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "5ec8fcc4-75d6-4b43-aff2-09345a41f0d3")
+	)
+	(fp_rect
+		(start 66.98 -52.4)
+		(end 87.96 -49.2)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "45e589d9-1ea4-4834-ae1a-b0a3c9ea4500")
+	)
+	(fp_rect
+		(start 72.06 -4.14)
+		(end 93.04 -0.94)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "ecf73871-098e-41c2-b3d3-9636cf6a9d1a")
+	)
+	(fp_rect
+		(start 92.38 -52.4)
+		(end 98.12 -6.02)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "B.SilkS")
+		(uuid "c723d62e-8686-47f1-adf7-e356a7c0aed0")
+	)
 	(fp_line
 		(start 0 -53.34)
 		(end 0 0)

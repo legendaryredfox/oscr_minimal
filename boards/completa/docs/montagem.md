@@ -1,5 +1,7 @@
 # Montagem — placa completa (SNES, NES, Famicom, Mega Drive, Master System, N64 e GBA) v1.1
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto, com as adaptações do GBA e do regulador de 3,3 V. Todas as referências (R1, C1...) estão no silkscreen e na `boards/completa/docs/bom.md`.
 
 > **v1.0:** sem o seletor de tensão (ver "F1, J1 e seletor", no fim): só o F1. **v1.1:** acrescenta o seletor 3,3 V/5 V.

@@ -1,5 +1,7 @@
 # Montagem — placa gb_gba (GBA; GB e GBC por adaptador) v1.0
 
+> **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
+
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto, com as adaptações do slot GBA (SMD) e do regulador de 3,3 V. Todas as referências (R1, C1...) estão no silkscreen e em `boards/gb_gba/docs/bom.md`.
 
 > **Segurança:** só um cartucho por vez. O slot GBA é **3,3 V**: nunca ligue o VCC dele ao 5V. Cartucho de GB e GBC só entra pelo adaptador (D56). Antes de trocar de cartucho, desligue o USB: o silkscreen avisa "TROQUE O CARTUCHO COM O USB DESLIGADO".
@@ -20,7 +22,7 @@ Quantidades e valores: `boards/gb_gba/docs/bom.md`. Resumo:
 | LED 3 mm | D1 |
 | Slot GBA 32 pads, SMD, 1,5 mm | GBA1 |
 | Pinos macho longos, 85 posições | pads do shield (A1) |
-| Mecânica | 4 espaçadores M3 + pés de borracha (furos do lado do Mega); a v1.0 não tem os 6 furos do Mega (D150) |
+| Mecânica | 4 espaçadores M3 + pés de borracha (furos de canto, D296); a v1.0 não tem os 6 furos do Mega (D150) |
 
 Não existem nesta placa: Si5351, PIC, R2 e os outros slots.
 

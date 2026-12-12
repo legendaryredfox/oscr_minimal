@@ -1,5 +1,7 @@
 # BOM — oscr_minimal (16_and_8_bits) v1.0 e v1.1
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C10** (100 nF, pino 31 do slot Famicom), **C11** (100 nF, pino A31 do slot Mega Drive), **C12** (10 µF / 16 V, depois do fusível, perto do slot SNES). v1.1: entram **C12** (100 nF, pino 31 do slot Famicom), **C13** (100 nF, pino A31 do slot Mega Drive), **C14** (10 µF / 16 V, depois do fusível, perto do slot SNES); C10 e C11 mudam de lugar, para junto do U4. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 Montagem **manual** (sem montagem pela JLCPCB). Esta lista vem de `boards/16_and_8_bits/fab/bom-v1.0.csv` ou `bom-v1.1.csv` (gerados do esquemático) mais as peças que não têm símbolo (pinos, espaçadores, cabo).
 
 > **Pendências antes de comprar (conferir quando as peças chegarem):**

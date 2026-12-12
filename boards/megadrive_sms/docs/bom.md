@@ -1,5 +1,7 @@
 # BOM — placa megadrive_sms (Mega Drive + Master System) v1.0
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C6** (100 nF, pino 35 do slot Master System), **C7** (10 µF / 16 V, depois do fusível, perto do slot Mega Drive). v1.1: entra **C8** (100 nF, pino 35 do slot Master System); C6 e C7 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 Montagem **manual**. Lista gerada de `boards/megadrive_sms/fab/bom-v1.0.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais dos slots Mega Drive e Master System (D17, D23, D136); direção da etiqueta de cada um (D27; a do SMS ainda não está no silk).
@@ -10,7 +12,7 @@ Montagem **manual**. Lista gerada de `boards/megadrive_sms/fab/bom-v1.0.csv` mai
 |---|---|
 | Arquivo | `boards/megadrive_sms/fab/dumper-v1.0-jlcpcb.zip` |
 | Camadas | 2 |
-| Dimensões | 107,1 × 83,1 mm (acima de 100 mm de largura: faixa de preço maior) |
+| Dimensões | 107,1 × 80,6 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos | metalizados (inclui as vias de costura do GND) e 6 não metalizados (3,2 mm, cantos) |

@@ -1,5 +1,7 @@
 # BOM — placa n64 (só N64) v1.0
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entram **C5** (10 µF / 16 V, depois do fusível, junto do U2), **C6** (100 nF, pino 42 do slot N64). Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 Montagem **manual**. Lista gerada de `boards/n64/fab/bom-v1.0.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais do slot N64 (50 pinos, 2,5 mm; o contorno do footprint é estimativa, D17/D120), do módulo Si5351 (D17, D23) e direção da etiqueta (D27).
@@ -10,7 +12,7 @@ Montagem **manual**. Lista gerada de `boards/n64/fab/bom-v1.0.csv` mais as peça
 |---|---|
 | Arquivo | `boards/n64/fab/dumper-v1.0-jlcpcb.zip` |
 | Camadas | 2 |
-| Dimensões | 110,1 × 65,1 mm (acima de 100 mm de largura: faixa de preço maior) |
+| Dimensões | 110,1 × 60,6 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos | metalizados (inclui as vias de costura do GND) e 10 não metalizados de 3,2 mm (4 de canto e 6 do Mega) |

@@ -1,5 +1,7 @@
 # BOM — placa nes (só NES) v1.1
 
+> **Capacitores (D294, 2026-12-11):** v1.0: entra **C3** (10 µF / 16 V, depois do fusível, perto do slot NES). v1.1: C3 e C4 mudam de lugar, para junto do U2. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+
 > **v1.0 (D141):** mesma lista sem as peças marcadas v1.1 (J1, LDO, Q1, Q2, 2 C, 3 R). Placa de 110,1 × 61,1 mm, só 4 furos não metalizados (os de canto) e **sem os 6 espaçadores do Mega**. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
 > **v0.9 (D292):** a lista da v1.0 mais **C3** (100 nF, na entrada do Si5351) e **C4** (10 µF / 16 V radial Ø5 mm, passo 2 mm, junto ao slot, depois do fusível). Placa de 99,8 × 62,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
@@ -14,7 +16,7 @@ Montagem **manual**. Lista gerada de `boards/nes/fab/bom-v1.1.csv` mais as peça
 |---|---|
 | Arquivo | `boards/nes/fab/dumper-v1.1-jlcpcb.zip` |
 | Camadas | 2 |
-| Dimensões | 110,1 × 65,1 mm (acima de 100 mm de largura: faixa de preço maior) |
+| Dimensões | 110,1 × 72,1 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos | metalizados (inclui as vias de costura do GND) e 10 não metalizados de 3,2 mm (4 de canto e 6 do Mega) |
