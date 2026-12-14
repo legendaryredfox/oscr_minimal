@@ -16,7 +16,11 @@ Para cada pacote de pedido de adaptadores/fontes.json (o zip que vai para o fabr
    que caem no GND (slot 5 e 36) e no VCC (slot 27 e 58).
 
 Uma numeração errada não acerta quase nada; a certa acerta tudo menos as divergências de verdade. O que não for
-regular (VB, com 4 fileiras) aparece com poucos acertos e fica para conferir à mão (D264 e as outras decisões).
+regular aparece com poucos acertos e fica para conferir à mão.
+
+Depois aplica as regras da seção 5 de docs/planos/adaptadores-v1.1.md (função `regras`) e aprova ou reprova cada pacote.
+Os v1.0 que se sabe que reprovam estão em CONHECIDAS, com as falhas exatas e o que fazer. Sai com 1 se aparecer uma
+falha que não está lá ou se uma que está lá sumir, e com 2 se faltar o gerbonara ou o shapely.
 
 Precisa de `gerbonara` e `shapely` (pip install gerbonara shapely; fora do requirements do host, como o pcbnew do
 gen_readme_versoes.py). Leva de segundos a um minuto por placa; guarda as ligações em ~/.cache/oscr_minimal/conferencia.
@@ -51,8 +55,30 @@ ANCORA = {"intellivision": "intv"}            # chave da pasta -> âncora do pla
 A_MAO = {"supercan": "slot NES de 72 pinos, conferido à mão na D276",
          "loopy": "entra nos headers do OSCR HW5, não num slot; pede adaptador novo (D274)",
          "gg": "slot Mega Drive (SAVE-THE-HERO) e Master System (StarshadeRETRO); sem seção no plano",
-         "sms": "slot Mega Drive; sem seção no plano",
-         "leapster": "conector SMD em 4 fileiras desencontradas; conferido à mão na D278 (mapa PCB de tools/check_adaptador_leapster.py)"}
+         "sms": "slot Mega Drive; sem seção no plano"}
+# cartucho de 3,3 V: o VCC do conector não pode estar na rede de 5 V do slot (pinos 27 e 58)
+TRES_V3 = {"ngp", "supervision", "pokemini", "vsmile", "ws", "jammerpro", "leapster"}
+# pino 57 do slot (CLK1 do Si5351): o que pode estar ligado a ele, por adaptador; nos outros, nada
+PINO57_OK = {"msx": {"42"},        # CLOCK do MSX, que o firmware gera ali (D230)
+             "a7800": {"32"},      # CLK de 2 MHz que o núcleo Atari7800.cpp liga no CLK1 (cartOn)
+             "a8bit": {"S"},       # PHI2 do 6502, que a costura gera no CLK1 (D213)
+             "c64": {"E"},         # PHI2 de 1 MHz que o núcleo Commodore64.cpp liga no CLK1 (cartOn)
+             "vectrex": {"12"},    # /OE: o firmware para o CLK1 em nível baixo (D289)
+             "trs80": {"6"}}       # E: o firmware para o CLK1 em nível alto (D289)
+# v1.0 que reprovam e já têm solução: pacote (caminho a partir de adaptadores/) -> (falhas esperadas, o que fazer)
+SO_3V3 = ({"vcc33"}, "v1.1 com regulador de 3,3 V (H1)")
+CONHECIDAS = {
+    "a7800/v1.0/pedido/7800.zip": ({"tabela:HALT"}, "pedir a v0.2, que liga o HALT"),
+    "jaguar/v1.0/pedido/SNS2Jag.zip": ({"tabela:SER do 74HC595 (fork, D281)"}, "fio do SER ao dedo 4 (M1, README do v1.0)"),
+    "ti99/v1.0/pedido/ti99.zip": ({"tabela:GRC", "pino57"}, "corte e fio do GRC ao dedo 48 (F4, README do v1.0)"),
+    "jammerpro/v1.0/pedido/littlejammerpro.zip": ({"tabela:SCLK", "pino57", "vcc33"}, "v1.1 com regulador e SCLK no dedo 28 (H1)"),
+    "leapster/v1.0/pedido/leap.zip": ({"tabela:EEP_SCL", "pino57", "vcc33"}, "v1.1 com regulador e SCL no dedo 2 (H1)"),
+    "ws/v1.0/pedido/wonderswan_adapter_v2.zip": ({"tabela:CLK", "vcc33"}, "v1.1 com regulador e CLK direto no dedo 33 (H1)"),
+    "ngp/v1.0/ngp_adapter.zip": SO_3V3,
+    "supervision/v1.0/pedido/watara.zip": SO_3V3,
+    "pokemini/v1.0/pedido/pokemini.zip": SO_3V3,
+    "vsmile/v1.0/pedido/vsmile.zip": SO_3V3,
+}
 LETRAS = [c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in "GIOQ"]   # letras de conector de borda (sem G, I, O, Q)
 # posições k do molde do slot SNES (passo de 2,5 mm) -> pino da face 1–31
 MOLDE_SNES = {k: k + 1 for k in range(0, 4)} | {k: k - 1 for k in range(6, 29)} | {k: k - 3 for k in range(31, 35)}
@@ -360,6 +386,14 @@ def numeracoes(fileiras, ligados=frozenset()):
                         lab[c] = ("N", n)
                         n += 1
                 yield "sequencial, " + nome, lab
+                if R == 4 and len(set(sent)) == 1 and [len(r) for r in rr] == [15] * 4:
+                    # Leapster: 2 × 30 posições, cada face em 2 fileiras desencontradas, que trocam de par na chave
+                    # (1, 3 a 9 e 12, 14 a 30 numa; 2, 4 a 10 e 11, 13 a 29 na outra)
+                    impar, par = [*range(1, 10, 2), *range(12, 31, 2)], [*range(2, 11, 2), *range(11, 30, 2)]
+                    lab = {}
+                    for t, r, ns in (("A", rr[0], impar), ("A", rr[1], par), ("B", rr[2], impar), ("B", rr[3], par)):
+                        lab |= {c: (t, n) for c, n in zip(r, ns)}
+                    yield "A e B em 4 fileiras desencontradas, " + nome, lab
                 if R == 2 and len(rr[0]) == len(rr[1]):
                     lab = {}
                     for i, (a, b) in enumerate(zip(*rr)):
@@ -469,8 +503,8 @@ def conferir(chave: str, pacote: Path) -> dict:
             cand = [(nota, "sem numeração", {})]
         else:
             cand = []
-            # subconjuntos de até 3 fileiras, os de menos pads primeiro (no empate fica o menor: fileira a mais é outra peça)
-            subs = [list(sub) for n in range(1, min(3, len(fileiras)) + 1) for sub in itertools.combinations(fileiras, n)]
+            # subconjuntos das fileiras, os de menos pads primeiro (no empate fica o menor: fileira a mais é outra peça)
+            subs = [list(sub) for n in range(1, len(fileiras) + 1) for sub in itertools.combinations(fileiras, n)]
             for sub in sorted(subs, key=lambda sb: sum(len(f) for f in sb)):
                 for nome, lab in numeracoes(sub, ligados):
                     nota = sum(1 for s, pinos, cel, labs, cs in alvo if labs and labs <= {lab.get(c) for c in cs})
@@ -482,13 +516,14 @@ def conferir(chave: str, pacote: Path) -> dict:
     rep |= {"orientacao": f"face {'de cima' if orient[0] == 'T' else 'de baixo'} = 1–31, "
                           f"{'sentido do molde' if orient[1] == 1 else 'espelhado'}",
             "numeracao": nome, "fileiras": [len(f) for f in fileiras], "acertos": nota, "linhas": len(alvo)}
-    rep["divergencias"] = []
+    rep["divergencias"], rep["sinais"] = [], []
     usados = set()
     for s, pinos, cel, labs, cs in alvo:
         usados |= set(pinos)
         achou = sorted({texto(lab[c]) for c in cs if c in lab}, key=_ordem) if lab else (["ligado"] if cs else [])
         ok = (labs <= {lab.get(c) for c in cs}) if (labs and lab) else bool(cs)
         if not ok:
+            rep["sinais"].append(s)
             rep["divergencias"].append(f"{s}: plano slot {'/'.join(map(str, pinos))} -> conector {cel or '?'}; "
                                        f"no PCB -> {', '.join(achou) or 'nada'}")
     fora = {}
@@ -503,8 +538,34 @@ def conferir(chave: str, pacote: Path) -> dict:
     for nome_rede, ps in (("gnd", (5, 36)), ("vcc", (27, 58))):
         cs = set().union(*[rede_chaves.get(p2r.get(p), set()) for p in ps if p in p2r]) if any(p in p2r for p in ps) else set()
         rep[nome_rede] = sorted({texto(lab[c]) for c in cs if c in lab}, key=_ordem) if lab else (["ligado"] if cs else [])
+    em57 = rede_chaves.get(p2r.get(57), set())
+    rep["pino57"] = sorted({texto(lab[c]) for c in em57 if c in lab}, key=_ordem) or (["pad fora do conector"] if em57 else [])
     rep["gnd_vcc_curto"] = bool({p2r.get(5), p2r.get(36)} & {p2r.get(27), p2r.get(58)} - {None})
     return rep
+
+
+def regras(chave: str, rep: dict) -> dict[str, str]:
+    """Falhas de um pacote já conferido: {código: explicação}; vazio = aprovado."""
+    if "erro" in rep:
+        return {"erro": rep["erro"]}
+    f = {f"tabela:{s}": d for s, d in zip(rep["sinais"], rep["divergencias"])}
+    if rep["gnd_vcc_curto"]:
+        f["curto"] = "GND e VCC do slot na mesma rede"
+    if chave in TRES_V3 and rep["vcc"]:
+        f["vcc33"] = f"cartucho de 3,3 V com o VCC ({', '.join(rep['vcc'])}) no 5 V do slot"
+    if sobra := set(rep["pino57"]) - PINO57_OK.get(chave, set()):
+        f["pino57"] = f"pino 57 do slot (CLK1 do Si5351) ligado a {', '.join(sorted(sobra, key=_ordem))}"
+    return f
+
+
+def veredito(pacote: str, falhas: dict[str, str]) -> tuple[bool, str]:
+    """(está como se espera?, texto); `pacote` é o caminho a partir de adaptadores/."""
+    esperadas, fazer = CONHECIDAS.get(pacote, (set(), ""))
+    if sumiu := esperadas - set(falhas):
+        return False, f"REVER CONHECIDAS: não falha mais em {', '.join(sorted(sumiu))}"
+    if novas := set(falhas) - esperadas:
+        return False, f"REPROVADO: {', '.join(sorted(novas))}"
+    return True, f"reprovado, como se espera ({', '.join(sorted(falhas))}): {fazer}" if falhas else "aprovado"
 
 
 def pacotes() -> list[tuple[str, Path]]:
@@ -525,7 +586,7 @@ def main() -> int:
     ap.add_argument("chaves", nargs="*")
     ap.add_argument("--json")
     a = ap.parse_args()
-    res = []
+    res, ruins = [], []
     for chave, pac in pacotes():
         if a.chaves and chave not in a.chaves:
             continue
@@ -535,15 +596,22 @@ def main() -> int:
             continue
         try:
             r = conferir(chave, pac)
+        except ImportError as e:
+            print(f"falta o pacote Python '{e.name}': pip install gerbonara shapely", file=sys.stderr)
+            return 2
         except KeyError as e:
             r = {"pacote": str(pac.relative_to(ROOT)), "erro": f"sem tabela no plano ({e})"}
         except Exception as e:                                       # noqa: BLE001 (relatório, não para no primeiro)
             r = {"pacote": str(pac.relative_to(ROOT)), "erro": f"{type(e).__name__}: {e}"}
         r["chave"] = chave
         res.append(r)
+        r["falhas"] = regras(chave, r)
+        bom, frase = veredito(str(pac.relative_to(ROOT / "adaptadores")), r["falhas"])
+        if not bom:
+            ruins.append(r["pacote"])
         print(f"{chave} ({r['pacote']}):", flush=True)
         if "erro" in r:
-            print(f"   ERRO {r['erro']}")
+            print(f"   ERRO {r['erro']}\n   {frase}")
             continue
         print(f"   {r['acertos']}/{r['linhas']} linhas; {r['orientacao']}; {r['numeracao']}; fileiras {r['fileiras']}")
         for x in r["divergencias"]:
@@ -552,9 +620,14 @@ def main() -> int:
             print(f"   fora da tabela: slot {p} -> {', '.join(l)}")
         print(f"   GND (slot 5/36) -> {', '.join(r['gnd']) or 'nada'}; VCC (slot 27/58) -> {', '.join(r['vcc']) or 'nada'}"
               + ("; CURTO GND-VCC" if r["gnd_vcc_curto"] else ""))
+        for cod, x in r["falhas"].items():
+            if not cod.startswith("tabela:"):
+                print(f"   REGRA {x}")
+        print(f"   {frase}")
     if a.json:
         Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return 0
+    print(f"{len(res)} pacotes; " + (f"fora do esperado: {', '.join(ruins)}" if ruins else "tudo como se espera"))
+    return 1 if ruins else 0
 
 
 if __name__ == "__main__":

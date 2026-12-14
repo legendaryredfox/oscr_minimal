@@ -79,7 +79,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
 **T1.** `tools/adaptador_conferencia.py` ganha regras por adaptador, para conferir as v1.1 e vigiar os v1.0:
 
 - VCC do cartucho **fora** da rede dos pinos 27 e 58 nos de 3,3 V (hoje ela só informa os rótulos do conector no VCC);
-- pino 57 sem ligação, menos onde o plano o usa (`msx`);
+- pino 57 sem ligação, menos onde o plano o usa (`msx`, `a7800`, `a8bit`, `c64`) ou o firmware o prende (`vectrex`, `trs80`);
 - sinal de relógio no pino certo (`SCLK` no 28, `SCL` no 2, `GRC` no 28 ou no 48, `CLK` do WonderSwan no 33).
 
 Saída com código diferente de zero quando uma regra falha, para entrar no conjunto de conferências (`check_adaptadores.py`).
@@ -91,7 +91,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 | 0 | Respostas às decisões da seção 7 (feito: D289, D290) | — |
 | 1 | F1, F2, F3 (feitas, D289) e F4 (feita, D291) no firmware; decisão nova em `decisoes.md`; textos do PC só se mudar algum erro | build de todos os ambientes, `pc-tests`, pytest do host, testes Kotlin; flash e RAM medidos |
 | 2 | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
-| 3 | T1 | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
+| 3 | T1 (feita, D297) | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
 | 4 | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
 | 5 | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
 | 6 | (H2 descartada, D290) | — |
