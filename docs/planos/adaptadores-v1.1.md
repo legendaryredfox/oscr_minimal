@@ -36,9 +36,9 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
 
 ## 3. Montagem do v1.0 (só documentação)
 
-**M1. Jaguar:** um fio de um dos dois pads THT de 1,5 mm do `SER` ao dedo 4 do slot (o dedo 4 não tem ligação no PCB; o pino 31 do slot não tem ligação nas nossas placas, então a trilha até ele pode ficar). Foto ou desenho no `adaptadores/jaguar/v1.0/README.md`, com o teste: continuidade do pino 14 do primeiro 74HC595 ao dedo 4.
+**M1. Jaguar (feito, D298):** um fio do pad do header "To MD" da placa principal (à direita, acima do dedo 31) ao dedo 4 do slot. O PCB é um painel: o outro pad THT do `SER`, "To SNES", fica na placa de expansão do Mega Drive, que se destaca e não é usada (o dedo 4 não tem ligação no PCB; o pino 31 do slot não tem ligação nas nossas placas, então a trilha até ele pode ficar). Foto ou desenho no `adaptadores/jaguar/v1.0/README.md`, com o teste: continuidade do pino 14 do primeiro 74HC595 ao dedo 4.
 
-**M2. WonderSwan:** fechar o jumper do `CLK` do lado do pino 33 (PE5, D268), nunca do pino 1. Vale enquanto não houver a v1.1; com o VDD no 5 V, o v1.0 só serve para teste com 3,3 V externo (opção 3 da D203).
+**M2. WonderSwan (feito, D298):** fechar o jumper do `CLK` do lado do pino 33 (PE5, D268), nunca do pino 1. Vale enquanto não houver a v1.1; com o VDD no 5 V, o v1.0 só serve para teste com 3,3 V externo (opção 3 da D203).
 
 **Vectrex e TRS-80, se F1 ou F2 reprovarem na bancada:** corte da trilha que chega ao dedo 57 e fio do pino 12 ao GND (Vectrex) ou do pino 6 ao +5V (TRS-80). Fica escrito no README do v1.0 como plano B.
 
@@ -90,7 +90,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 |---|---|---|
 | 0 | Respostas às decisões da seção 7 (feito: D289, D290) | — |
 | 1 | F1, F2, F3 (feitas, D289) e F4 (feita, D291) no firmware; decisão nova em `decisoes.md`; textos do PC só se mudar algum erro | build de todos os ambientes, `pc-tests`, pytest do host, testes Kotlin; flash e RAM medidos |
-| 2 | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
+| 2 (feita, D298) | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
 | 3 | T1 (feita, D297) | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
 | 4 | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
 | 5 | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
