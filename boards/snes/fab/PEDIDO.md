@@ -22,6 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
+| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D299) | 99,9 × 63,6 mm | `9fe5a2837dcdf16d79accdf843684e0e41dace6a23e35779c473f6eb6e3c8e29` |
 | v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 63,6 mm | `398be1c0a11421781873d751a624cc68893546d3cda49f117107333d32e928dc` |
 
 Verificação: `python3 tools/check_netlist.py --board snes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh snes v1.0`.

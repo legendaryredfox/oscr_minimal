@@ -10,7 +10,7 @@ Versão **v1.0** da placa [`n64`](../README.md): shield 100% THT para Arduino Me
 |---|---|
 | Slots | N64 (50 pinos), 3,3 V |
 | Circuitos | Si5351 só para a EEPROM. |
-| Tamanho | 110,1 × 75,1 mm |
+| Tamanho | 110,1 × 60,6 mm |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -24,6 +24,10 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
+## O que muda em relação à v0.9
+
+Mesma lista de peças.
+
 ## Lista de peças
 
 | Referências | Valor | Footprint | Qtd |
@@ -31,7 +35,8 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
 | C2,C3 | 1u | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
-| C4 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 1 |
+| C4,C6 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
+| C5 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FLG1,FLG2 | PWR_FLAG | `` | 2 |
@@ -50,7 +55,7 @@ python3 tools/check_netlist.py --board n64 boards/n64/hardware-v1.0/dumper.kicad
 kicad-cli sch erc boards/n64/hardware-v1.0/dumper.kicad_sch
 kicad-cli pcb drc boards/n64/hardware-v1.0/dumper.kicad_pcb
 tools/export_fab.sh n64 v1.0
-tools/render_board.sh n64 v1.0
+tools/render_board.sh n64 v0.9 v1.0
 ```
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/).

@@ -10,7 +10,7 @@ Versão **v1.0** da placa [`megadrive_sms`](../README.md): shield 100% THT para 
 |---|---|
 | Slots | Mega Drive (64p, 2,54 mm) e Master System / Mark III (50p, 2,54 mm), 5 V ou 3,3 V (seletor na v1.1); **um cartucho por vez** |
 | Circuitos | Sem Si5351 e sem PIC (pino 47, Clock, do slot SMS sem ligação). |
-| Tamanho | 107,1 × 93,1 mm |
+| Tamanho | 107,1 × 80,6 mm |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -30,7 +30,8 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4,C5 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 4 |
+| C2,C3,C4,C5,C6 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 5 |
+| C7 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FLG1,FLG2 | PWR_FLAG | `` | 2 |

@@ -2,7 +2,9 @@
 
 ![Render 3D da placa n64 (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md).
+
+**v0.9:** A v1.0 em **99,8 × 60,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): o R1 mudou de lugar; o título foi para a direita do aviso; só os 4 furos de canto (D299). Projeto em `hardware-v0.9/`; fábrica em `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`; renders em `hardware-v0.9/`. Roteada pelo Freerouting: **revisar o layout no KiCad antes de encomendar**. Verificação: `python3 tools/check_netlist.py --board n64 boards/n64/hardware-v0.9/dumper.kicad_sch`.
 
 **Slots:** N64 (50 pinos, cartucho de 3,3 V; footprint `N64_Slot` do OSCR, a trazer para `_lib/`)
 

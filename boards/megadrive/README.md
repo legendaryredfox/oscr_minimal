@@ -2,7 +2,7 @@
 
 ![Render 3D da placa megadrive (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
 
 Versão mínima de uma função: um slot **Mega Drive** (64p, 2,54 mm) em shield para Arduino Mega 2560 R3, 100% THT, só USB, **5 V** fixo. Um cartucho por vez. Pinagem idêntica ao OSCR HW5 (`docs/pinmap.md`, recorte da `16_bits`).
 
@@ -49,6 +49,7 @@ tools/export_fab.sh megadrive v1.0
 
 | Versão | O que tem | Projeto KiCad | Fábrica | Renders (cima e baixo) |
 |---|---|---|---|---|
+| v0.9 | A v1.0 em **99,8 × 63,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1, C4 e C5 mudaram de lugar (e os pontos de teste TP1 a TP6 desceram 3 mm); só os 4 furos de canto (D299). Roteada pelo Freerouting: revisar o layout no KiCad | `hardware-v0.9/` | `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv` | `hardware-v0.9/render-cima.png`, `hardware-v0.9/render-baixo.png` |
 | v1.0 | F1 (suporte de fusível); 5V direto nos slots | `hardware-v1.0/` | `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv` | `hardware-v1.0/render-cima.png`, `hardware-v1.0/render-baixo.png` |
 | v1.1 | v1.0 mais o seletor de tensão 3,3 V/5 V e o J1 (D138; sem resistores em série, D140) | `hardware-v1.1/` | `fab/gerbers-v1.1/`, `fab/dumper-v1.1-jlcpcb.zip`, `fab/bom-v1.1.csv` | `hardware-v1.1/render-cima.png`, `hardware-v1.1/render-baixo.png` (`render.png` = v1.1, de cima) |
 

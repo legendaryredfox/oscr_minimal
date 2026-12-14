@@ -62,7 +62,7 @@ PLACAS = {
                  ("v1.3", "hardware-v1.3", "gerbers-v1.3", False,
                   "A v1.2 mais o seletor de tensão 3,3 V/5 V do slot Mega Drive (D138), sem R15, TVS nem resistores de 470 Ω em série (D140). Roteada pelo Freerouting: **revisar no KiCad antes de encomendar**. Sem as RN, os TVS e o R15 (D140), foi roteada de novo pelo Freerouting (0 ligações abertas; as antigas `/A4` e `/D17` fecharam).")]),
     "megadrive": dict(nome="megadrive", slots="Mega Drive (64p, 2,54 mm), 5 V", extra="Si5351 e PIC12F629 (herdados da `16_bits`, ver `docs/bom.md`).",
-                      versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, ""), ("v1.1", "hardware-v1.1", "gerbers-v1.1", False, "")]),
+                      versoes=[("v0.9", "hardware-v0.9", "gerbers-v0.9", False, "A v1.0 dentro de **100 × 100 mm** (99,8 × 63,5 mm), o lote mais barato da JLCPCB (D299); o slot e o Mega não mudam de lugar. Pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1, C4 e C5 mudaram de lugar. Só os 4 furos de canto. Roteada pelo Freerouting: **revisar o layout no KiCad**."), ("v1.0", "hardware-v1.0", "gerbers-v1.0", False, ""), ("v1.1", "hardware-v1.1", "gerbers-v1.1", False, "")]),
     "megadrive_sms": dict(nome="megadrive_sms", slots="Mega Drive (64p, 2,54 mm) e Master System / Mark III (50p, 2,54 mm), 5 V ou 3,3 V (seletor na v1.1); **um cartucho por vez**", extra="Sem Si5351 e sem PIC (pino 47, Clock, do slot SMS sem ligação).",
                           versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, ""), ("v1.1", "hardware-v1.1", "gerbers-v1.1", False, "Sem as redes RN (D140), foi roteada de novo pelo Freerouting (0 ligações abertas): **revisar o layout no KiCad**. Nada montado nem testado.")]),
     "8_bits": dict(nome="8_bits", slots="NES (72p, 2,5 mm), Famicom (60p, 2,54 mm) e Master System / Mark III (50p, 2,54 mm), 5 V ou 3,3 V (seletor na v1.1); **um cartucho por vez, em um slot só**", extra="Si5351 (clock só do NES), sem PIC. Pino 47 (Clock) do slot SMS sem ligação.",
@@ -72,7 +72,7 @@ PLACAS = {
                      versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "A `16_and_8_bits` v1.0 (já com o F1) mais os slots SMS (C10) e N64 (C11). Mínima que funciona, com fusível. Roteada pelo Freerouting: **revisar o layout no KiCad**."),
                               ("v1.1", "hardware-v1.1", "gerbers-v1.1", False, "A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom, Mega Drive e SMS (o SNES fica em 5 V por causa do SA-1), J1 (trava de 3,3 V) e o F1. Seletor transplantado da `8_bits` v1.1; roteada pelo Freerouting (**revisar o layout no KiCad**). Nada montado nem testado.")]),
     "snes": dict(nome="snes", slots="SNES (62p, 2,5 mm), 5 V", extra="Si5351 em header fêmea e PIC12F629 (CIC) em soquete.",
-                 versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
+                 versoes=[("v0.9", "hardware-v0.9", "gerbers-v0.9", False, "A v1.0 dentro de **100 × 100 mm** (99,8 × 63,5 mm), o lote mais barato da JLCPCB (D299); o slot e o Mega não mudam de lugar. Pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1 e R2 mudaram de lugar. Só os 4 furos de canto. Roteada pelo Freerouting: **revisar o layout no KiCad**."), ("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
     "nes": dict(nome="nes", slots="NES (72p, 2,5 mm), 5 V", extra="Si5351 (clock do slot), sem PIC.",
                 versoes=[("v0.9", "hardware-v0.9", "gerbers-v0.9", False,
                           "A v1.0 dentro de **100 × 100 mm**, o lote mais barato da JLCPCB (D292). **O corpo do slot passa cerca de 2 mm da borda esquerda da placa**; os pinos ficam a 1,8 mm da borda. O R1 saiu de cima do USB-B do Mega (K-5) e o F1 do jack de energia. Capacitores depois do fusível: C2 (100 nF) e C4 (10 µF) junto ao VCC do slot, C3 (100 nF) no Si5351; o C1 (470 µF) fica antes do fusível. Só os 4 furos de canto, como a v1.0. Roteada pelo Freerouting: **revisar o layout no KiCad**."),
@@ -84,9 +84,9 @@ PLACAS = {
     "famicom_nes": dict(nome="famicom_nes", slots="Famicom (60p) e NES (72p) em paralelo, 5 V; **um cartucho por vez, em um slot só**", extra="Si5351, sem PIC.",
                         versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, ""), ("v1.1", "hardware-v1.1", "gerbers-v1.1", False, "")]),
     "gb_gba": dict(nome="gb_gba", slots="GBA (32 pads SMD, 1,5 mm), 3,3 V; GB e GBC só com adaptador", extra="Sem Si5351 e sem PIC.",
-                   versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
+                   versoes=[("v0.9", "hardware-v0.9", "gerbers-v0.9", False, "A v1.0 dentro de **100 × 100 mm** (99,8 × 87,1 mm), o lote mais barato da JLCPCB (D299). **O slot GBA girou 90 graus e foi para baixo do Mega**, fora da área dele: o cartucho continua deitado, etiqueta para cima, e **entra pela borda de baixo**. O C4 (100 nF do pino 1) foi para a direita do slot. Só os 4 furos de canto. Roteada pelo Freerouting: **revisar o layout no KiCad**."), ("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
     "n64": dict(nome="n64", slots="N64 (50 pinos), 3,3 V", extra="Si5351 só para a EEPROM.",
-                versoes=[("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
+                versoes=[("v0.9", "hardware-v0.9", "gerbers-v0.9", False, "A v1.0 dentro de **100 × 100 mm** (99,8 × 60,5 mm), o lote mais barato da JLCPCB (D299); o slot e o Mega não mudam de lugar. Pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): o R1 mudou de lugar; o título foi para a direita do aviso. Só os 4 furos de canto. Roteada pelo Freerouting: **revisar o layout no KiCad**."), ("v1.0", "hardware-v1.0", "gerbers-v1.0", False, "")]),
 }
 
 

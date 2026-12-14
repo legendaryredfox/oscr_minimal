@@ -14,7 +14,6 @@ Versão **v1.0** da placa [`nes`](../README.md): shield 100% THT para Arduino Me
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
-| Mecânica | Sem os 6 furos M3 do Mega (só os 4 furos de canto); F1 entre o slot e o header do Mega, sem a faixa extra de baixo (D141) |
 | Estado | Nada montado nem testado com cartucho; revisar o layout no KiCad antes de encomendar |
 
 ## Troca de cartucho
@@ -25,6 +24,12 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
+## O que muda em relação à v0.9
+
+| Peça | Referências | Antes | Agora |
+|---|---|---|---|
+| 100n | C2 | 2 | 1 |
+
 ## Lista de peças
 
 | Referências | Valor | Footprint | Qtd |
@@ -32,6 +37,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
 | C2 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 1 |
+| C3 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FLG1,FLG2 | PWR_FLAG | `` | 2 |
@@ -48,7 +54,7 @@ python3 tools/check_netlist.py --board nes boards/nes/hardware-v1.0/dumper.kicad
 kicad-cli sch erc boards/nes/hardware-v1.0/dumper.kicad_sch
 kicad-cli pcb drc boards/nes/hardware-v1.0/dumper.kicad_pcb
 tools/export_fab.sh nes v1.0
-tools/render_board.sh nes v1.0 v1.1
+tools/render_board.sh nes v0.9 v1.0 v1.1
 ```
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/).

@@ -10,7 +10,7 @@ Versão **v1.3** da placa [`16_bits`](../README.md): shield 100% THT para Arduin
 |---|---|
 | Slots | SNES (62p) e Mega Drive (64p), 5 V |
 | Circuitos | Si5351 em header fêmea e PIC12F629 (CIC do SNES) em soquete. Sem botão de reset em nenhuma versão (D128). |
-| Tamanho | 108,1 × 126,1 mm |
+| Tamanho | 108,1 × 90,6 mm |
 | Projeto KiCad | [`hardware-v1.3/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.3/`, `../fab/dumper-v1.3-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -36,11 +36,11 @@ A v1.2 mais o seletor de tensão 3,3 V/5 V do slot Mega Drive (D138), sem R15, T
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10k (DNP) | R15 | 1 | 0 |
-| 10u/16V | C8 | 0 | 1 |
+| 10u/16V | C8,C9 | 0 | 2 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q4 | 0 | 1 |
 | 2N7000 | Q5 | 0 | 1 |
+| 0R | R3,R4,R5,R6,R7,R8,R9,R10,R11,R12,R13,R14 | 0 | 12 |
 | 100k | R23 | 0 | 1 |
 | 1k | R24 | 0 | 1 |
 | 220R | R25 | 0 | 1 |
@@ -54,7 +54,7 @@ A v1.2 mais o seletor de tensão 3,3 V/5 V do slot Mega Drive (D138), sem R15, T
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
 | C2,C3,C4,C5,C6,C7 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 6 |
-| C8 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
+| C8,C9 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 2 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FLG1,FLG2 | PWR_FLAG | `` | 2 |

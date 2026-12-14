@@ -22,6 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
+| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D299) | 99,9 × 63,6 mm | `d2d2775c610df7d51f8a665f3cf4c2956027326ba16a893f9f2517867c5f84cf` |
 | v1.0 | `dumper-v1.0-jlcpcb.zip` | 107,1 × 63,6 mm | `b74e601f7d33aeb99f5e28081fe99e5107b0d405e3588aa6f15fd2c7597f1526` |
 | v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 63,6 mm | `1ec7e73ea334228d7c63df6ea5a8773ef55503261157c18928578c162a025758` |
 

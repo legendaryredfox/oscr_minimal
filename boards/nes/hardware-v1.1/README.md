@@ -10,7 +10,7 @@ Versão **v1.1** da placa [`nes`](../README.md): shield 100% THT para Arduino Me
 |---|---|
 | Slots | NES (72p, 2,5 mm), 5 V |
 | Circuitos | Si5351 (clock do slot), sem PIC. |
-| Tamanho | 110,1 × 84,1 mm (antes 95,1; D150) |
+| Tamanho | 110,1 × 72,1 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -24,15 +24,14 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
-**Seletor de tensão 3,3 V/5 V dos slots NES** (LDO LD1117V33 em TO-220, Q1 de bypass, Q2 de carga, comando no D18; sem resistores em série entre o Mega e os slots, D140). **Padrão: 5 V**; 3,3 V só quando o usuário pede (`--voltage 3v3`, ou o botão da GUI). Passar de 3,3 V para 5 V mostra um alerta e pede confirmação. Os outros slots e o Si5351/PIC ficam direto no 5 V. Cartuchos de 3,3 V ligados em 5 V podem queimar, e em 3,3 V as saídas do Mega continuam em 5 V: **confira a tensão que o cartucho suporta antes de inserir**.
+**Seletor de tensão 3,3 V/5 V dos slots NES** (LDO LD1117V33 em TO-220, Q4 de bypass, Q5 de carga, comando no D18; sem resistores em série entre o Mega e os slots, D140). **Padrão: 5 V**; 3,3 V só quando o usuário pede (`--voltage 3v3`, ou o botão da GUI). Passar de 3,3 V para 5 V mostra um alerta e pede confirmação. Os outros slots e o Si5351/PIC ficam direto no 5 V. Cartuchos de 3,3 V ligados em 5 V podem queimar, e em 3,3 V as saídas do Mega continuam em 5 V: **confira a tensão que o cartucho suporta antes de inserir**.
 
-**J1: jumper "TRAVA 3,3 V", opcional.** Fechado, prende o gate do Q1 no 5 V e o slot nunca passa de 3,3 V, mesmo com erro de software ou de GUI: é a única defesa independente do firmware. Aberto, o seletor funciona normalmente.
+**J1: jumper "TRAVA 3,3 V", opcional.** Fechado, prende o gate do Q4 no 5 V e o slot nunca passa de 3,3 V, mesmo com erro de software ou de GUI: é a única defesa independente do firmware. Aberto, o seletor funciona normalmente.
 
 ## O que muda em relação à v1.0
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C4 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q1 | 0 | 1 |
 | 2N7000 | Q2 | 0 | 1 |
@@ -73,7 +72,7 @@ python3 tools/check_netlist.py --board nes boards/nes/hardware-v1.1/dumper.kicad
 kicad-cli sch erc boards/nes/hardware-v1.1/dumper.kicad_sch
 kicad-cli pcb drc boards/nes/hardware-v1.1/dumper.kicad_pcb
 tools/export_fab.sh nes v1.1
-tools/render_board.sh nes v1.0 v1.1
+tools/render_board.sh nes v0.9 v1.0 v1.1
 ```
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/).

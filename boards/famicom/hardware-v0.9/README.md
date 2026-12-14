@@ -4,7 +4,7 @@
 
 ![famicom v0.9, vista de baixo (render 3D do KiCad)](render-baixo.png)
 
-Versão **v0.9** da placa [`famicom`](../README.md): shield 100% THT para Arduino Mega 2560 R3, só USB. Versão barata, ao lado da v1.0 e da v1.1.
+Versão **v0.9** da placa [`famicom`](../README.md): shield 100% THT para Arduino Mega 2560 R3, só USB. Versão anterior, mantida ao lado da mais nova.
 
 | | |
 |---|---|

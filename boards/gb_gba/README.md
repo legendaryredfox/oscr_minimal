@@ -2,7 +2,9 @@
 
 ![Render 3D da placa gb_gba (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md).
+
+**v0.9:** A v1.0 em **99,8 × 87,1 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB: **o slot GBA girou 90 graus e foi para baixo do Mega**, fora da área dele; o cartucho continua deitado, etiqueta para cima, e **entra pela borda de baixo**; o C4 (100 nF do pino 1) foi para a direita do slot; só os 4 furos de canto (D299). Projeto em `hardware-v0.9/`; fábrica em `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`; renders em `hardware-v0.9/`. Roteada pelo Freerouting: **revisar o layout no KiCad antes de encomendar**. Verificação: `python3 tools/check_netlist.py --board gb_gba boards/gb_gba/hardware-v0.9/dumper.kicad_sch`.
 
 Versão mínima de uma função: um slot **GBA** (32 pads SMD, 1,5 mm, **3,3 V**) em shield para Arduino Mega 2560 R3, só USB. GB e GBC entram **só pelo slot GBA, com adaptador** (D56). Um cartucho por vez. Pinagem idêntica ao OSCR HW5 (`docs/pinmap.md`, recorte da `16_and_8_bits`). Sem SD, sem LCD, sem Si5351 e sem PIC.
 

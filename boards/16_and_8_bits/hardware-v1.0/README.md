@@ -10,7 +10,7 @@ Versão **v1.0** da placa [`16_and_8_bits`](../README.md): shield 100% THT para 
 |---|---|
 | Slots | SNES (62p), NES (72p), Famicom (60p), Mega Drive (64p), todos a 5 V, e GBA (32p, SMD, 1,5 mm) a 3,3 V (regulador U3) |
 | Circuitos | Si5351 em header fêmea e PIC12F629 (CIC do SNES) em soquete. |
-| Tamanho | 144,1 × 118,0 mm |
+| Tamanho | 144,1 × 108,5 mm |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -34,8 +34,9 @@ Mínima que funciona, com o fusível F1 (D144).
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4,C5,C6,C9 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 6 |
+| C2,C3,C4,C5,C6,C9,C10,C11 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 8 |
 | C7,C8 | 1u | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
+| C12 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FC1 | FC_Slot | `dumper:FC_Slot` | 1 |

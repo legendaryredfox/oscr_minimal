@@ -10,11 +10,11 @@ Versão **v1.1** da placa [`famicom_nes`](../README.md): shield 100% THT para Ar
 |---|---|
 | Slots | Famicom (60p) e NES (72p) em paralelo, 5 V; **um cartucho por vez, em um slot só** |
 | Circuitos | Si5351, sem PIC. |
-| Tamanho | 117,1 × 109,1 mm |
+| Tamanho | 117,1 × 77,1 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
-| Estado | Nada encomendado, montado nem testado com cartucho (a encomenda é a v1.0, D251); footprints dos slots idênticos aos do OSCR; R1 fora de cima do USB-B do Mega (K-5) |
+| Estado | Nada montado nem testado com cartucho; revisar o layout no KiCad antes de encomendar |
 
 ## Troca de cartucho
 
@@ -32,7 +32,6 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C5 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q4 | 0 | 1 |
 | 2N7000 | Q5 | 0 | 1 |
@@ -40,7 +39,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 | 1k | R10 | 0 | 1 |
 | 220R | R11 | 0 | 1 |
 | LD1117V33 | U2 | 0 | 1 |
-| 100n | C2,C3,C4 | 2 | 3 |
+| 100n | C2,C3,C4,C6 | 3 | 4 |
 
 ## Lista de peças
 
@@ -48,7 +47,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 3 |
+| C2,C3,C4,C6 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 4 |
 | C5 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |

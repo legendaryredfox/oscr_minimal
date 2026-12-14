@@ -22,6 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
+| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D299) | 99,9 × 87,2 mm | `bfa4146596052b610b0d4bb63c572c111800a34274690c460c9b31433a2050f6` |
 | v1.0 | `dumper-v1.0-jlcpcb.zip` | 138,1 × 70,6 mm | `1ba85c40ac1b946bd5bf7317a0a5e20581cf1100fa229564f49cbfca7767593c` |
 
 Verificação: `python3 tools/check_netlist.py --board gb_gba` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh gb_gba v1.0`.

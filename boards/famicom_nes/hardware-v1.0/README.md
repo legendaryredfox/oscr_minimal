@@ -10,11 +10,11 @@ Versão **v1.0** da placa [`famicom_nes`](../README.md): shield 100% THT para Ar
 |---|---|
 | Slots | Famicom (60p) e NES (72p) em paralelo, 5 V; **um cartucho por vez, em um slot só** |
 | Circuitos | Si5351, sem PIC. |
-| Tamanho | 117,1 × 79,1 mm (F1 na faixa da esquerda, sem a faixa de 10 mm de baixo, D266) |
+| Tamanho | 117,1 × 79,1 mm |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
-| Estado | **Versão a encomendar** (D251). Nada montado nem testado com cartucho; footprints dos slots idênticos aos do OSCR; R1 fora de cima do USB-B do Mega (K-5) |
+| Estado | Nada montado nem testado com cartucho; revisar o layout no KiCad antes de encomendar |
 
 ## Troca de cartucho
 
@@ -30,7 +30,8 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
+| C2,C3,C4 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 3 |
+| C5 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FC1 | FC_Slot | `dumper:FC_Slot` | 1 |

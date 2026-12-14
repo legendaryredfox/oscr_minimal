@@ -10,7 +10,7 @@ Versão **v1.1** da placa [`16_and_8_bits`](../README.md): shield 100% THT para 
 |---|---|
 | Slots | SNES (62p), NES (72p), Famicom (60p), Mega Drive (64p), todos a 5 V, e GBA (32p, SMD, 1,5 mm) a 3,3 V (regulador U3) |
 | Circuitos | Si5351 em header fêmea e PIC12F629 (CIC do SNES) em soquete. |
-| Tamanho | 144,1 × 134,1 mm |
+| Tamanho | 144,1 × 108,6 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -36,7 +36,6 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom e 
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C11 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q1 | 0 | 1 |
 | 2N7000 | Q2 | 0 | 1 |
@@ -44,7 +43,8 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom e 
 | 1k | R4 | 0 | 1 |
 | 220R | R5 | 0 | 1 |
 | LD1117V33 | U4 | 0 | 1 |
-| 100n | C2,C3,C4,C5,C6,C9,C10 | 6 | 7 |
+| 100n | C2,C3,C4,C5,C6,C9,C10,C12,C13 | 8 | 9 |
+| 10u/16V | C11,C14 | 1 | 2 |
 
 ## Lista de peças
 
@@ -52,9 +52,9 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom e 
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4,C5,C6,C9,C10 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 7 |
+| C2,C3,C4,C5,C6,C9,C10,C12,C13 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 9 |
 | C7,C8 | 1u | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
-| C11 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
+| C11,C14 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 2 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FC1 | FC_Slot | `dumper:FC_Slot` | 1 |

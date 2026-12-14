@@ -60,7 +60,9 @@ def tentar(passes):
     d = tempfile.mkdtemp()
     dsn, ses = d + "/r.dsn", d + "/r.ses"
     pcbnew.ExportSpecctraDSN(b, dsn)
-    r = subprocess.run(["nice", "-n", "15", "java", "-Xmx3g", "-jar", str(JAR), "-de", dsn, "-do", ses, "-mp", str(passes), "-mt", "1"], capture_output=True, text=True, timeout=10800)
+    r = subprocess.run(["nice", "-n", "15", "java", "-Xmx3g", "-jar", str(JAR), "-de", dsn, "-do", ses, "-mp", str(passes), "-mt", "1",
+                        # sem as duas opções o Freerouting 2.4.1 às vezes termina sem gravar o .ses (arquivo vazio; 2026-12-14)
+                        "--gui.enabled=false", "--usage_and_diagnostic_data.disable_analytics=true"], capture_output=True, text=True, timeout=10800)
     print(r.stdout[-300:])
     for _ in range(180):         # o .ses às vezes aparece muito depois de o Java sair (máquina carregada)
         if Path(ses).exists() and Path(ses).stat().st_size > 0:

@@ -1,5 +1,7 @@
 # BOM — placa snes (só SNES) v1.0
 
+> **v0.9 (D299):** a mesma lista da v1.0 (só a posição de algumas peças muda). Placa de 99,8 × 63,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
+
 > **Capacitores (D294, 2026-12-11):** v1.0: entra **C4** (10 µF / 16 V, depois do fusível, perto do slot SNES). Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
 
 Montagem **manual**. Lista gerada de `boards/snes/fab/bom-v1.0.csv` mais as peças sem símbolo (pinos e espaçadores).

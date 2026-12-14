@@ -10,7 +10,7 @@ Versão **v1.1** da placa [`famicom`](../README.md): shield 100% THT para Arduin
 |---|---|
 | Slots | Famicom (60p, 2,54 mm), 5 V |
 | Circuitos | Sem Si5351 e sem PIC. |
-| Tamanho | 107,1 × 105,1 mm |
+| Tamanho | 107,1 × 60,6 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -32,7 +32,6 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C4 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q4 | 0 | 1 |
 | 2N7000 | Q5 | 0 | 1 |
@@ -40,7 +39,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 | 1k | R10 | 0 | 1 |
 | 220R | R11 | 0 | 1 |
 | LD1117V33 | U1 | 0 | 1 |
-| 100n | C2,C3 | 1 | 2 |
+| 100n | C2,C3,C5 | 2 | 3 |
 
 ## Lista de peças
 
@@ -48,7 +47,7 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
+| C2,C3,C5 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 3 |
 | C4 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
@@ -72,7 +71,7 @@ python3 tools/check_netlist.py --board famicom boards/famicom/hardware-v1.1/dump
 kicad-cli sch erc boards/famicom/hardware-v1.1/dumper.kicad_sch
 kicad-cli pcb drc boards/famicom/hardware-v1.1/dumper.kicad_pcb
 tools/export_fab.sh famicom v1.1
-tools/render_board.sh famicom v1.0 v1.1
+tools/render_board.sh famicom v0.9 v1.0 v1.1
 ```
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/).

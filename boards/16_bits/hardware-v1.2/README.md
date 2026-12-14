@@ -24,25 +24,15 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
-## Resistores série R3 a R14: existiam e foram retirados (D145)
-
-A v. 1.2 de 2026-11-06 (D108) tinha 12 resistores em série, um em cada linha de controle entre o pino do Mega e o slot do Mega Drive: `D2` a `D9` e `D14` a `D17` (/WRAM, Refresh, /ASEL, EDCLK, /CE, /IRQ ou /UWR, /WR ou /LWR, /RD ou /CAS0, /PAWR, /TIME, /VRES e as demais; lista em `../docs/versoes.md`).
-
-- **Para que serviam:** limitar a corrente nessas linhas. O Mega é 5 V e um cartucho ou adaptador pode ligar a linha ao GND, ao 5 V ou a algo errado (curto, mau contato, tensão alta, ruído); o resistor protegeria o pino do ATmega2560 e o cartucho. Só nas linhas de **controle**, que o Mega aciona como saída. Endereço e dados mudam de direção a cada leitura e precisam ser rápidos, então já iam direto. Montados como 0 Ω (um fio), a leitura era igual à do OSCR; 47 a 100 Ω protegeriam mais, mas deixariam a borda do sinal mais lenta.
-- **Por que saíram:** o OSCR original não tem nenhum resistor nessas linhas (o HW5 liga o Mega direto ao slot), com 0 Ω não protegiam nada, e o valor maior nunca foi testado em hardware. Cada linha agora vai direto do pino do Mega ao slot, no mesmo roteamento (as duas redes de cada resistor viraram uma só). A proteção que sobra é o F1.
-- **Como foi feito:** `tools/troca/sem_res.py` (mantém o roteamento; cada resistor virou uma ponte de cobre).
-
-## Particularidades desta versão
 ## Particularidades desta versão
 
-Sem os resistores série das linhas de controle (retirados em D145) e sem os TVS (D130); sem o pull-up de `/VRES` (R15, retirado em D146), `/CART` no D50, C5, C6, pontos de teste e três furos M3 alinhados com o Mega. Sem a chave de 5V (Q1) e sem o botão de reset (D128); D19 e RST ficam sem ligação.
+Resistores série (0 Ω) nas 12 linhas de controle (**sem os TVS**, D130), pull-up de `/VRES` (DNP), `/CART` no D50, C5, C6, pontos de teste e três furos M3 alinhados com o Mega. Sem a chave de 5V (Q1) e sem o botão de reset (D128); D19 e RST ficam sem ligação.
 
 ## O que muda em relação à v1.0
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| Fusivel 5x20 500mA | F1 | 0 | 1 |
-| 100n | C2,C3,C4,C5,C6 | 3 | 5 |
+| 10u/16V | C7 | 1 | 0 |
 
 ## Lista de peças
 

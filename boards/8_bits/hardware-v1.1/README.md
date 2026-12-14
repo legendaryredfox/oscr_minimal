@@ -10,7 +10,7 @@ Versão **v1.1** da placa [`8_bits`](../README.md): shield 100% THT para Arduino
 |---|---|
 | Slots | NES (72p, 2,5 mm), Famicom (60p, 2,54 mm) e Master System / Mark III (50p, 2,54 mm), 5 V ou 3,3 V (seletor na v1.1); **um cartucho por vez, em um slot só** |
 | Circuitos | Si5351 (clock só do NES), sem PIC. Pino 47 (Clock) do slot SMS sem ligação. |
-| Tamanho | 117,1 × 109,1 mm |
+| Tamanho | 117,1 × 107,6 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -24,9 +24,9 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
-**Seletor de tensão 3,3 V/5 V dos slots Famicom, NES, Master System** (LDO LD1117V33 em TO-220, Q1 de bypass, Q2 de carga, comando no D18; sem resistores em série entre o Mega e os slots, D140). **Padrão: 5 V**; 3,3 V só quando o usuário pede (`--voltage 3v3`, ou o botão da GUI). Passar de 3,3 V para 5 V mostra um alerta e pede confirmação. Os outros slots e o Si5351/PIC ficam direto no 5 V. Cartuchos de 3,3 V ligados em 5 V podem queimar, e em 3,3 V as saídas do Mega continuam em 5 V: **confira a tensão que o cartucho suporta antes de inserir**.
+**Seletor de tensão 3,3 V/5 V dos slots Famicom, NES, Master System** (LDO LD1117V33 em TO-220, Q4 de bypass, Q5 de carga, comando no D18; sem resistores em série entre o Mega e os slots, D140). **Padrão: 5 V**; 3,3 V só quando o usuário pede (`--voltage 3v3`, ou o botão da GUI). Passar de 3,3 V para 5 V mostra um alerta e pede confirmação. Os outros slots e o Si5351/PIC ficam direto no 5 V. Cartuchos de 3,3 V ligados em 5 V podem queimar, e em 3,3 V as saídas do Mega continuam em 5 V: **confira a tensão que o cartucho suporta antes de inserir**.
 
-**J1: jumper "TRAVA 3,3 V", opcional.** Fechado, prende o gate do Q1 no 5 V e o slot nunca passa de 3,3 V, mesmo com erro de software ou de GUI: é a única defesa independente do firmware. Aberto, o seletor funciona normalmente.
+**J1: jumper "TRAVA 3,3 V", opcional.** Fechado, prende o gate do Q4 no 5 V e o slot nunca passa de 3,3 V, mesmo com erro de software ou de GUI: é a única defesa independente do firmware. Aberto, o seletor funciona normalmente.
 
 ## Particularidades desta versão
 
@@ -36,7 +36,6 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos três slots, J1 (trav
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C6 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q1 | 0 | 1 |
 | 2N7000 | Q2 | 0 | 1 |
@@ -44,7 +43,7 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos três slots, J1 (trav
 | 1k | R3 | 0 | 1 |
 | 220R | R4 | 0 | 1 |
 | LD1117V33 | U2 | 0 | 1 |
-| 100n | C2,C3,C4,C5 | 3 | 4 |
+| 100n | C2,C3,C4,C5,C7,C8 | 5 | 6 |
 
 ## Lista de peças
 
@@ -52,7 +51,7 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos três slots, J1 (trav
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4,C5 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 4 |
+| C2,C3,C4,C5,C7,C8 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 6 |
 | C6 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
