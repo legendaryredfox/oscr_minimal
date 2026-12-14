@@ -3,9 +3,9 @@
     "GenerationSoftware": {
       "Vendor": "KiCad",
       "Application": "Pcbnew",
-      "Version": "10.0.8-10.0.8~ubuntu24.04.1"
+      "Version": "10.0.9-10.0.9~ubuntu24.04.1"
     },
-    "CreationDate": "2026-11-13T18:04:22-03:00"
+    "CreationDate": "2026-12-14T13:01:32-03:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -15,7 +15,7 @@
     },
     "Size": {
       "X": 144.1,
-      "Y": 152.1
+      "Y": 151.1
     },
     "LayerNumber": 2,
     "BoardThickness": 1.6,
@@ -27,7 +27,7 @@
       "PadToPad": 0.2,
       "PadToTrack": 0.2,
       "TrackToTrack": 0.2,
-      "MinLineWidth": 0.3,
+      "MinLineWidth": 0.225,
       "TrackToRegion": 0.3,
       "RegionToRegion": 0.3
     }

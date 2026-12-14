@@ -10,7 +10,7 @@ Versão **v1.1** da placa [`completa`](../README.md): shield 100% THT para Ardui
 |---|---|
 | Slots | SNES (62p), NES (72p), Famicom (60p), Mega Drive (64p) e Master System (50p), 5 V ou 3,3 V (seletor na v1.1; o SNES fica sempre em 5 V), mais N64 (50p) e GBA (32p, SMD, 1,5 mm) a 3,3 V (regulador U3); **um cartucho por vez, em um slot só** |
 | Circuitos | Si5351 em header fêmea e PIC12F629 (CIC do SNES) em soquete. Pino 47 (Clock) do slot SMS sem ligação. |
-| Tamanho | 144,1 × 168,1 mm |
+| Tamanho | 144,1 × 151,1 mm |
 | Projeto KiCad | [`hardware-v1.1/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.1/`, `../fab/dumper-v1.1-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -36,7 +36,6 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom, M
 
 | Peça | Referências | Antes | Agora |
 |---|---|---|---|
-| 10u/16V | C13 | 0 | 1 |
 | TRAVA 3,3 V | J1 | 0 | 1 |
 | IRF9540N | Q1 | 0 | 1 |
 | 2N7000 | Q2 | 0 | 1 |
@@ -44,7 +43,8 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom, M
 | 1k | R4 | 0 | 1 |
 | 220R | R5 | 0 | 1 |
 | LD1117V33 | U4 | 0 | 1 |
-| 100n | C2,C3,C4,C5,C6,C9,C10,C11,C12 | 8 | 9 |
+| 100n | C2,C3,C4,C5,C6,C9,C10,C11,C12,C14,C15,C16,C17,C18 | 13 | 14 |
+| 10u/16V | C13,C19 | 1 | 2 |
 
 ## Lista de peças
 
@@ -52,9 +52,9 @@ A v1.0 mais a proteção: seletor de tensão 3,3 V/5 V nos slots NES, Famicom, M
 |---|---|---|---|
 | A1 | Mega2560_R3_Shield | `dumper:Mega2560_R3_Shield` | 1 |
 | C1 | 470u/16V | `Capacitor_THT:CP_Radial_D8.0mm_P3.50mm` | 1 |
-| C2,C3,C4,C5,C6,C9,C10,C11,C12 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 9 |
+| C2,C3,C4,C5,C6,C9,C10,C11,C12,C14,C15,C16,C17,C18 | 100n | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 14 |
 | C7,C8 | 1u | `Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm` | 2 |
-| C13 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 1 |
+| C13,C19 | 10u/16V | `Capacitor_THT:CP_Radial_D5.0mm_P2.00mm` | 2 |
 | D1 | LED 3mm | `LED_THT:LED_D3.0mm` | 1 |
 | F1 | Fusivel 5x20 500mA | `Fuse:Fuseholder_Littelfuse_100_series_5x20mm` | 1 |
 | FC1 | FC_Slot | `dumper:FC_Slot` | 1 |

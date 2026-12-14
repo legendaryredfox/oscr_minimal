@@ -10,8 +10,8 @@ Com **Si5351** e **PIC12F629 (CIC) em soquete** (SA-1 do SNES) e o regulador de 
 
 ## Versões (regra do usuário, 2026-11-11)
 
-- **v1.0: a mínima que funciona, com fusível.** É a `16_and_8_bits` v1.0 (que já leva o F1, D144) mais o slot SMS (C10) e o slot N64 (C11). 144,1 × 152,1 mm.
-- **v1.1: proteção mais robusta.** A v1.0 mais o seletor de tensão 3,3 V/5 V nos slots **NES, Famicom, Mega Drive e SMS** (LDO LD1117V33 U4, Q1 de bypass, Q2 de comando pelo D18, R3 a R5, C12, C13; D138, D147) e o J1 "TRAVA 3,3 V". **O SNES fica sempre em 5 V** (o SA-1 não funciona a 3,3 V, como na `16_bits` v1.3), assim como o PIC e o Si5351; **GBA e N64 não mudam** (3,3 V do U3). 144,1 × 168,1 mm. Firmware: ambiente `SerialASCII_Volt`.
+- **v1.0: a mínima que funciona, com fusível.** É a `16_and_8_bits` v1.0 (que já leva o F1, D144) mais o slot SMS (C10) e o slot N64 (C11). 144,1 × 151,1 mm (D296).
+- **v1.1: proteção mais robusta.** A v1.0 mais o seletor de tensão 3,3 V/5 V nos slots **NES, Famicom, Mega Drive e SMS** (LDO LD1117V33 U4, Q1 de bypass, Q2 de comando pelo D18, R3 a R5, C12, C13; D138, D147) e o J1 "TRAVA 3,3 V". **O SNES fica sempre em 5 V** (o SA-1 não funciona a 3,3 V, como na `16_bits` v1.3), assim como o PIC e o Si5351; **GBA e N64 não mudam** (3,3 V do U3). 144,1 × 151,1 mm (D296). Firmware: ambiente `SerialASCII_Volt`.
 
 O 5V dos slots **não é cortado por software** em nenhuma versão (D139): para trocar o cartucho, desligue o USB.
 
