@@ -1,10 +1,10 @@
-# BOM — placa megadrive (só Mega Drive) v1.1
+# BOM — placa megadrive (só Mega Drive) v1.2
 
-> **v0.9 (D299):** a mesma lista da v1.0 (só a posição de algumas peças muda). Placa de 99,8 × 63,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
+> **v1.0 (D299):** a mesma lista da v1.1 (só a posição de algumas peças muda). Placa de 99,8 × 63,5 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
-> **Capacitores (D294, 2026-12-11):** v1.0: entra **C5** (10 µF / 16 V, depois do fusível, perto do slot Mega Drive). v1.1: C5 e C6 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+> **Capacitores (D294, 2026-12-11):** v1.1: entra **C5** (10 µF / 16 V, depois do fusível, perto do slot Mega Drive). v1.2: C5 e C6 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
 
-Montagem **manual**. Lista gerada de `boards/megadrive/fab/bom-v1.1.csv` mais as peças sem símbolo (pinos e espaçadores).
+Montagem **manual**. Lista gerada de `boards/megadrive/fab/bom-v1.2.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais do slot Mega Drive (D17, D23); direção da etiqueta (D27).
 
@@ -12,7 +12,7 @@ Montagem **manual**. Lista gerada de `boards/megadrive/fab/bom-v1.1.csv` mais as
 
 | Item | Valor |
 |---|---|
-| Arquivo | `boards/megadrive/fab/dumper-v1.1-jlcpcb.zip` |
+| Arquivo | `boards/megadrive/fab/dumper-v1.2-jlcpcb.zip` |
 | Camadas | 2 |
 | Dimensões | 107,1 × 63,6 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
@@ -50,15 +50,15 @@ Peças opcionais a comprar a mais por placa:
 
 | Ref. | Peça | Qtd | Onde |
 |---|---|---|---|
-| F1 | suporte de clipes para fusível 5×20 mm (Littelfuse série 100, 2 clipes) e fusível de vidro 5×20 mm de 500 mA, ação rápida | 1 + 1 (compre fusíveis de reserva) | todas as versões (v1.0 e v1.1) |
-| J1 | cabeçalho de 2 pinos de 2,54 mm e um jumper ("TRAVA 3,3 V") | 1 | v1.1 |
-| LDO | LD1117V33 (TO-220) | 1 | v1.1 |
-| Q1 | IRF9540N (P-MOSFET, TO-220) | 1 | v1.1 |
-| Q2 | 2N7000 (TO-92) | 1 | v1.1 |
-| C (2) | 100 nF cerâmico e 10 µF/16 V eletrolítico (entrada e saída do LDO) | 2 | v1.1 |
-| R (3) | 100 kΩ, 1 kΩ e 220 Ω, axiais 1/4 W | 3 | v1.1 |
+| F1 | suporte de clipes para fusível 5×20 mm (Littelfuse série 100, 2 clipes) e fusível de vidro 5×20 mm de 500 mA, ação rápida | 1 + 1 (compre fusíveis de reserva) | todas as versões |
+| J1 | cabeçalho de 2 pinos de 2,54 mm e um jumper ("TRAVA 3,3 V") | 1 | v1.2 |
+| LDO | LD1117V33 (TO-220) | 1 | v1.2 |
+| Q1 | IRF9540N (P-MOSFET, TO-220) | 1 | v1.2 |
+| Q2 | 2N7000 (TO-92) | 1 | v1.2 |
+| C (2) | 100 nF cerâmico e 10 µF/16 V eletrolítico (entrada e saída do LDO) | 2 | v1.2 |
+| R (3) | 100 kΩ, 1 kΩ e 220 Ω, axiais 1/4 W | 3 | v1.2 |
 
-**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para as versões v1.0 e v1.1 (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
+**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para todas as versões (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
 
 Seletor 3,3 V/5 V nos slots Mega Drive (resto da placa sempre em 5 V). Preço aproximado das peças extras: menos de US$ 3 por placa (estimativa de varejo, não cotada).
 
@@ -89,4 +89,4 @@ Não há chip opcional: o Mega Drive não usa clock do console, CIC nem tensão 
 
 > **Tensão do cartucho (D140):** a placa não tem resistores em série entre o Mega e os slots (as redes RN saíram em D140). Mesmo com o seletor em 3,3 V, as saídas do Mega continuam em 5 V; o seletor só baixa o VCC do cartucho. **Confira a tensão que o cartucho suporta antes de inserir**: um cartucho só de 3,3 V pode ser danificado.
 
-**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para as versões v1.0 e v1.1 (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
+**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para todas as versões (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.

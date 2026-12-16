@@ -90,7 +90,7 @@
 
 **Game Gear 和 SG-1000** 在本项目的板子上没有自己的卡槽：它们通过 Mega Drive 卡槽上的适配器使用（Retron 3in1、Retrode、Raphnet）。我找到的适配器都是商业产品；**没有找到它们的开源（KiCad）文件**。如果出现开源适配器，请在这里添加链接。
 
-**适配器电压（D138）。** 卡槽为 5 V；常见的 Mega Drive 和 Master System 烧录卡需要 5 V（内部自行稳压到 3.3 V）。v1.1 版的 Mega Drive、SMS、NES 和 Famicom 板有 **3.3 V / 5 V 选择器**（默认 5 V，`--voltage 3v3` 切到 3.3 V，从 3.3 V 切到 5 V 时会警告）和 J1 “TRAVA 3,3 V”（3.3 V 锁定）跳线；所有板子都有可选的 F1 保险丝（5×20 mm，500 mA，装在夹式保险丝座上，更换无需焊接）。使用 Game Gear 适配器或 3.3 V 卡带时：通电前先确认适配器的电压。详情：`docs/decisoes.md` D138。
+**适配器电压（D138）。** 卡槽为 5 V；常见的 Mega Drive 和 Master System 烧录卡需要 5 V（内部自行稳压到 3.3 V）。带选择器版本的 Mega Drive、SMS、NES 和 Famicom 板（v1.1 或 v1.2，视板子而定）有 **3.3 V / 5 V 选择器**（默认 5 V，`--voltage 3v3` 切到 3.3 V，从 3.3 V 切到 5 V 时会警告）和 J1 “TRAVA 3,3 V”（3.3 V 锁定）跳线；所有板子都有可选的 F1 保险丝（5×20 mm，500 mA，装在夹式保险丝座上，更换无需焊接）。使用 Game Gear 适配器或 3.3 V 卡带时：通电前先确认适配器的电压。详情：`docs/decisoes.md` D138。
 
 ## 警告
 

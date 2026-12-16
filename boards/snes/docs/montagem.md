@@ -1,4 +1,4 @@
-# Montagem — placa snes (só SNES/Super Famicom) v1.0
+# Montagem — placa snes (só SNES/Super Famicom) v1.1
 
 > **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
 

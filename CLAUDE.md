@@ -51,8 +51,8 @@ Placa atual: shield **100% THT** para **Arduino Mega 2560 (tamanho normal, R3)**
 │   │   ├── fab/              # gerbers-<versão>/, bom-<versão>.csv e um zip por versão para a JLCPCB
 │   │   └── docs/             # pinmap.md (FONTE DA VERDADE da placa), bom.md, montagem.md
 │   ├── 8_bits/               # NES, Famicom e Master System (v1.0 mínima com fusível, v1.1 com seletor de tensão; D153)
-│   ├── gb_gba/               # GBA; GB e GBC por adaptador (v1.0, 3,3 V)
-│   ├── snes/ nes/ famicom/ famicom_nes/ megadrive/ megadrive_sms/ n64/   # placas de um ou dois sistemas (versão atual de cada uma em boards/versoes.json)
+│   ├── gb_gba/               # GBA; GB e GBC por adaptador (3,3 V; v1.0 de até 100 × 100 mm e v1.1 maior)
+│   ├── snes/ nes/ famicom/ famicom_nes/ megadrive/ megadrive_sms/ n64/   # placas de um ou dois sistemas; nas de um slot a v1.0 cabe em 100 × 100 mm, a v1.1 é a maior e a v1.2 tem o seletor (D300; versão atual de cada uma em boards/versoes.json)
 │   └── completa/             # SNES, NES, Famicom, Mega Drive, Master System, N64 e GBA (v1.0 mínima com fusível, v1.1 com seletor de tensão; D156)
 ├── adaptadores/              # PCBs dos adaptadores da comunidade (F-21): <chave>/v1.0/ sem mudança + pedido/ para a JLCPCB; fontes.json com autor, origem, licença e SHA-256; lista completa no README
 ├── docs/                     # docs gerais (valem para todas as placas)

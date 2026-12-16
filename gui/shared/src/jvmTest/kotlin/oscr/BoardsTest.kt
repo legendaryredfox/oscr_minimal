@@ -27,18 +27,18 @@ class BoardsTest {
 
     @Test fun seletorSoNasVersoesComOJumperJ1() {
         assertFalse(BoardPlanner.resolve("snes").voltageSelect); assertFalse(BoardPlanner.resolve("n64").voltageSelect)
-        assertFalse(BoardPlanner.resolve("nes@v1.0").voltageSelect); assertTrue(BoardPlanner.resolve("nes@v1.1").voltageSelect)
+        assertFalse(BoardPlanner.resolve("nes@v1.1").voltageSelect); assertTrue(BoardPlanner.resolve("nes@v1.2").voltageSelect)
     }
 
     @Test fun tudoCertoNaoFazNada() = assertEquals(BoardAction.NONE, plan(BoardPlanner.resolve("snes"), info(), BoardState(true, false), listOf(img())).action)
 
     @Test fun perfilAindaNaoGuardadoSoGravaOPerfil() {
-        val pl = plan(BoardPlanner.resolve("nes@v1.1"), info(volt = false), BoardState(false, false), listOf(img()))
+        val pl = plan(BoardPlanner.resolve("nes@v1.2"), info(volt = false), BoardState(false, false), listOf(img()))
         assertEquals(BoardAction.SET_PROFILE, pl.action); assertEquals(Board.VOLT_SELECT, pl.profileFlags)
     }
 
     @Test fun seletorDiferenteComBoardSoGravaOPerfil() {
-        val pl = plan(BoardPlanner.resolve("nes@v1.0"), info(volt = true), BoardState(true, true), listOf(img()))
+        val pl = plan(BoardPlanner.resolve("nes@v1.1"), info(volt = true), BoardState(true, true), listOf(img()))
         assertEquals(BoardAction.SET_PROFILE, pl.action); assertEquals(0, pl.profileFlags)
     }
 
@@ -49,11 +49,11 @@ class BoardsTest {
     }
 
     @Test fun firmwareSemBoardESeletorErradoPedeGravacao() {
-        val pl = plan(BoardPlanner.resolve("nes@v1.1"), info(board = false, volt = false), null, listOf(img()))
+        val pl = plan(BoardPlanner.resolve("nes@v1.2"), info(board = false, volt = false), null, listOf(img()))
         assertEquals(BoardAction.FLASH, pl.action); assertTrue(pl.reasons.any { it.code == "no_board" })
     }
 
-    @Test fun firmwareSemBoardMasQueServeNaoRegrava() = assertEquals(BoardAction.NONE, plan(BoardPlanner.resolve("nes@v1.0"), info(board = false, volt = false), null, listOf(img())).action)
+    @Test fun firmwareSemBoardMasQueServeNaoRegrava() = assertEquals(BoardAction.NONE, plan(BoardPlanner.resolve("nes@v1.1"), info(board = false, volt = false), null, listOf(img())).action)
 
     @Test fun semRespostaDoArduinoGravaAImagem() {
         val pl = plan(BoardPlanner.resolve("snes"), null, null, listOf(img()))

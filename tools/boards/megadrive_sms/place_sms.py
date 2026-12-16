@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prepara o PCB da megadrive_sms a partir da cópia do PCB da megadrive v1.0: tira trilhas e zonas, estende a placa para
+"""Prepara o PCB da megadrive_sms a partir da cópia do PCB da megadrive v1.1: tira trilhas e zonas, estende a placa para
 baixo, põe SMS1 (dumper:SMS_Slot) e C5, ajusta os textos. Depois: autoroute (Freerouting), add_zones.py etc.
 Uso (python do sistema, com pcbnew): /usr/bin/python3 -I tools/boards/megadrive_sms/place_sms.py boards/megadrive_sms/hardware-v1.0
 Precisa de dumper.kicad_sch já com SMS1 e C5 (add_sms_sch.py). Roda uma vez sobre a cópia da megadrive."""

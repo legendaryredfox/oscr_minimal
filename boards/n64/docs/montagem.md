@@ -1,4 +1,4 @@
-# Montagem — placa n64 (só N64, 3,3 V) v1.0
+# Montagem — placa n64 (só N64, 3,3 V) v1.1
 
 > **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
 
@@ -10,7 +10,7 @@ Segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Refer
 
 ## 1. Lista de peças
 
-Ver `boards/n64/docs/bom.md`. Resumo: R1 (220 Ω), R2 (1 kΩ); C4 (100 nF); C2 e C3 (1 µF cerâmicos); C1 (470 µF/16 V); D1 (LED 3 mm); U2 (MCP1700-3302E, TO-92); U1 (header fêmea 1x7 e módulo Si5351); N64_1 (slot de 50 pinos); pinos macho longos (85 posições); 4 espaçadores M3 nos cantos com pés de borracha (a v1.0 não tem os 6 furos do Mega, D150).
+Ver `boards/n64/docs/bom.md`. Resumo: R1 (220 Ω), R2 (1 kΩ); C4 (100 nF); C2 e C3 (1 µF cerâmicos); C1 (470 µF/16 V); D1 (LED 3 mm); U2 (MCP1700-3302E, TO-92); U1 (header fêmea 1x7 e módulo Si5351); N64_1 (slot de 50 pinos); pinos macho longos (85 posições); 4 espaçadores M3 nos cantos com pés de borracha (a v1.1 não tem os 6 furos do Mega, D150).
 
 ## 2. Ferramentas
 

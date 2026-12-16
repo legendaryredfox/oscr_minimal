@@ -1,8 +1,8 @@
-# Montagem — placa nes (só NES) v1.1
+# Montagem — placa nes (só NES) v1.2
 
 > **Capacitores acrescentados na D294:** a lista por versão está no alto de [`bom.md`](bom.md). Solde os cerâmicos junto com os outros de 100 nF e o de 10 µF depois deles, com o `+` do silkscreen.
 
-> **v1.0 (D141):** sem o seletor (passos da v1.1 não valem); sem os 6 furos do Mega, então **não há os 6 espaçadores** (só os 4 de cantos com pés de borracha); o suporte do F1 fica entre o slot e o header de baixo do Mega, sem faixa extra. Sem espaçadores no Mega, segure o shield pelas laterais ao inserir ou retirar o cartucho: a força passa pelos pinos dos headers.
+> **v1.1 (D141):** sem o seletor (passos da v1.2 não valem); sem os 6 furos do Mega, então **não há os 6 espaçadores** (só os 4 de cantos com pés de borracha); o suporte do F1 fica entre o slot e o header de baixo do Mega, sem faixa extra. Sem espaçadores no Mega, segure o shield pelas laterais ao inserir ou retirar o cartucho: a força passa pelos pinos dos headers.
 
 Este guia segue a ordem do `CLAUDE.md` (seção 10), do mais baixo para o mais alto. Todas as referências (R1, C1...) estão no silkscreen e em `boards/nes/docs/bom.md`.
 
@@ -25,7 +25,7 @@ Ver `boards/nes/docs/bom.md` (quantidades e referências). Resumo:
 | Header fêmea 1x7 (Si5351) e módulo | U1 |
 | Slot NES 72 pinos | NES1 |
 | Pinos macho longos, 85 posições | pads do shield (A1) |
-| Mecânica | 4 espaçadores M3 + pés de borracha nos cantos (v1.0 e v1.1 sem os 6 furos do Mega, D141 e D150) |
+| Mecânica | 4 espaçadores M3 + pés de borracha nos cantos (v1.1 e v1.2 sem os 6 furos do Mega, D141 e D150) |
 
 ## 2. Ferramentas
 
@@ -122,7 +122,7 @@ Use um cartucho simples: NES mapper 0 (NROM), de pouco valor. Escolha o sistema,
 
 1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na faixa de 10 mm acrescentada à borda de baixo da placa; solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
 2. Teste antes de ligar, com o fusível encaixado: continuidade entre os dois clipes (menos de 2 Ω) e nenhuma entre 5 V e GND.
-3. **Seletor (v1.1)**: solde os resistores comuns, os capacitores, o Q2, o LDO e o Q1 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**).
+3. **Seletor (v1.2)**: solde os resistores comuns, os capacitores, o Q2, o LDO e o Q1 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**).
 4. Gravar `pio run -e SerialASCII_Volt -t upload` (firmware com o seletor no D18). A placa sobe em 3,3 V (estado seguro) e os comandos de cartucho passam a **5 V** sozinhos (padrão); `dumper voltage 3v3` escolhe 3,3 V.
 5. Medidas sem cartucho: em 5 V, o VCC dos slots fica entre 4,6 e 5,1 V (queda do fusível e do Q1); com `--voltage 3v3`, entre 3,2 e 3,4 V (LDO). Com o J1 fechado, `--voltage 5v` não consegue passar de 3,3 V.
 6. Os slots NES são os únicos com seletor de tensão; o resto da placa (Si5351, PIC e outros slots) fica sempre em 5 V. **Confira a tensão que o cartucho suporta antes de inserir:** a placa não limita as saídas de 5 V do Mega para um cartucho de 3,3 V (D140).

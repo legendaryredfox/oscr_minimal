@@ -1041,7 +1041,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     // Cartão "Cartucho": sistema e as opções do sistema escolhido
     val cartridgeCard: @Composable () -> Unit = {
         SectionCard(t(S.CARTRIDGE_TITLE)) {
-            voltSt?.takeIf { connected && it.voltageSelect }?.let { vs ->        // seletor 3,3 V/5 V (v1.1 com seletor): a placa sobe em 3,3 V, o padrão é 5 V; de 3,3 V (escolhido) para 5 V pede confirmação
+            voltSt?.takeIf { connected && it.voltageSelect }?.let { vs ->        // seletor 3,3 V/5 V (versões com seletor): a placa sobe em 3,3 V, o padrão é 5 V; de 3,3 V (escolhido) para 5 V pede confirmação
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(t(S.VOLT_LABEL), style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

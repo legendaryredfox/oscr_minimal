@@ -1,6 +1,6 @@
 # Pedido da placa nes (JLCPCB)
 
-Envie `dumper-v1.1-jlcpcb.zip` (a versão mais nova; gerbers em `gerbers-v1.1/`). **Nada encomendado.** O layout foi roteado por autoroteador e **ainda não foi revisado à mão no KiCad**: revise antes de pagar.
+Envie `dumper-v1.2-jlcpcb.zip` (a versão mais nova; gerbers em `gerbers-v1.2/`). **Nada encomendado.** O layout foi roteado por autoroteador e **ainda não foi revisado à mão no KiCad**: revise antes de pagar.
 
 Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Silkscreen.gto`, `B_Silkscreen.gbo`, `Edge_Cuts.gm1`, `PTH.drl`, `NPTH.drl`.
 
@@ -18,12 +18,12 @@ Se a pré-visualização mostrar outra coisa, **não pague**.
 
 ## F1, J1 e seletor de tensão (D138)
 
-O suporte do fusível F1 está em todas as versões (opcional; troca sem solda). O seletor 3,3 V/5 V, o jumper J1 e os resistores em série estão nas placas com slot de 5 V que têm v1.1. O 5V dos slots **não é cortado por software** (D139): troque o cartucho com o USB desligado. Circuito: `docs/referencia/seletor-tensao.md`. Os SHA-256 mudam a cada exportação; confira com `sha256sum`.
+O suporte do fusível F1 está em todas as versões (opcional; troca sem solda). O seletor 3,3 V/5 V, o jumper J1 e os resistores em série estão nas versões com seletor das placas com slot de 5 V. O 5V dos slots **não é cortado por software** (D139): troque o cartucho com o USB desligado. Circuito: `docs/referencia/seletor-tensao.md`. Os SHA-256 mudam a cada exportação; confira com `sha256sum`.
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v0.9 | `dumper-v0.9-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D292) | 99,9 × 62,6 mm | `049541e3db1c2db2e9e66e4c04e018b553d75b4d2217f320b5c60f3a08644393` |
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 110,1 × 61,1 mm | `74e36b60e763b5bbbd545060cdd708572408a6310ba7a71baf241af17f1d832c` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | 110,1 × 72,1 mm | `4eb3a39adff4136fe1c1e0949677dbf8f36cb7d78f96d805cd42c69a8c7e5612` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D292) | 99,9 × 62,6 mm | `abccc1cc016d95727582e81caae984fd70c16dbd770cf9af3ba6c1befca10e07` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | 110,1 × 61,1 mm | `7bdb8348eb15db35aedad6704a01d6d6de172ce7a8ebe82227f3b7fa52b1a6ab` |
+| v1.2 | `dumper-v1.2-jlcpcb.zip` | 110,1 × 72,1 mm | `6e164287a660287a2e7782c01ee3a8d08a7c8ad81c5eaa2f1d3600174014e8ea` |
 
-Verificação: `python3 tools/check_netlist.py --board nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh nes v1.1`.
+Verificação: `python3 tools/check_netlist.py --board nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh nes v1.2`.

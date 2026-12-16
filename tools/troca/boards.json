@@ -10,7 +10,7 @@
    100,
    77
   ],
-  "version": "v1.1",
+  "version": "v1.2",
   "moves": [],
   "hide": [
    "D1",
@@ -38,7 +38,7 @@
    118,
    106
   ],
-  "version": "v1.1",
+  "version": "v1.2",
   "moves": [],
   "sel": {
    "slots": [
@@ -60,7 +60,7 @@
    102,
    77
   ],
-  "version": "v1.1",
+  "version": "v1.2",
   "moves": [
    "Adaptado=70,96",
    "Baseado=70,99",

@@ -6,7 +6,7 @@ O 5V dos slots **vai direto do Mega e não é cortado por software** em nenhuma 
 
 Fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega (`+5V` -> F1 -> `+5V_CART`). Queda de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES não destrava acima de ~5,2 V: segue abaixo). **Opcional**: sem fusível no suporte a placa fica sem 5 V (um fio no lugar também serve). O suporte (cerca de 24 × 6,5 mm) fica numa faixa de 10 mm acrescentada à borda de baixo de cada placa. Está em todas as versões, exceto na `16_bits` v1.0 (já encomendada).
 
-## Seletor 3,3 V/5 V (v1.1 com slot de 5 V e `16_bits` v1.3)
+## Seletor 3,3 V/5 V (a versão mais nova das placas com slot de 5 V, menos a `snes`)
 
 - LDO LD1117V33 (TO-220) com entrada em `+5V_CART` e saída em `VCC_CART`. O Q4 (IRF9540N) liga `+5V_CART` a `VCC_CART` quando o D18 está baixo (5 V); aberto, o LDO dá 3,3 V.
 - Q5 (2N7000) e 220 Ω seguram o `VCC_CART` em 3,3 V quando os sinais de 5 V injetam corrente.
@@ -16,7 +16,7 @@ Fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de 
 - **Sem resistores em série (D140):** as redes DIP-16 de 470 Ω (RN) e os TVS DNP da `16_bits` saíram. As saídas do Mega vão direto aos slots, também no modo 3,3 V: o seletor só baixa o VCC do cartucho, os sinais continuam em 5 V. **Confira a tensão que o cartucho suporta antes de inserir**; um cartucho só de 3,3 V pode ser danificado. A proteção que fica é a do Arduino e do shield (fusível F1 e, na `16_bits`, os resistores série R3 a R14 das linhas de controle).
 - **J1 "TRAVA 3,3 V":** entre o gate do Q4 e `+5V_CART`; fechado, o Q4 nunca conduz e o 5 V fica impossível, mesmo com erro de software ou de GUI. É a única defesa independente do firmware contra 5 V no VCC do cartucho. Opcional.
 
-Placas com seletor: `megadrive`, `nes`, `famicom`, `famicom_nes`, `megadrive_sms` (v1.1) e `16_bits` (v1.3, slot Mega Drive). Sem seletor: `snes` (o SA-1 precisa de 5 V), os slots de 5 V da `16_and_8_bits` (o seletor ainda não foi roteado nela), `gb_gba` e `n64` (3,3 V).
+Placas com seletor: `megadrive`, `nes`, `famicom` (v1.2), `famicom_nes`, `megadrive_sms`, `8_bits`, `16_and_8_bits`, `completa` (v1.1) e `16_bits` (v1.3, slot Mega Drive). Sem seletor: `snes` (o SA-1 precisa de 5 V), o slot SNES das placas com vários slots, `gb_gba` e `n64` (3,3 V).
 
 ## Firmware e programa do PC
 

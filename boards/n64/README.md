@@ -2,13 +2,13 @@
 
 ![Render 3D da placa n64 (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
 
-**v0.9:** A v1.0 em **99,8 × 60,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): o R1 mudou de lugar; o título foi para a direita do aviso; só os 4 furos de canto (D299). Projeto em `hardware-v0.9/`; fábrica em `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`; renders em `hardware-v0.9/`. Roteada pelo Freerouting: **revisar o layout no KiCad antes de encomendar**. Verificação: `python3 tools/check_netlist.py --board n64 boards/n64/hardware-v0.9/dumper.kicad_sch`.
+**v1.0:** A v1.1 em **99,8 × 60,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): o R1 mudou de lugar; o título foi para a direita do aviso; só os 4 furos de canto (D299). Projeto em `hardware-v1.0/`; fábrica em `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`; renders em `hardware-v1.0/`. Roteada pelo Freerouting: **revisar o layout no KiCad antes de encomendar**. Verificação: `python3 tools/check_netlist.py --board n64 boards/n64/hardware-v1.0/dumper.kicad_sch`.
 
 **Slots:** N64 (50 pinos, cartucho de 3,3 V; footprint `N64_Slot` do OSCR, a trazer para `_lib/`)
 
-**Estado:** v1.0, 110,1 × 60,6 mm, sem os 6 furos do Mega (só os 4 de canto, D150). ERC com 1 aviso de biblioteca (U2, o mesmo das outras placas); DRC sem erros nem ligações abertas (só 4 avisos de biblioteca dos furos); netlist confere com `docs/pinmap.md` (30 nets, 96 ligações); gerbers em `fab/`. Roteada pelo Freerouting, **não revisada à mão no KiCad**; nada encomendado nem montado. Reproduzir: `tools/boards/n64/build_pcb.sh` (PCB) e `tools/boards/n64/make_sch.py` (esquemático). Aprovado pelo usuário em 2026-11-07 ("confere tudo e pode fazer no kicad"). **Fase 1 do `CLAUDE.md`:** `docs/pinmap.md` gerado por `tools/boards/n64/gen_pinmap.py` cruzando `pinout.ods`, `n64_adapter` + `six_slot_adapter` e `N64.ino`: 50 pinos, 0 divergências entre as fontes. 
+**Estado:** v1.1, 110,1 × 60,6 mm, sem os 6 furos do Mega (só os 4 de canto, D150). ERC com 1 aviso de biblioteca (U2, o mesmo das outras placas); DRC sem erros nem ligações abertas (só 4 avisos de biblioteca dos furos); netlist confere com `docs/pinmap.md` (30 nets, 96 ligações); gerbers em `fab/`. Roteada pelo Freerouting, **não revisada à mão no KiCad**; nada encomendado nem montado. Reproduzir: `tools/boards/n64/build_pcb.sh` (PCB) e `tools/boards/n64/make_sch.py` (esquemático). Aprovado pelo usuário em 2026-11-07 ("confere tudo e pode fazer no kicad"). **Fase 1 do `CLAUDE.md`:** `docs/pinmap.md` gerado por `tools/boards/n64/gen_pinmap.py` cruzando `pinout.ods`, `n64_adapter` + `six_slot_adapter` e `N64.ino`: 50 pinos, 0 divergências entre as fontes. 
 
 ## O que o pinmap mostra
 
@@ -42,4 +42,4 @@ Regras gerais: `CLAUDE.md`. Layout da pasta: `boards/README.md`.
 
 ## Versões
 
-Só a **v1.0** (`hardware-v1.0/`; fábrica em `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`; renders em `hardware-v1.0/render-cima.png` e `render-baixo.png`). Ela já leva o suporte do fusível F1 (D138). O 5V dos slots vai direto do Mega e **não é cortado por software** (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board n64`.
+**v1.1**, a maior (`hardware-v1.1/`; fábrica em `fab/gerbers-v1.1/`, `fab/dumper-v1.1-jlcpcb.zip`, `fab/bom-v1.1.csv`; renders em `hardware-v1.1/render-cima.png` e `render-baixo.png`). A v1.0, de até 100 × 100 mm, está descrita acima. As duas já levam o suporte do fusível F1 (D138). O 5V dos slots vai direto do Mega e **não é cortado por software** (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board n64`.

@@ -112,7 +112,7 @@
     }
   },
   "famicom": {
-    "atual": "v1.1",
+    "atual": "v1.2",
     "slots": [
       "Famicom"
     ],
@@ -121,13 +121,13 @@
       7
     ],
     "versoes": {
-      "v0.9": {
-        "seletor": false
-      },
       "v1.0": {
         "seletor": false
       },
       "v1.1": {
+        "seletor": false
+      },
+      "v1.2": {
         "seletor": true
       }
     }
@@ -153,7 +153,7 @@
     }
   },
   "gb_gba": {
-    "atual": "v1.0",
+    "atual": "v1.1",
     "slots": [
       "GBA"
     ],
@@ -163,16 +163,16 @@
       7
     ],
     "versoes": {
-      "v0.9": {
+      "v1.0": {
         "seletor": false
       },
-      "v1.0": {
+      "v1.1": {
         "seletor": false
       }
     }
   },
   "megadrive": {
-    "atual": "v1.1",
+    "atual": "v1.2",
     "slots": [
       "Mega Drive"
     ],
@@ -184,13 +184,13 @@
       10
     ],
     "versoes": {
-      "v0.9": {
-        "seletor": false
-      },
       "v1.0": {
         "seletor": false
       },
       "v1.1": {
+        "seletor": false
+      },
+      "v1.2": {
         "seletor": true
       }
     }
@@ -218,7 +218,7 @@
     }
   },
   "n64": {
-    "atual": "v1.0",
+    "atual": "v1.1",
     "slots": [
       "N64"
     ],
@@ -227,16 +227,16 @@
       11
     ],
     "versoes": {
-      "v0.9": {
+      "v1.0": {
         "seletor": false
       },
-      "v1.0": {
+      "v1.1": {
         "seletor": false
       }
     }
   },
   "nes": {
-    "atual": "v1.1",
+    "atual": "v1.2",
     "slots": [
       "NES"
     ],
@@ -245,19 +245,19 @@
       7
     ],
     "versoes": {
-      "v0.9": {
-        "seletor": false
-      },
       "v1.0": {
         "seletor": false
       },
       "v1.1": {
+        "seletor": false
+      },
+      "v1.2": {
         "seletor": true
       }
     }
   },
   "snes": {
-    "atual": "v1.0",
+    "atual": "v1.1",
     "slots": [
       "SNES"
     ],
@@ -266,10 +266,10 @@
       7
     ],
     "versoes": {
-      "v0.9": {
+      "v1.0": {
         "seletor": false
       },
-      "v1.0": {
+      "v1.1": {
         "seletor": false
       }
     }

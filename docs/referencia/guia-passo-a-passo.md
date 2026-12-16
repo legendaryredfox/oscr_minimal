@@ -4,7 +4,7 @@ Modelo: o guia do `md_rewriter` (`md_rewriter/docs/guide/`). Este guia só amarr
 
 ## 0. Escolha a placa e o que comprar
 
-1. Escolha a placa em [`boards/README.md`](../../boards/README.md) (por sistemas; a versão atual de cada uma está em `boards/versoes.json`). A **v1.0** é a mínima com fusível; a **v1.1** (onde existe) tem o seletor de tensão 3,3 V/5 V.
+1. Escolha a placa em [`boards/README.md`](../../boards/README.md) (por sistemas; a versão atual de cada uma está em `boards/versoes.json`). A **v1.0** é a mínima com fusível; nas placas com slot de 5 V, a versão mais nova tem o seletor de tensão 3,3 V/5 V (menos a `snes`). Nas placas de um slot (`nes`, `famicom`, `snes`, `megadrive`, `n64`, `gb_gba`), a v1.0 cabe em 100 × 100 mm, a v1.1 é a mesma placa em tamanho maior e a v1.2 (`nes`, `famicom`, `megadrive`) tem o seletor.
 2. Peças: `boards/<placa>/docs/bom.md` (no fim, o que se perde sem cada peça opcional). Peças que não têm símbolo (pinos, espaçadores, cabo USB) estão no fim da BOM.
 3. Pedido da placa: `boards/<placa>/fab/PEDIDO.md` (zip da versão, conferência da pré-visualização e SHA-256). **Revise o layout no KiCad antes de pagar** (roteamento por autoroteador).
 

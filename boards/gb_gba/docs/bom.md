@@ -1,10 +1,10 @@
-# BOM — placa gb_gba (GBA; GB e GBC por adaptador) v1.0
+# BOM — placa gb_gba (GBA; GB e GBC por adaptador) v1.1
 
-> **v0.9 (D299):** a mesma lista da v1.0 (só a posição de algumas peças muda). Placa de 99,8 × 87,1 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv`.
+> **v1.0 (D299):** a mesma lista da v1.1 (só a posição de algumas peças muda). Placa de 99,8 × 87,1 mm, só os 4 furos de canto. Arquivos: `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv`.
 
-> **Capacitores (D294, 2026-12-11):** v1.0: entra **C5** (10 µF / 16 V, depois do fusível, junto do U1); C4 muda de lugar, para junto do slot GBA; C2 e C3 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
+> **Capacitores (D294, 2026-12-11):** v1.1: entra **C5** (10 µF / 16 V, depois do fusível, junto do U1); C4 muda de lugar, para junto do slot GBA; C2 e C3 mudam de lugar, para junto do U1. Os de 100 nF são cerâmicos de passo 5 mm; o de 10 µF é eletrolítico radial de Ø5 mm, passo 2 mm (o `+` está no silkscreen).
 
-Montagem **manual**. Lista gerada de `boards/gb_gba/fab/bom-v1.0.csv` mais as peças sem símbolo (pinos e espaçadores).
+Montagem **manual**. Lista gerada de `boards/gb_gba/fab/bom-v1.1.csv` mais as peças sem símbolo (pinos e espaçadores).
 
 > **Pendências antes de comprar:** medidas reais do slot GBA; direção do cartucho (D28); adaptador de GB/GBC (D56).
 
@@ -12,7 +12,7 @@ Montagem **manual**. Lista gerada de `boards/gb_gba/fab/bom-v1.0.csv` mais as pe
 
 | Item | Valor |
 |---|---|
-| Arquivo | `boards/gb_gba/fab/dumper-v1.0-jlcpcb.zip` |
+| Arquivo | `boards/gb_gba/fab/dumper-v1.1-jlcpcb.zip` |
 | Camadas | 2 |
 | Dimensões | 138,1 × 70,6 mm (acima de 100 mm de largura: faixa de preço maior) |
 | Espessura / acabamento | 1,6 mm, HASL |
@@ -51,9 +51,9 @@ Peças opcionais a comprar a mais por placa:
 
 | Ref. | Peça | Qtd | Onde |
 |---|---|---|---|
-| F1 | suporte de clipes para fusível 5×20 mm (Littelfuse série 100, 2 clipes) e fusível de vidro 5×20 mm de 500 mA, ação rápida | 1 + 1 (compre fusíveis de reserva) | todas as versões (v1.0) |
+| F1 | suporte de clipes para fusível 5×20 mm (Littelfuse série 100, 2 clipes) e fusível de vidro 5×20 mm de 500 mA, ação rápida | 1 + 1 (compre fusíveis de reserva) | todas as versões |
 
-**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para as versões v1.0 (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
+**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para todas as versões (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
 
 ## Componentes que podem ser retirados e o que se perde
 
@@ -81,4 +81,4 @@ O OSCR lê GB a 5 V; aqui todos saem do regulador a 3,3 V. A maioria dos cartuch
 |---|---|---|
 | F1 (suporte e fusível 5×20 mm, 500 mA) | **Sim**, mas sem o fusível no suporte a placa não tem 5 V (um fio no lugar dele também serve) | só a proteção contra curto no cartucho (placa, Mega e USB) |
 
-**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para as versões v1.0 (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.
+**F1**: fusível de vidro **5×20 mm, 500 mA, ação rápida**, em suporte de clipes de furo passante (Littelfuse série 100 ou equivalente): o fusível queimado se troca **sem solda**. Fica em série com o 5 V que a placa recebe do Mega. Queda de 0,1 a 0,2 V a 200 mA. Vale para todas as versões (exceção declarada à regra "a v1.0 é a mais barata que funciona", D138). **Sem o fusível no suporte, a placa fica sem 5 V**: use um fusível de 500 mA (ou um pedaço de fio na falta) e confira o valor ao trocar.

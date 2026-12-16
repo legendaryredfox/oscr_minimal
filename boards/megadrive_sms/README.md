@@ -15,7 +15,7 @@ Versão mínima de dois slots em shield para Arduino Mega 2560 R3, 100% THT, só
 - Game Gear e SG-1000 por adaptador de terceiros (Retrode, Retron, Raphnet), fora da placa.
 - v1.0 sem seletor de tensão; a v1.1 acrescenta o seletor 3,3 V/5 V (D138). Nenhuma versão tem o bloco de troca de cartucho (D139).
 
-## Diferenças em relação à `megadrive` v1.0
+## Diferenças em relação à `megadrive` v1.1
 
 | Item | megadrive | megadrive_sms |
 |---|---|---|
@@ -40,8 +40,8 @@ O slot Mega Drive recebe os adaptadores de **Game Gear** (Retron 3in1, Retrode) 
 Scripts em `tools/boards/megadrive_sms/` (da raiz do repositório):
 
 1. `gen_pinmap_sms.py` gera a seção Master System do `docs/pinmap.md` (netlist do `mastersystem_adapter` do OSCR, `pinout.ods`, `SMS.cpp`).
-2. `add_sms_sch.py` copia o esquemático da `megadrive` v1.0 e acrescenta SMS1 (rótulos de net, `+5V`, GND, não conexões) e C5.
-3. `place_sms.py` (python do sistema, com `pcbnew`) copia o PCB da `megadrive` v1.0, tira trilhas e zonas, estende a placa, põe SMS1, C5 e os furos novos.
+2. `add_sms_sch.py` copia o esquemático da `megadrive` v1.1 e acrescenta SMS1 (rótulos de net, `+5V`, GND, não conexões) e C5.
+3. `place_sms.py` (python do sistema, com `pcbnew`) copia o PCB da `megadrive` v1.1, tira trilhas e zonas, estende a placa, põe SMS1, C5 e os furos novos.
 4. Roteamento: DSN por `pcbnew`, Freerouting (`java -jar ~/.kicad-mcp/freerouting.jar -de ... -mp 30`, 0 não roteados), SES importado; depois `tools/boards/megadrive/` `tp_header.py`, `add_zones.py`, `stitch.py` e `frag_vias.py`.
 
 Verificação:

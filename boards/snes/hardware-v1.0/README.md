@@ -4,13 +4,13 @@
 
 ![snes v1.0, vista de baixo (render 3D do KiCad)](render-baixo.png)
 
-Versão **v1.0** da placa [`snes`](../README.md): shield 100% THT para Arduino Mega 2560 R3, só USB. Esta é a versão mais nova.
+Versão **v1.0** da placa [`snes`](../README.md): shield 100% THT para Arduino Mega 2560 R3, só USB. Versão anterior, mantida ao lado da mais nova.
 
 | | |
 |---|---|
 | Slots | SNES (62p, 2,5 mm), 5 V |
 | Circuitos | Si5351 em header fêmea e PIC12F629 (CIC) em soquete. |
-| Tamanho | 107,1 × 63,6 mm |
+| Tamanho | 99,9 × 63,6 mm |
 | Projeto KiCad | [`hardware-v1.0/`](.) (`dumper.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) |
 | Fábrica (JLCPCB) | `../fab/gerbers-v1.0/`, `../fab/dumper-v1.0-jlcpcb.zip` |
 | Renders | `render-cima.png`, `render-baixo.png` |
@@ -24,9 +24,9 @@ O 5V dos slots vai direto do Mega e **não é cortado por software** (o desligam
 
 **F1: fusível de vidro 5×20 mm de 500 mA (ação rápida) em suporte de clipes, opcional.** O suporte é de furo passante (Littelfuse série 100 ou equivalente) e o fusível queimado se troca **sem solda**; fica em série com o 5 V que a placa recebe do Mega Um curto no cartucho queima o fusível e protege a placa, o Mega e a porta USB. A queda é de 0,1 a 0,2 V a 200 mA (o SA-1 do SNES continua abaixo de ~5,2 V). **Sem o fusível no suporte a placa fica sem 5 V** (um fio no lugar dele também serve). Ele limita corrente e não protege contra tensão errada.
 
-## O que muda em relação à v0.9
+## Particularidades desta versão
 
-Mesma lista de peças.
+A v1.1 dentro de **100 × 100 mm** (99,8 × 63,5 mm), o lote mais barato da JLCPCB (D299); o slot e o Mega não mudam de lugar. Pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1 e R2 mudaram de lugar. Só os 4 furos de canto. Roteada pelo Freerouting: **revisar o layout no KiCad**.
 
 ## Lista de peças
 
@@ -54,7 +54,7 @@ python3 tools/check_netlist.py --board snes boards/snes/hardware-v1.0/dumper.kic
 kicad-cli sch erc boards/snes/hardware-v1.0/dumper.kicad_sch
 kicad-cli pcb drc boards/snes/hardware-v1.0/dumper.kicad_pcb
 tools/export_fab.sh snes v1.0
-tools/render_board.sh snes v0.9 v1.0
+tools/render_board.sh snes v1.0 v1.1
 ```
 
 Mais: [README da placa](../README.md), [`docs/`](../docs/).

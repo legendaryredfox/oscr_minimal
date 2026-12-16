@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Cria a v0.9 da snes, da megadrive ou da n64 a partir da v1.0: a mesma placa dentro de 100 x 100 mm (o preço mínimo da JLCPCB), como a
-nes e a famicom v0.9 (D292, D293; aquelas pelo tools/boards/v09.py). Pedido do usuário: v0.9 de até 100 x 100 mm de cada placa de um slot,
+"""Cria a v1.0 (chamada v0.9 até a D300) da snes, da megadrive ou da n64 a partir da v1.1: a mesma placa dentro de 100 x 100 mm (o preço mínimo da JLCPCB), como a
+nes e a famicom v1.0 (D292, D293; aquelas pelo tools/boards/v09.py). Pedido do usuário: v1.0 de até 100 x 100 mm de cada placa de um slot,
 com só os 4 furos de canto.
 
-As v1.0 dessas três já têm o desacoplamento da D294 e a borda de baixo justa da D296; aqui só a largura muda: a placa vai de x = 18,2 a
+As v1.1 dessas três já têm o desacoplamento da D294 e a borda de baixo justa da D296; aqui só a largura muda: a placa vai de x = 18,2 a
 118,0 mm (99,8 mm; os limites são o corpo do slot à esquerda e a coluna direita do 2x18 do Mega), o slot e o Mega não saem do lugar, os 4
-furos de canto vão para x = 22,2 e 115,0 (os da nes v0.9), 3 mm abaixo da borda de cima e acima da de baixo, e o que encostaria num furo
+furos de canto vão para x = 22,2 e 115,0 (os da nes v1.0), 3 mm abaixo da borda de cima e acima da de baixo, e o que encostaria num furo
 anda (MOVER). As peças com pad de furo passante sobre o USB-B ou o jack de energia do Mega (K-5, D238) vão para o lugar livre mais perto
-que deixa as ligações mais curtas (função k5, como a nes v0.9 fez à mão com o R1). Copia boards/<placa>/hardware-v1.0/ para hardware-v0.9/ e apaga trilhas e zonas. Depois:
-  bash tools/boards/desacoplamento.sh <placa> v0.9
-  /usr/bin/python3 tools/boards/silk_refs.py boards/<placa>/hardware-v0.9
-  /usr/bin/python3 -I tools/troca/pads_solidos.py boards/<placa>/hardware-v0.9
+que deixa as ligações mais curtas (função k5, como a nes v1.0 fez à mão com o R1). Copia boards/<placa>/hardware-v1.1/ para hardware-v1.0/ e apaga trilhas e zonas. Depois:
+  bash tools/boards/desacoplamento.sh <placa> v1.0
+  /usr/bin/python3 tools/boards/silk_refs.py boards/<placa>/hardware-v1.0
+  /usr/bin/python3 -I tools/troca/pads_solidos.py boards/<placa>/hardware-v1.0
 Na gb_gba a largura não cabe com o slot ao lado do Mega (os headers vão de x = 38,8 a 116,5 e o slot GBA tem 27,5 mm de fundo): o slot
 gira 90 graus e vai para baixo do Mega, fora da área dele, junto à fileira dos pinos analógicos (PF e PK, que o GBA usa), com a boca na borda
 de baixo; o cartucho continua deitado, etiqueta para cima, e entra por baixo (decisão do usuário, 2026-12-14). A borda de baixo passa a
-0,6 mm da boca, como a da direita na v1.0.
+0,6 mm da boca, como a da direita na v1.1.
 Uso: /usr/bin/python3 tools/boards/v09_slot.py snes|megadrive|n64|gb_gba"""
 import math
 import re
@@ -45,12 +45,12 @@ COLOCAR = {
     "gb_gba": {"GBA1": (80.0, 119.0, -90),      # corpo de x = 50,5 a 109,5 e y = 111,0 a 138,5; pad 1 (+3V3) em x = 103,25
                "C4": (112.5, 113.0, -90)},      # 100 nF do pad 1, à direita do corpo do slot
 }
-BORDA_Y = {"gb_gba": (52.0, 139.1)}             # (cima, baixo); nas outras, a da v1.0
+BORDA_Y = {"gb_gba": (52.0, 139.1)}             # (cima, baixo); nas outras, a da v1.1
 # textos do silk em posição absoluta: início do texto -> (texto novo, x, y)
 TEXTOS = {"gb_gba": {"GBA: ETIQUETA P/ CIMA": ("GBA: ETIQUETA P/ CIMA", 36.0, 116.5),
                      "ENTRA PELA DIREITA": ("ENTRA POR BAIXO", 36.0, 118.5)}}
 PLACA = sys.argv[1]
-DE, PARA = ROOT / f"boards/{PLACA}/hardware-v1.0", ROOT / f"boards/{PLACA}/hardware-v0.9"
+DE, PARA = ROOT / f"boards/{PLACA}/hardware-v1.1", ROOT / f"boards/{PLACA}/hardware-v1.0"
 mm, um = pcbnew.FromMM, pcbnew.ToMM
 
 
@@ -79,8 +79,8 @@ def placa():
             if txt.startswith(k):
                 d.SetText(novo)
                 d.SetPosition(V(x, y))
-        if "   v1.0   " in txt:
-            d.SetText(re.sub(r"v1\.0   \d{4}-\d\d-\d\d", f"v0.9   {DATA}", txt))
+        if "   v1.1   " in txt:
+            d.SetText(re.sub(r"v1\.1   \d{4}-\d\d-\d\d", f"v1.0   {DATA}", txt))
         for k in [k for k in mover if k.startswith("texto:") and txt.startswith(k[6:])]:
             dx, dy = mover.pop(k)
             d.Move(V(dx, dy))
@@ -133,7 +133,7 @@ def k5(b, y0, y1):
         return [p for p in f.Pads() if p.GetAttribute() in tht and any(_toca(caixa(p.GetBoundingBox()), z) for z in proibido)]
 
     fps = [f for f in b.GetFootprints() if f.GetReference() != "A1"]
-    furos = [f for f in fps if f.GetReference().startswith("MH")]      # os de canto ficam (a nes v0.9 também tem o MH3 sobre o jack)
+    furos = [f for f in fps if f.GetReference().startswith("MH")]      # os de canto ficam (a nes v1.0 também tem o MH3 sobre o jack)
     slots = [corpo(f, 5.5) for f in fps if str(f.GetFPID().GetLibItemName()).endswith("_Slot")]
     mega = [caixa(p.GetBoundingBox(), 0.6) for p in a1.Pads()]
     silk = [caixa(d.GetBoundingBox(), 0.2) for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.IsOnLayer(pcbnew.F_SilkS)]
@@ -184,6 +184,6 @@ if PARA.exists():
     raise SystemExit(f"{PARA} já existe")
 shutil.copytree(DE, PARA, ignore=shutil.ignore_patterns("README.md", "render-*.png", "*.lck", "*.kicad_prl"))
 sch = PARA / "dumper.kicad_sch"
-sch.write_text(sch.read_text(encoding="utf-8").replace('(rev "v1.0")', '(rev "v0.9")'), encoding="utf-8")
+sch.write_text(sch.read_text(encoding="utf-8").replace('(rev "v1.1")', '(rev "v1.0")'), encoding="utf-8")
 alt = placa()
 print(f"ok: {X1 - X0:.1f} x {alt:.1f} mm")

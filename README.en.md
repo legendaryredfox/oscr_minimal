@@ -90,7 +90,7 @@ The cartridge-reading code comes from the OSCR; what changes per system is the a
 
 **Game Gear and SG-1000** have no slot of their own on this project's boards: they use an adapter in the Mega Drive slot (Retron 3in1, Retrode, Raphnet). The adapters I found are commercial; **I found no open (KiCad) files** for them. If an open-source adapter shows up, add its link here.
 
-**Adapter voltage (D138).** The slots are 5 V; common Mega Drive and Master System flashcarts need that (they regulate 3.3 V internally). The v1.1 Mega Drive, SMS, NES and Famicom boards have the **3.3 V / 5 V selector** (5 V by default, `--voltage 3v3` for 3.3 V, a warning when going from 3.3 V to 5 V) and the J1 "TRAVA 3,3 V" (3.3 V lock) jumper; every board has the optional F1 fuse (5×20 mm, 500 mA, in a clip holder, replaced without soldering). Game Gear adapter or 3.3 V cartridge: check the adapter voltage before powering up. Details: `docs/decisoes.md` D138.
+**Adapter voltage (D138).** The slots are 5 V; common Mega Drive and Master System flashcarts need that (they regulate 3.3 V internally). The selector versions of the Mega Drive, SMS, NES and Famicom boards (v1.1 or v1.2, depending on the board) have the **3.3 V / 5 V selector** (5 V by default, `--voltage 3v3` for 3.3 V, a warning when going from 3.3 V to 5 V) and the J1 "TRAVA 3,3 V" (3.3 V lock) jumper; every board has the optional F1 fuse (5×20 mm, 500 mA, in a clip holder, replaced without soldering). Game Gear adapter or 3.3 V cartridge: check the adapter voltage before powering up. Details: `docs/decisoes.md` D138.
 
 ## Warning
 

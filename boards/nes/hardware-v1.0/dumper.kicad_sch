@@ -9256,17 +9256,6 @@
 		(at 182.88 144.78)
 		(uuid "a4412c70-fd04-481e-bc5b-49a6c4c79220")
 	)
-	(text "Bloco de troca de cartucho (D126)"
-		(exclude_from_sim no)
-		(at 30.48 397.51 0)
-		(effects
-			(font
-				(size 2 2)
-			)
-			(justify left bottom)
-		)
-		(uuid "d9955875-e121-4f47-9032-782090fa38ca")
-	)
 	(symbol
 		(lib_id "Device:Fuse")
 		(at 30.48 424.18 0)
@@ -9614,8 +9603,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C_Polarized")
-		(at 85.09 360.68 0)
+		(lib_id "Device:C")
+		(at 69.85 335.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9623,9 +9612,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9d149a96-aa95-58b8-9687-ae50cd3508d9")
+		(uuid "c245f100-001a-5c63-8301-e13b3ba7d4b3")
 		(property "Reference" "C3"
-			(at 87.29 359.68 0)
+			(at 72.05 334.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9635,8 +9624,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u/16V"
-			(at 87.29 361.68 0)
+		(property "Value" "100n"
+			(at 72.05 336.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9646,8 +9635,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
-			(at 85.09 360.68 0)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 69.85 335.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9658,7 +9647,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 85.09 360.68 0)
+			(at 69.85 335.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9668,8 +9657,8 @@
 				)
 			)
 		)
-		(property "Description" "Polarized capacitor"
-			(at 85.09 360.68 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 69.85 335.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9680,10 +9669,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "6c98e2e1-1cb4-59f4-b8b0-485f27d937e0")
+			(uuid "28b8858f-4e1b-5fdc-a50d-19a3e4e256d9")
 		)
 		(pin "2"
-			(uuid "01bc32f8-7408-55ef-b86b-310a65c5c86b")
+			(uuid "fcc31faf-e866-5009-94fd-416d4e569402")
 		)
 		(instances
 			(project "dumper"
@@ -9696,7 +9685,7 @@
 	)
 	(symbol
 		(lib_id "power:+5V")
-		(at 85.09 356.87 0)
+		(at 69.85 331.47 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9704,9 +9693,9 @@
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1b5cc4e0-fb87-5be6-9121-3ef380a00b23")
-		(property "Reference" "#PWR800"
-			(at 85.09 356.87 0)
+		(uuid "87c08272-05ef-50a2-a25a-a197aa3054f5")
+		(property "Reference" "#PWR913"
+			(at 69.85 331.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9717,7 +9706,7 @@
 			)
 		)
 		(property "Value" "+5V_CART"
-			(at 85.09 353.07 0)
+			(at 69.85 327.67 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9727,7 +9716,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 85.09 356.87 0)
+			(at 69.85 331.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9738,7 +9727,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 85.09 356.87 0)
+			(at 69.85 331.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9749,7 +9738,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 85.09 356.87 0)
+			(at 69.85 331.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9760,12 +9749,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "31c531af-9e71-56e7-8d52-627f89aa1114")
+			(uuid "fc0326c4-e412-5c32-865f-4eea926c96fb")
 		)
 		(instances
 			(project "dumper"
 				(path "/7a60289e-82cc-4290-bd86-3bc08aff2373"
-					(reference "#PWR800")
+					(reference "#PWR913")
 					(unit 1)
 				)
 			)
@@ -9773,7 +9762,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 85.09 364.49 0)
+		(at 69.85 339.09 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9781,9 +9770,9 @@
 		(on_board no)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "22d5587a-2ad0-5fc1-bf0f-4a704a35ec0b")
-		(property "Reference" "#PWR801"
-			(at 85.09 364.49 0)
+		(uuid "6e67a20a-1a6e-5bd1-88b8-80055dc97b38")
+		(property "Reference" "#PWR923"
+			(at 69.85 339.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9794,7 +9783,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 85.09 368.69 0)
+			(at 69.85 343.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9804,7 +9793,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 85.09 364.49 0)
+			(at 69.85 339.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9815,7 +9804,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 85.09 364.49 0)
+			(at 69.85 339.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9826,7 +9815,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 85.09 364.49 0)
+			(at 69.85 339.09 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9837,12 +9826,247 @@
 			)
 		)
 		(pin "1"
-			(uuid "0b2d6662-c147-5312-a51c-0520228b8566")
+			(uuid "5aabf0fa-537b-5678-ab82-a54c1cd02553")
 		)
 		(instances
 			(project "dumper"
 				(path "/7a60289e-82cc-4290-bd86-3bc08aff2373"
-					(reference "#PWR801")
+					(reference "#PWR923")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C_Polarized")
+		(at 85.09 335.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3d9e9110-74c1-560f-b8b3-7615da6a16b0")
+		(property "Reference" "C4"
+			(at 87.29 334.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u/16V"
+			(at 87.29 336.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
+			(at 85.09 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Polarized capacitor"
+			(at 85.09 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "730e053c-9dd3-5165-b7bf-93d533566c25")
+		)
+		(pin "2"
+			(uuid "deec0982-d204-5f1b-8780-257c2b7f31d8")
+		)
+		(instances
+			(project "dumper"
+				(path "/7a60289e-82cc-4290-bd86-3bc08aff2373"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 85.09 331.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a4ddedbc-a7c8-5743-871d-632eb1529d86")
+		(property "Reference" "#PWR914"
+			(at 85.09 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V_CART"
+			(at 85.09 327.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 85.09 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 85.09 331.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "00f91eec-d053-5797-ab5e-9ba0c668ba87")
+		)
+		(instances
+			(project "dumper"
+				(path "/7a60289e-82cc-4290-bd86-3bc08aff2373"
+					(reference "#PWR914")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 85.09 339.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c0749021-6558-511a-b6c1-9ce2229d6f42")
+		(property "Reference" "#PWR924"
+			(at 85.09 339.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 85.09 343.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 85.09 339.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 85.09 339.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 85.09 339.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "da7e0453-4951-5033-807e-c1184a9f998a")
+		)
+		(instances
+			(project "dumper"
+				(path "/7a60289e-82cc-4290-bd86-3bc08aff2373"
+					(reference "#PWR924")
 					(unit 1)
 				)
 			)

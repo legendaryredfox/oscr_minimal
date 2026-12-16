@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Cria a v0.9 da nes (D292) ou da famicom (D293) a partir da v1.0: a mesma placa dentro de 100 x 100 mm (o preço mínimo da JLCPCB), com o
+"""Cria a v1.0 (chamada v0.9 até a D300) da nes (D292) ou da famicom (D293) a partir da v1.1: a mesma placa dentro de 100 x 100 mm (o preço mínimo da JLCPCB), com o
 R1 fora do USB-B do Mega (K-5), o F1 fora do jack de energia e mais dois capacitores depois do fusível (C3, 100 nF; C4, 10 uF).
 
-Copia boards/<placa>/hardware-v1.0/ para hardware-v0.9/, acrescenta C3 e C4 ao esquemático e ao PCB, refaz o contorno, move peças e textos e
+Copia boards/<placa>/hardware-v1.1/ para hardware-v1.0/, acrescenta C3 e C4 ao esquemático e ao PCB, refaz o contorno, move peças e textos e
 apaga trilhas e zonas. Depois, nesta ordem:
-  /usr/bin/python3 tools/troca/route.py boards/<placa>/hardware-v0.9 40
-  /usr/bin/python3 tools/historico/revisao/widen_power.py boards/<placa>/hardware-v0.9/dumper.kicad_pcb
-  /usr/bin/python3 tools/boards/megadrive/stitch.py boards/<placa>/hardware-v0.9/dumper.kicad_pcb 5
+  /usr/bin/python3 tools/troca/route.py boards/<placa>/hardware-v1.0 40
+  /usr/bin/python3 tools/historico/revisao/widen_power.py boards/<placa>/hardware-v1.0/dumper.kicad_pcb
+  /usr/bin/python3 tools/boards/megadrive/stitch.py boards/<placa>/hardware-v1.0/dumper.kicad_pcb 5
 O stitch.py apaga as vias de GND do Freerouting (D253): se o DRC acusar uma ilha de GND, reponha a via (na famicom, em 70,48; 103,22).
 Uso: /usr/bin/python3 tools/boards/v09.py nes|famicom"""
 import json
@@ -37,7 +37,7 @@ PLACA = sys.argv[1]
 CFG = PLACAS[PLACA]
 NOVOS = CFG["novos"]
 POS["C2"] = CFG["c2"]
-DE, PARA = ROOT / f"boards/{PLACA}/hardware-v1.0", ROOT / f"boards/{PLACA}/hardware-v0.9"
+DE, PARA = ROOT / f"boards/{PLACA}/hardware-v1.1", ROOT / f"boards/{PLACA}/hardware-v1.0"
 mm = pcbnew.FromMM
 
 
@@ -75,7 +75,7 @@ def esquematico():
         novos += [copia(simb[p], k, p, f"#PWR9{n}{ref[1]}") for n, p in enumerate(CFG["pwr"], 1)]
     itens = [i for i in itens if not i.startswith('\t(text "Bloco de troca')]
     fim = next(n for n, i in enumerate(itens) if i.startswith("\t(sheet_instances"))
-    arq.write_text("".join(itens[:fim] + novos + itens[fim:]).replace('(rev "v1.0")', '(rev "v0.9")'), encoding="utf-8")
+    arq.write_text("".join(itens[:fim] + novos + itens[fim:]).replace('(rev "v1.1")', '(rev "v1.0")'), encoding="utf-8")
 
 
 def placa():
@@ -90,8 +90,8 @@ def placa():
             b.RemoveNative(d)
         elif d.GetClass() == "PCB_TEXT" and d.GetText().startswith("FUSIVEL"):
             d.SetPosition(V(39, 107.5))
-        elif d.GetClass() == "PCB_TEXT" and d.GetText().startswith(f"{CFG['titulo']}   v1.0"):
-            d.SetText(f"{CFG['titulo']}   v0.9   {DATA}")
+        elif d.GetClass() == "PCB_TEXT" and d.GetText().startswith(f"{CFG['titulo']}   v1.1"):
+            d.SetText(f"{CFG['titulo']}   v1.0   {DATA}")
         elif d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_SilkS:      # créditos, na face de baixo da famicom: longe do D1
             d.SetX(d.GetX() + mm(5))
     cantos = ((X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1))

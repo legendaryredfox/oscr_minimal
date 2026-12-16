@@ -2,11 +2,11 @@
 
 ![Render 3D da placa megadrive (KiCad, vista de cima)](render.png)
 
-**README por versão** (renders de cima e de baixo, peças, diferenças): [v0.9](hardware-v0.9/README.md), [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md).
+**README por versão** (renders de cima e de baixo, peças, diferenças): [v1.0](hardware-v1.0/README.md), [v1.1](hardware-v1.1/README.md), [v1.2](hardware-v1.2/README.md).
 
 Versão mínima de uma função: um slot **Mega Drive** (64p, 2,54 mm) em shield para Arduino Mega 2560 R3, 100% THT, só USB, **5 V** fixo. Um cartucho por vez. Pinagem idêntica ao OSCR HW5 (`docs/pinmap.md`, recorte da `16_bits`).
 
-**Estado:** v1.1, 107,1 × 63,6 mm. ERC 0 violações; DRC sem erros nem ligações abertas (os 2 `starved_thermal` da B.Cu, nos pads GND3 do Mega e A18 do slot, foram resolvidos ligando esses pads sem alívio térmico, D96); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) e costurada com vias de GND: **revisar o layout no KiCad antes de encomendar** (trilhas não foram conferidas à mão). Nada encomendado nem montado. Montagem: `docs/montagem.md`. Trilhas de alimentação (`+5V`) alargadas até onde cabe, 0,8 mm na maior parte (`tools/historico/revisao/widen_power.py`, D96).
+**Estado:** v1.2, 107,1 × 63,6 mm. ERC 0 violações; DRC sem erros nem ligações abertas (os 2 `starved_thermal` da B.Cu, nos pads GND3 do Mega e A18 do slot, foram resolvidos ligando esses pads sem alívio térmico, D96); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) e costurada com vias de GND: **revisar o layout no KiCad antes de encomendar** (trilhas não foram conferidas à mão). Nada encomendado nem montado. Montagem: `docs/montagem.md`. Trilhas de alimentação (`+5V`) alargadas até onde cabe, 0,8 mm na maior parte (`tools/historico/revisao/widen_power.py`, D96).
 
 ## Diferenças em relação à `16_bits`
 
@@ -38,9 +38,9 @@ Verificação:
 
 ```
 python3 tools/check_netlist.py --board megadrive
-kicad-cli sch erc boards/megadrive/hardware-v1.1/dumper.kicad_sch
-kicad-cli pcb drc boards/megadrive/hardware-v1.1/dumper.kicad_pcb
-tools/export_fab.sh megadrive v1.0
+kicad-cli sch erc boards/megadrive/hardware-v1.2/dumper.kicad_sch
+kicad-cli pcb drc boards/megadrive/hardware-v1.2/dumper.kicad_pcb
+tools/export_fab.sh megadrive v1.1
 ```
 
 **Peças opcionais:** o que se perde ao retirar cada componente, e que jogos são afetados, está em [`docs/bom.md`](docs/bom.md).
@@ -49,8 +49,8 @@ tools/export_fab.sh megadrive v1.0
 
 | Versão | O que tem | Projeto KiCad | Fábrica | Renders (cima e baixo) |
 |---|---|---|---|---|
-| v0.9 | A v1.0 em **99,8 × 63,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1, C4 e C5 mudaram de lugar (e os pontos de teste TP1 a TP6 desceram 3 mm); só os 4 furos de canto (D299). Roteada pelo Freerouting: revisar o layout no KiCad | `hardware-v0.9/` | `fab/gerbers-v0.9/`, `fab/dumper-v0.9-jlcpcb.zip`, `fab/bom-v0.9.csv` | `hardware-v0.9/render-cima.png`, `hardware-v0.9/render-baixo.png` |
-| v1.0 | F1 (suporte de fusível); 5V direto nos slots | `hardware-v1.0/` | `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv` | `hardware-v1.0/render-cima.png`, `hardware-v1.0/render-baixo.png` |
-| v1.1 | v1.0 mais o seletor de tensão 3,3 V/5 V e o J1 (D138; sem resistores em série, D140) | `hardware-v1.1/` | `fab/gerbers-v1.1/`, `fab/dumper-v1.1-jlcpcb.zip`, `fab/bom-v1.1.csv` | `hardware-v1.1/render-cima.png`, `hardware-v1.1/render-baixo.png` (`render.png` = v1.1, de cima) |
+| v1.0 | A v1.1 em **99,8 × 63,5 mm**, dentro dos 100 × 100 mm do lote mais barato da JLCPCB; o slot e o Mega não mudam de lugar; pads de furo passante fora do USB-B e do jack de energia do Mega (K-5): R1, C4 e C5 mudaram de lugar (e os pontos de teste TP1 a TP6 desceram 3 mm); só os 4 furos de canto (D299). Roteada pelo Freerouting: revisar o layout no KiCad | `hardware-v1.0/` | `fab/gerbers-v1.0/`, `fab/dumper-v1.0-jlcpcb.zip`, `fab/bom-v1.0.csv` | `hardware-v1.0/render-cima.png`, `hardware-v1.0/render-baixo.png` |
+| v1.1 | F1 (suporte de fusível); 5V direto nos slots | `hardware-v1.1/` | `fab/gerbers-v1.1/`, `fab/dumper-v1.1-jlcpcb.zip`, `fab/bom-v1.1.csv` | `hardware-v1.1/render-cima.png`, `hardware-v1.1/render-baixo.png` |
+| v1.2 | v1.1 mais o seletor de tensão 3,3 V/5 V e o J1 (D138; sem resistores em série, D140) | `hardware-v1.2/` | `fab/gerbers-v1.2/`, `fab/dumper-v1.2-jlcpcb.zip`, `fab/bom-v1.2.csv` | `hardware-v1.2/render-cima.png`, `hardware-v1.2/render-baixo.png` (`render.png` = v1.2, de cima) |
 
-O 5V dos slots **não é cortado por software** em nenhuma versão (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board megadrive` (v1.1) e `python3 tools/check_netlist.py --board megadrive boards/megadrive/hardware-v1.0/dumper.kicad_sch` (v1.0).
+O 5V dos slots **não é cortado por software** em nenhuma versão (o bloco de troca de cartucho, D126 a D128, foi retirado em D139): para trocar o cartucho, desligue o USB. Verificação: `python3 tools/check_netlist.py --board megadrive` (v1.2) e `python3 tools/check_netlist.py --board megadrive boards/megadrive/hardware-v1.1/dumper.kicad_sch` (v1.1).

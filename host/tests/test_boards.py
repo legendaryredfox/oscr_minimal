@@ -40,7 +40,7 @@ def test_placa_ou_versao_desconhecida():
 def test_seletor_so_nas_versoes_com_o_jumper_j1():
     assert B.resolve("snes").voltage_select is False                 # SA-1 precisa de 5 V: sem seletor
     assert B.resolve("n64").voltage_select is False                  # placa de 3,3 V
-    assert B.resolve("nes@v1.0").voltage_select is False and B.resolve("nes@v1.1").voltage_select is True
+    assert B.resolve("nes@v1.1").voltage_select is False and B.resolve("nes@v1.2").voltage_select is True
 
 
 def test_tudo_certo_nao_faz_nada():
@@ -49,13 +49,13 @@ def test_tudo_certo_nao_faz_nada():
 
 
 def test_perfil_ainda_nao_guardado_so_grava_o_perfil():
-    p = B.resolve("nes@v1.1")                                         # tem seletor
+    p = B.resolve("nes@v1.2")                                         # tem seletor
     pl = B.plan(p, info(volt=False), {"stored": False, "voltage_select": False}, [img()])
     assert pl.action == "set_profile" and pl.profile_flags == P.BOARD_VOLT_SELECT
 
 
 def test_seletor_diferente_com_board_so_grava_o_perfil_sem_gravar_firmware():
-    p = B.resolve("nes@v1.0")                                         # sem seletor, firmware com seletor
+    p = B.resolve("nes@v1.1")                                         # sem seletor, firmware com seletor
     pl = B.plan(p, info(volt=True), {"stored": True, "voltage_select": True}, [img()])
     assert pl.action == "set_profile" and pl.profile_flags == 0
 
@@ -67,13 +67,13 @@ def test_sistema_que_falta_pede_a_gravacao_da_imagem():
 
 
 def test_firmware_sem_board_e_seletor_errado_pede_gravacao():
-    p = B.resolve("nes@v1.1")
+    p = B.resolve("nes@v1.2")
     pl = B.plan(p, info(board=False, volt=False), None, [img()])
     assert pl.action == "flash" and any(r.code == "no_board" for r in pl.reasons)
 
 
 def test_firmware_sem_board_mas_que_serve_nao_regrava():
-    p = B.resolve("nes@v1.0")                                         # sem seletor e o firmware velho também não tem: funciona como está
+    p = B.resolve("nes@v1.1")                                         # sem seletor e o firmware velho também não tem: funciona como está
     assert B.plan(p, info(board=False, volt=False), None, [img()]).action == "none"
 
 
@@ -94,7 +94,7 @@ def test_imagem_que_nao_cobre_a_placa_nao_serve():
 
 def test_nao_grava_uma_imagem_que_nao_e_mais_nova_quando_so_faltava_o_perfil_do_board():
     # firmware 0.2.0 já tem BOARD e todos os sistemas; um motivo só pode vir do seletor, que o perfil resolve: nunca chega a pedir gravação
-    p = B.resolve("nes@v1.1")
+    p = B.resolve("nes@v1.2")
     assert B.plan(p, info(volt=False), {"stored": True}, [img()]).action == "set_profile"
 
 
