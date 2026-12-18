@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** **não ligue um cartucho neste v1.0 sem 3,3 V externo**: o VDD do cartucho vai ao 5 V do slot (pinos 27 e 58; o cartucho do WonderSwan é de 3,3 V). Pede a v1.1 com regulador de 3,3 V no adaptador (H1, D290). Até lá, só para teste com 3,3 V externo (opção 3 da D203), e com o jumper do CLK fechado do lado certo (M2, abaixo).
+**Situação nas placas daqui:** não use com cartucho: o VCC dele vai ao 5 V do slot. Peça a [v1.1](../v1.1/README.md), com regulador de 3,3 V (D268, D303). O jumper do CLK (abaixo) só interessa a quem já montou o v1.0 e vai testar com 3,3 V externo.
 
 ## `ws_adapter_v2.zip`
 

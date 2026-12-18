@@ -1496,6 +1496,8 @@ O núcleo `WonderSwan.cpp` do OSCR (WonderSwan, WonderSwan Color e Benesse Pocke
 
 O núcleo pede 3,3 V (`setVoltage(k3V3)`) e o quadro do cartucho rotula C24 e C25 como "VDD (+3.3v)". O VCC do slot SNES é **5 V fixo em todas as placas**: ligar o VDD do cartucho direto a ele pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado a C24 e C25. Os sinais do Mega são de 5 V em qualquer caso (D140), como anotado para o Neo Geo Pocket.
 
+**Feito (D303):** [`adaptadores/ws/v1.1/`](../../adaptadores/ws/v1.1/README.md), com o regulador de 3,3 V (MCP1700) e o grampo de 220 Ω do `ngp` v1.1. Nunca foi montado.
+
 ### Fonte (conferida)
 
 Pinagem do cartucho: o quadro "Cartridge pinout, 48P 1.25mm pitch connector" no começo de `firmware/oscr/src/cores/WonderSwan.cpp` (igual ao do `WS.ino` legado), com os controles tirados do próprio código: `cartOn` (direções e pull-ups), `writeBytePort`/`readBytePort` (`CART(PH3)`, `MMC(PH4)`, `WE(PH5)`, `OE(PH6)`), `unlockMMC2003` (`RST(PH0)`) e `readWord` (`PORTF`, `PORTK`, `PORTL & 0x0F`, `PINA << 8 | PINC`). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES); as placas `snes`, `16_bits` e `completa` têm os mesmos pinos 2, 32 e 33. Não abri o adaptador da comunidade (`ws` em `docs/historico/pesquisa-comunidade.md`, PR `sanni/cartreader#337`): a tabela vem só do núcleo e do pinmap, e o PCB dele entra na F-21. `python3 tools/check_adaptador_ws.py` confere o quadro, os controles no código, o CLK no PE5 e o pinmap.

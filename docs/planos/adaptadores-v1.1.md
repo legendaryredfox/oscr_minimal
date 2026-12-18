@@ -62,7 +62,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
   - `supervision` (desenhado, D303): manter L0 a L3 nos pinos 42 a 45 (PL1 a PL4), como o v1.0 (D288).
   - `pokemini` (desenhado, D303): conector de 33 posições em uma fileira, como o v1.0.
   - `vsmile` (desenhado, D303): `WE` e `RAMCS` sem ligação, como no cobre do v1.0.
-  - `ws`: `CLK` direto ao dedo 33, sem jumper.
+  - `ws` (desenhado, D303): `CLK` direto ao dedo 33, sem jumper.
   - `jammerpro` (desenhado, D303): `SCLK` (6, 7, 27 e 28 do conector) no **dedo 28** (D272), 62 dedos.
   - `leapster`: `SCL` (30A) no **dedo 2** (D278); conferir à mão, porque as 4 fileiras desencontradas ficam fora da ferramenta.
 

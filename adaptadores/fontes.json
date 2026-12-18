@@ -992,6 +992,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "ws",
+      "versao": "v1.1",
+      "arquivo": "pedido/ws-v1.1-jlcpcb.zip",
+      "sha256": "af8e4aeec7d9530b1f96e465abe1193327f9bc4cd0841b1596d40df652f4983d",
+      "baseado_em": "ws_adapter_v2.zip",
+      "autor_original": "splash5",
+      "licenca": "nenhuma declarada e nenhuma permissão escrita; desenhado aqui por decisão do usuário (D290), com crédito, e sai a pedido do autor",
+      "placa_mm": "90,0 × 47,8",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }
