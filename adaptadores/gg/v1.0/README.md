@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** conferir pino a pino antes de pedir; sem seção no plano ainda. O de SAVE-THE-HERO entra no slot Mega Drive (1,2 mm); o de StarshadeRETRO entra no slot Master System (4 camadas, 1,6 mm, rev. 4 verificada pelo autor).
+**Situação nas placas daqui:** conferidos pino a pino contra os gerbers (D302, [seção do plano](../../../docs/planos/adaptadores.md#adaptador-gg)). Cada placa usa um modo diferente: o de SAVE-THE-HERO entra no slot Mega Drive (1,2 mm) com `--mapper 1`, **depois de isolar o dedo B17** (abaixo); o de StarshadeRETRO entra no slot Master System (4 camadas, 1,6 mm, rev. 4 verificada pelo autor) com `--mapper 0`. Nas placas com seletor de tensão, **5 V**.
 
 ## `gg-JLCPCB_rev2_.zip`
 
@@ -19,6 +19,13 @@ Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** ma
 | Arquivo | Tirado de | Placa (mm) | Camadas | Espessura | SHA-256 |
 |---|---|---|---|---|---|
 | `gg-JLCPCB_rev2_.zip` | o próprio arquivo baixado | 83,5 × 51,7 | 2 | 1,2 mm | `62b283c29fd2b7b5…` |
+
+**Isole o dedo B17 antes do primeiro uso.** A placa une os dedos B16 (PH6) e B17 (PH3) no `/CE` do cartucho. No modo errado (`--mapper 0`, o padrão do Game Gear), ou com firmware sem a mudança da D302, o Mega põe um em nível alto e o outro em nível baixo, em curto, e pode queimar os dois pinos.
+
+1. Na face de cima (a que tem `B1` e `FRONT` na serigrafia), conte do `B1` até o 17º dedo.
+2. Cubra só esse dedo com fita Kapton, ou corte a trilha que sai dele antes do ponto em que se junta à do B16.
+3. Com o multímetro: sem continuidade entre a parte do dedo B17 que toca o slot e o pino 24 do conector; com continuidade entre o B16 e o pino 24.
+4. Leia com `dumper dump -s gg --mapper 1`.
 
 ## `SMS-to-GG-AdapterGerber.zip`
 

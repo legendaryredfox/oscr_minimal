@@ -36,6 +36,8 @@ Regras que valem para todos:
 - [Adaptador do Bandai WonderSwan para o slot SNES (F-20, D268)](#adaptador-ws)
 - [Adaptador do Benesse Pocket Challenge W para o slot SNES (F-20, D269)](#adaptador-pcw)
 - [Adaptador do Capcom CPS3 para o slot Mega Drive (F-20, D280)](#adaptador-cps3)
+- [Adaptadores do Game Gear para os slots Mega Drive e Master System (D302)](#adaptador-gg)
+- [Adaptador do Mark III e do SG-1000 para o slot Mega Drive (D302)](#adaptador-sms)
 
 <a id="adaptador-coleco"></a>
 
@@ -2015,3 +2017,162 @@ O adaptador da comunidade é o **herzmx/CPS3-OSCR-Adapter** (KiCad, gerbers e BO
 - Que o herzmx não usa nenhum dos pinos "sem ligação" acima (o núcleo não os aciona, mas o esquemático tem rótulos `CLK0` a `CLK2` e `RESET` nas fileiras).
 - Continuidade de cada linha da tabela, do contato da borda ao pino do herzmx, antes do primeiro cartucho.
 - Que a placa de ligação não deixa o A23 e o RST_CPUC soltos.
+
+<a id="adaptador-gg"></a>
+## Adaptadores do Game Gear para os slots Mega Drive e Master System (D302)
+
+**PCBs no repositório:** [`adaptadores/gg/v1.0/`](../../adaptadores/gg/v1.0/README.md) (dois originais da comunidade, sem mudança). Conferidos por `tools/check_adaptador_sega.py --gerbers`.
+
+O núcleo `SMS.cpp` do OSCR lê o Game Gear em dois modos, e **cada placa só serve para um deles**:
+
+| Placa | Slot | Modo do núcleo | Opção |
+|---|---|---|---|
+| `gg-JLCPCB_rev2_.zip` (SAVE-THE-HERO) | Mega Drive | `GGRetrode` (dados em PA) | `--mapper 1` |
+| `SMS-to-GG-AdapterGerber.zip` (StarshadeRETRO) | Master System | `GGRetron` (dados em PC) | `--mapper 0` (o padrão) |
+
+### Fonte (conferida)
+
+Pinagem do cartucho (45 contatos): imagem `gg-cart.png` de <https://www.smspower.org/Development/CartridgeSlot>, baixada em 2026-12-18. Pinos do slot: `boards/megadrive_sms/docs/pinmap.md`. Ligações: tiradas dos gerbers.
+
+### Placa do slot Mega Drive (`gg-JLCPCB_rev2_.zip`)
+
+**Os dedos B16 (PH6) e B17 (PH3) estão unidos no `/CE` do cartucho.** O upstream, no modo Retrode, deixa o PH3 como saída em nível baixo o tempo todo e o PH6 em nível alto entre os acessos: duas saídas do Mega em curto. Pelos limites do datasheet do ATmega2560 (0,9 V a 20 mA e 4,2 V a 20 mA) isso passa de uns 59 mA, acima do máximo de 40 mA por pino (cálculo, não medido). O fork faz o PH3 acompanhar o PH6 no modo Retrode (D302), o que resolve o `--mapper 1`. No `--mapper 0`, o padrão do Game Gear, o PH3 é o A15 e a briga continua: **isolar o dedo B17 antes de usar** (passo a passo no README da placa). Com o B17 isolado, o PH6 aciona o `/CE` sozinho.
+
+| Sinal | Pino do slot | Porta | Pino do cartucho |
+|---|---|---|---|
+| A0 | A17 | PF0 | 12 |
+| A1 | A15 | PF1 | 11 |
+| A2 | A13 | PF2 | 10 |
+| A3 | A11 | PF3 | 9 |
+| A4 | A9 | PF4 | 8 |
+| A5 | A7 | PF5 | 7 |
+| A6 | A5 | PF6 | 6 |
+| A7 | A3 | PF7 | 5 |
+| A8 | B4 | PK0 | 31 |
+| A9 | B5 | PK1 | 30 |
+| A10 | A4 | PK2 | 25 |
+| A11 | A6 | PK3 | 29 |
+| A12 | A8 | PK4 | 4 |
+| A13 | A10 | PK5 | 32 |
+| A14 | A12 | PK6 | 33 |
+| A15 | A14 | PK7 | 28 |
+| D0 | A21 | PA0 | 13 |
+| D1 | A24 | PA1 | 14 |
+| D2 | A27 | PA2 | 15 |
+| D3 | A30 | PA3 | 19 |
+| D4 | B25 | PA4 | 20 |
+| D5 | B24 | PA5 | 21 |
+| D6 | B23 | PA6 | 22 |
+| D7 | B22 | PA7 | 23 |
+| /WR | B10 | PL5 | 3 |
+| /CE | B16 | PH6 | 24 |
+| /CE | B17 | PH3 | 24 |
+| /RD | B11 | PL6 | 26 |
+| /RESET | A2, A31 | VCC | 39 |
+| VCC | A2, A31 | VCC | 2, 35 |
+| GND | A1, A18, A32 | GND | 16, 17, 18 |
+
+Sem ligação: 1 (+34 V), 27 (`/M0-7`), 34, 36 a 38, 40 a 45.
+
+### Placa do slot Master System (`SMS-to-GG-AdapterGerber.zip`)
+
+Dedos ímpares (1 a 49) na face de baixo e pares na de cima (a do título), com o contato 1 à direita olhando a face de cima. Serve nas placas com slot Master System (`megadrive_sms`, `8_bits` e `completa`). A placa tem também um conector de 45 pads (passo de 0,5 mm) ligado pino a pino ao do cartucho.
+
+| Sinal | Pino do slot | Porta | Pino do cartucho |
+|---|---|---|---|
+| A0 | 25 | PF0 | 12 |
+| A1 | 26 | PF1 | 11 |
+| A2 | 27 | PF2 | 10 |
+| A3 | 28 | PF3 | 9 |
+| A4 | 29 | PF4 | 8 |
+| A5 | 30 | PF5 | 7 |
+| A6 | 31 | PF6 | 6 |
+| A7 | 32 | PF7 | 5 |
+| A8 | 8 | PK0 | 31 |
+| A9 | 9 | PK1 | 30 |
+| A10 | 12 | PK2 | 25 |
+| A11 | 10 | PK3 | 29 |
+| A12 | 33 | PK4 | 4 |
+| A13 | 7 | PK5 | 32 |
+| A14 | 6 | PK6 | 33 |
+| A15 | 36 | PH3 | 28 |
+| D0 | 24 | PC0 | 13 |
+| D1 | 23 | PC1 | 14 |
+| D2 | 22 | PC2 | 15 |
+| D3 | 18 | PC3 | 19 |
+| D4 | 17 | PC4 | 20 |
+| D5 | 16 | PC5 | 21 |
+| D6 | 15 | PC6 | 22 |
+| D7 | 14 | PC7 | 23 |
+| /WR | 2 | PH5 | 3 |
+| /CE | 13 | PL1 | 24 |
+| /RD | 4 | PH6 | 26 |
+| /M0-7 | 11 | PH3 | 27 |
+| /RESET | 46 | PH0 | 39 |
+| /TV | 1, 35 | VCC | 43 |
+| VCC | 1, 35 | VCC | 2, 35 |
+| GND | 19, 20, 21 | GND | 16, 17, 18, 41 |
+
+Ligados a pinos do slot que as placas daqui não usam: `/M8-B` (34, pino 5), `/M1` (36, pino 37), `/IORQ` (37, pino 38), `/RFSH` (38, pino 39) e `CLK` (40, pino 47). Sem ligação: 1 (+34 V), 42, 44 e 45.
+
+### Pontos a conferir com a placa na mão
+
+- **Tensão em 5 V** nas placas com seletor.
+- Placa do slot Mega Drive: sem continuidade entre o dedo B17 e o pino 24 depois de isolado.
+- Placa do slot Master System: continuidade do contato 1 (5 V) e dos contatos 19 a 21 (GND), para não encaixar ao contrário.
+
+<a id="adaptador-sms"></a>
+## Adaptador do Mark III e do SG-1000 para o slot Mega Drive (D302)
+
+**PCB no repositório:** [`adaptadores/sms/v1.0/`](../../adaptadores/sms/v1.0/README.md) (original da comunidade, sem mudança). Conferido por `tools/check_adaptador_sega.py --gerbers`.
+
+Cartucho japonês de 44 contatos (Mark III, Master System japonês, SG-1000). Usa os modos Raphnet do núcleo `SMS.cpp` (dados em PC): `--mapper 0`, o padrão, tanto em `-s sms` quanto em `-s sg1000`. **Não usar o modo Retrode (`--mapper 1`)**: ele espera `/WR` e `/RD` em PL5 e PL6, que aqui vão a resistores.
+
+### Fonte (conferida)
+
+Pinagem do cartucho: <https://www.smspower.org/Development/CartridgeSlot> (tabela do lado B e imagem `japan-cart.png`), consultada em 2026-12-18. Na serigrafia da placa os pinos pares são o lado A (A1 = 2, A22 = 44) e os ímpares o lado B (B1 = 1, B22 = 43). Na <https://github.com/sanni/cartreader/discussions/345>: a montagem é **uma ponte de solda em R3 e em R4** e os outros abertos (SAVE-THE-HERO); um usuário leu SG-1000 pelo modo "SG-1000 raphnet" do OSCR (PsyK0p4T).
+
+### Tabela (com R4 em ponte)
+
+| Sinal | Pino do slot | Porta | Pino do cartucho |
+|---|---|---|---|
+| A0 | A17 | PF0 | 2 |
+| A1 | A15 | PF1 | 4 |
+| A2 | A13 | PF2 | 6 |
+| A3 | A11 | PF3 | 8 |
+| A4 | A9 | PF4 | 10 |
+| A5 | A7 | PF5 | 12 |
+| A6 | A5 | PF6 | 14 |
+| A7 | A3 | PF7 | 16 |
+| A8 | B4 | PK0 | 18 |
+| A9 | B5 | PK1 | 20 |
+| A10 | A4 | PK2 | 22 |
+| A11 | A6 | PK3 | 24 |
+| A12 | A8 | PK4 | 26 |
+| A13 | A10 | PK5 | 28 |
+| A14 | A12 | PK6 | 35 |
+| A15 | B17 | PH3 | 37 |
+| D0 | A20 | PC0 | 30 |
+| D1 | A23 | PC1 | 32 |
+| D2 | A26 | PC2 | 34 |
+| D3 | A29 | PC3 | 36 |
+| D4 | A28 | PC4 | 38 |
+| D5 | A25 | PC5 | 40 |
+| D6 | A22 | PC6 | 42 |
+| D7 | A19 | PC7 | 44 |
+| /RD | B16 | PH6 | 9 |
+| /WR | B28 | PH5 | 11 |
+| /MREQ | B6 | PL1 | 19 |
+| VCC | A2, A31 | VCC | 1 |
+| GND | A1, A18, A32 | GND | 41, 43 |
+
+- O pino 37 (B19) é `A15` na imagem do SMS Power e `/EXM2` na coluna do Mark III do texto da mesma página.
+- **R4** liga o `/MREQ` (19) ao PL1 (B6): sem a ponte, o cartucho não recebe a seleção.
+- **R3** liga o `/CSCN4` (3) a um nó que só sai da placa por R1 (5 V) ou R2 (PH0, B27); com R1 e R2 abertos o pino 3 fica solto.
+- R5 a R8 prendem B9, B10, B11, B30 e B32 ao 5 V ou ao GND e ficam abertos: o modo Raphnet não usa nenhum deles.
+- Dois pads a mais, sem referência na serigrafia, ligam B11 ao GND (par de um componente de 4 pads, não identificado): deixar vazio.
+
+### Pontos a conferir com a placa na mão
+
+- **Tensão em 5 V** nas placas com seletor.
+- Continuidade de R4 (B6 ao pino 19) e nenhuma entre 5 V e GND.

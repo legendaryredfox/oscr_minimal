@@ -56,8 +56,8 @@ ANCORA = {"intellivision": "intv"}            # chave da pasta -> âncora do pla
 # fora do alcance da conferência automática (só o slot SNES e numerações regulares): conferidos à mão ou por fazer
 A_MAO = {"supercan": "slot NES de 72 pinos, conferido à mão na D276",
          "loopy": "entra nos headers do OSCR HW5, não num slot; pede adaptador novo (D274)",
-         "gg": "slot Mega Drive (SAVE-THE-HERO) e Master System (StarshadeRETRO); sem seção no plano",
-         "sms": "slot Mega Drive; sem seção no plano"}
+         "gg": "slots Mega Drive e Master System: tools/check_adaptador_sega.py --gerbers (D302)",
+         "sms": "slot Mega Drive: tools/check_adaptador_sega.py --gerbers (D302)"}
 # cartucho de 3,3 V: o VCC do conector não pode estar na rede de 5 V do slot (pinos 27 e 58)
 TRES_V3 = {"ngp", "supervision", "pokemini", "vsmile", "ws", "jammerpro", "leapster"}
 # pino 57 do slot (CLK1 do Si5351): o que pode estar ligado a ele, por adaptador; nos outros, nada

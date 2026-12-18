@@ -865,8 +865,8 @@
       "sha256": "62b283c29fd2b7b579bd173f200761e7c327e7c1d1857925b09b8f94fb47d0cd",
       "baixado_em": "2026-12-07",
       "modificado": false,
-      "conferencia": "pendente",
-      "secao": null,
+      "conferencia": "D302",
+      "secao": "gg",
       "pedido": [
         {
           "placa_mm": "83,5 × 51,7",
@@ -889,8 +889,8 @@
       "sha256": "58cd09f5fb409448a8d5e17a4a31ceda3feceeb9c5add1cae50fb75e211ea82d",
       "baixado_em": "2026-12-07",
       "modificado": false,
-      "conferencia": "pendente",
-      "secao": null,
+      "conferencia": "D302",
+      "secao": "gg",
       "pedido": [
         {
           "placa_mm": "93,6 × 51,7",
@@ -913,8 +913,8 @@
       "sha256": "6bd2296dcab44a259c12464556e8277059ba1b957b018d658a8e77c857c9c8dd",
       "baixado_em": "2026-12-07",
       "modificado": false,
-      "conferencia": "pendente",
-      "secao": null,
+      "conferencia": "D302",
+      "secao": "sms",
       "pedido": [
         {
           "arquivo": "pedido/MARK3toMD_adapter_GERBER-pedido.zip",

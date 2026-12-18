@@ -2,7 +2,9 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** conferir pino a pino antes de pedir; sem seção no plano ainda. Cartucho de Mark III no slot Mega Drive.
+**Situação nas placas daqui:** conferido pino a pino contra os gerbers (D302, [seção do plano](../../../docs/planos/adaptadores.md#adaptador-sms)). Cartucho de Mark III ou SG-1000 no slot Mega Drive, sempre com `--mapper 0` (o padrão). Nas placas com seletor de tensão, **5 V**.
+
+**Montagem:** ponte de solda em **R3** e **R4**; R1, R2, R5 a R8 e os pads sem nome ficam vazios (indicação de SAVE-THE-HERO na discussão de origem; sem o R4 o cartucho não é selecionado). Conector citado lá: EDAC 396-044-520-201.
 
 ## `MARK3toMD_adapter_GERBER.zip`
 

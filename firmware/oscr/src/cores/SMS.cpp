@@ -316,6 +316,16 @@ namespace OSCR::Cores::SMS
     OSCR::UI::printHeader(menuHeader);
   }
 
+  // Retrode: bits do PORTH que acionam o /CE do cartucho
+# if OSCR_DUMPER
+  // fork oscr_minimal (D302): o PH3 acompanha o PH6. O adaptador de Game Gear da comunidade (gg-JLCPCB_rev2_) une B16 (PH6) e B17 (PH3)
+  // no /CE; com o PH3 parado em nível baixo, como no upstream, as duas saídas brigam enquanto o PH6 está em nível alto.
+  // Durante cada acesso os dois ficam em nível baixo, como no upstream.
+  constexpr uint8_t RETRODE_CE = (1 << 6) | (1 << 3);
+# else /* !OSCR_DUMPER */
+  constexpr uint8_t RETRODE_CE = (1 << 6);
+# endif /* OSCR_DUMPER */
+
   //********************************
   //   Setup I/O
   //********************************
@@ -335,7 +345,11 @@ namespace OSCR::Cores::SMS
     // For Retrode adapter
     if (adapterMode == SMSMode::SMSRetrode || adapterMode == SMSMode::GGRetrode)
     {
+# if OSCR_DUMPER
+      PORTH = (PORTH & ~((1 << 0) | (1 << 5))) | RETRODE_CE;      // fork oscr_minimal (D302): PH3 e PH6 em nível alto juntos
+# else /* !OSCR_DUMPER */
       PORTH &= ~((1 << 0) | (1 << 3) | (1 << 5));
+# endif /* OSCR_DUMPER */
       PORTL &= ~(1 << 1);
       DDRH &= ~((1 << 0) | (1 << 5));
       DDRL &= ~((1 << 1));
@@ -344,7 +358,7 @@ namespace OSCR::Cores::SMS
       // WR(PL5) and RD(PL6)
       DDRL |= (1 << 5) | (1 << 6);
       // Setting OE(PH6) HIGH
-      PORTH |= (1 << 6);
+      PORTH |= RETRODE_CE;
       // Setting WR(PL5) and RD(PL6) HIGH
       PORTL |= (1 << 5) | (1 << 6);
     }
@@ -432,7 +446,7 @@ namespace OSCR::Cores::SMS
     {
       // Switch WR(PL5) and OE/CE(PH6) to LOW
       PORTL &= ~(1 << 5);
-      PORTH &= ~(1 << 6);
+      PORTH &= ~RETRODE_CE;
     }
     else
     {
@@ -450,7 +464,7 @@ namespace OSCR::Cores::SMS
     if (adapterMode == SMSMode::SMSRetrode || adapterMode == SMSMode::GGRetrode)
     {
       // Switch WR(PL5) and OE/CE(PH6) to HIGH
-      PORTH |= (1 << 6);
+      PORTH |= RETRODE_CE;
       PORTL |= (1 << 5);
     }
     else
@@ -509,7 +523,7 @@ namespace OSCR::Cores::SMS
     {
       // Switch RD(PL6) and OE(PH6) to LOW
       PORTL &= ~(1 << 6);
-      PORTH &= ~(1 << 6);
+      PORTH &= ~RETRODE_CE;
     }
     else
     {
@@ -529,7 +543,7 @@ namespace OSCR::Cores::SMS
     if (adapterMode == SMSMode::SMSRetrode || adapterMode == SMSMode::GGRetrode)
     {
       // Switch RD(PL6) and OE(PH6) to HIGH
-      PORTH |= (1 << 6);
+      PORTH |= RETRODE_CE;
       PORTL |= (1 << 6);
     }
     else

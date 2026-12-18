@@ -16,7 +16,7 @@ Filosofia da F-21, que vale aqui: o **v1.0** é o PCB original sem mudança, qua
 | `jammerpro` | `SCLK` (pinos 6, 7, 27 e 28 do conector) no **pino 57**; sem o dedo 28; VCC no 5 V | **não usar**: 5 V no VCC de flashes de 3,3 V | **H1** com o `SCLK` no dedo 28 (62 dedos) |
 | `leapster` | `SCL` da EEPROM (30A) no **pino 57**; o PCB tem o dedo 2; VCC no 5 V | **não usar**: 5 V no VCC | **H1** com o `SCL` no dedo 2 |
 | `ngp`, `supervision`, `pokemini`, `vsmile` | VCC do cartucho direto no 5 V do slot | **não usar** com cartucho original | **H1** |
-| `gg`, `sms` | sem seção no plano (slot Mega Drive ou Master System, fora do alcance da ferramenta) | não conferidos | **D1**: escrever as seções e conferir à mão |
+| `gg` (`gg-JLCPCB_rev2_`) | dedos B16 (PH6) e B17 (PH3) unidos no `/CE` | lê com `--mapper 1`; com `--mapper 0` (o padrão) duas saídas do Mega ficam em curto | feito (D302): o PH3 acompanha o PH6 no modo Retrode do fork; **isolar o dedo B17** (README do v1.0) |
 
 Os outros 16 adaptadores do slot SNES batem com o plano sem mudança (D288) e não entram aqui.
 
@@ -95,7 +95,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 | 4 (desenhada, D301; falta o ⏸) | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
 | 5 | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
 | 6 | (H2 descartada, D290) | — |
-| 7 | D1: seções do `gg` e do `sms` no plano e conferência à mão | tabela contra os gerbers |
+| 7 (feita, D302) | D1: seções do `gg` e do `sms` no plano e conferência | `check_adaptador_sega.py --gerbers` |
 | 8 | Bancada, pelo usuário (seção 8) | logs e medidas |
 
 ## 7. Decisões do usuário (2026-12-07)
