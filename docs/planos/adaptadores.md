@@ -148,9 +148,8 @@ Opções (precisa de decisão do usuário):
 
 ### O que falta
 
-- Decidir a opção (recomendação: 1).
+- (feito, D301) Opção 1: [`adaptadores/ngp/v1.1/`](../../adaptadores/ngp/v1.1/README.md), com MCP1700 e grampo de 220 Ω; falta a revisão visual.
 - Escolher o conector do cartucho do NGP (o OSCR usa um soquete de borda cortado; a geometria está no furo do Gerber deles, a peça comercial não foi identificada).
-- Desenhar o PCB (1,2 mm, JLCPCB) e o esquemático em KiCad em `boards/adaptadores/ngp/`, com a atribuição ao OSCR (CC BY 4.0) no silkscreen e no README.
 - Medir em bancada: continuidade de cada linha, 3,3 V no pino 18, e só então um cartucho.
 
 <a id="adaptador-vectrex"></a>

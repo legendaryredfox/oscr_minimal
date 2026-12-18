@@ -8,7 +8,10 @@
    "secao"; "secao": null quando a seção ainda não existe, o que só vale com "conferencia": "pendente");
 5. cada item de "pedido" (os zips que vão para o fabricante, D287) existe, tem o SHA-256 registrado e
    o conteúdo que o tools/adaptador_pedido.py deriva do arquivo baixado;
-6. nenhum arquivo dentro de adaptadores/<chave>/ ficou fora da lista (além dos README.md).
+6. cada v1.1 desenhada aqui ("proprios") tem o projeto KiCad, a BOM, os renders e o pacote de pedido com o SHA-256
+   registrado, e o README.md cita o original, a licença e o SHA-256;
+7. nenhum arquivo dentro de adaptadores/<chave>/ ficou fora da lista (além dos README.md). adaptadores/_lib/ é a
+   biblioteca das v1.1 (tools/adaptadores/build_lib.py) e fica de fora.
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -26,6 +29,26 @@ from adaptador_pedido import conferir_item  # noqa: E402
 
 BASE = ROOT / "adaptadores"
 CAMPOS = ("chave", "versao", "arquivo", "url", "discussao", "autor", "autor_conferido", "licenca", "sha256", "baixado_em", "modificado", "conferencia", "pedido")
+
+
+CAMPOS_PROPRIOS = ("chave", "versao", "arquivo", "sha256", "baseado_em", "autor_original", "licenca", "placa_mm", "camadas", "espessura_mm", "conferencia")
+PROJETO = ("dumper.kicad_pro", "dumper.kicad_sch", "dumper.kicad_pcb", "fp-lib-table", "sym-lib-table", "bom.csv", "render-cima.png", "render-baixo.png")
+
+
+def conferir_proprio(base: Path, e: dict) -> tuple[list[str], set[Path]]:
+    """Confere uma v1.1 desenhada aqui; devolve (erros, arquivos que pertencem a ela)."""
+    nome = f"próprio {e.get('chave', '?')} {e.get('versao', '?')}"
+    if faltam := [c for c in CAMPOS_PROPRIOS if c not in e]:
+        return [f"{nome}: faltam os campos {', '.join(faltam)}"], set()
+    pasta = base / e["chave"] / e["versao"]
+    arqs = {pasta / a for a in (*PROJETO, e["arquivo"])}
+    erros = [f"{nome}: falta {a.relative_to(base)}" for a in sorted(arqs) if not a.is_file()]
+    pac, leia = pasta / e["arquivo"], pasta / "README.md"
+    if pac.is_file() and hashlib.sha256(pac.read_bytes()).hexdigest() != e["sha256"]:
+        erros.append(f"{nome}: SHA-256 de {pac.name} diferente do registrado")
+    texto = leia.read_text(encoding="utf-8") if leia.is_file() else ""
+    erros += [f"{nome}: README.md não cita o campo {c} ({e[c]})" for c in ("sha256", "baseado_em", "autor_original", "licenca") if e[c] not in texto]
+    return erros, arqs | {pasta / "dumper.kicad_prl"}
 
 
 def conferir(base: Path = BASE) -> list[str]:
@@ -88,10 +111,16 @@ def conferir(base: Path = BASE) -> list[str]:
                 secao(sec)
             except KeyError:
                 erros.append(f"{nome}: sem seção adaptador-{sec} em docs/planos/adaptadores.md")
+    for e in dados.get("proprios", []):
+        es, arqs = conferir_proprio(base, e)
+        erros += es
+        listados |= arqs
     for p in sorted(base.rglob("*")):
+        if p.relative_to(base).parts[0] == "_lib":
+            continue
         if p.is_file() and p.parent != base and p.name != "README.md" and p not in listados:
             erros.append(f"arquivo fora de fontes.json: {p.relative_to(ROOT)}")
-    for d in sorted(x for x in base.iterdir() if x.is_dir()):
+    for d in sorted(x for x in base.iterdir() if x.is_dir() and x.name != "_lib"):
         if d.name not in chaves:
             erros.append(f"pasta sem entrada em fontes.json: {d.relative_to(ROOT)}")
     return erros

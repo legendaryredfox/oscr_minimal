@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Conferência pino a pino dos adaptadores da comunidade contra o plano (F-21, item 5; D288).
 
-Para cada pacote de pedido de adaptadores/fontes.json (o zip que vai para o fabricante, só gerbers e furação):
+Para cada pacote de pedido de adaptadores/fontes.json, dos originais e das v1.1 daqui ("proprios"), o zip que vai para o
+fabricante, só gerbers e furação:
 1. monta as ligações a partir do cobre de cima e de baixo (trilhas, pads, regiões e planos, com o gerbonara e o
    shapely); cada furo liga as ilhas de cobre das duas faces que ele atravessa (furo metalizado);
 2. acha os dedos de borda do slot (pitch de 2,5 mm no SNES e no NES, 2,54 mm no Mega Drive), a fileira mais perto da
@@ -19,6 +20,7 @@ Uma numeração errada não acerta quase nada; a certa acerta tudo menos as dive
 regular aparece com poucos acertos e fica para conferir à mão.
 
 Depois aplica as regras da seção 5 de docs/planos/adaptadores-v1.1.md (função `regras`) e aprova ou reprova cada pacote.
+Num cartucho de 3,3 V a linha do VCC também vale quando ele está na rede do regulador da v1.1, sem tocar nenhum dedo.
 Os v1.0 que se sabe que reprovam estão em CONHECIDAS, com as falhas exatas e o que fazer. Sai com 1 se aparecer uma
 falha que não está lá ou se uma que está lá sumir, e com 2 se faltar o gerbonara ou o shapely.
 
@@ -522,6 +524,9 @@ def conferir(chave: str, pacote: Path) -> dict:
         usados |= set(pinos)
         achou = sorted({texto(lab[c]) for c in cs if c in lab}, key=_ordem) if lab else (["ligado"] if cs else [])
         ok = (labs <= {lab.get(c) for c in cs}) if (labs and lab) else bool(cs)
+        if not ok and s == "VCC" and chave in TRES_V3 and lab and not achou:
+            ok = rep["vcc_regulado"] = vcc_do_regulador(labs, lab, rede_chaves, redes_dedos)
+            rep["acertos"] += ok
         if not ok:
             rep["sinais"].append(s)
             rep["divergencias"].append(f"{s}: plano slot {'/'.join(map(str, pinos))} -> conector {cel or '?'}; "
@@ -542,6 +547,16 @@ def conferir(chave: str, pacote: Path) -> dict:
     rep["pino57"] = sorted({texto(lab[c]) for c in em57 if c in lab}, key=_ordem) or (["pad fora do conector"] if em57 else [])
     rep["gnd_vcc_curto"] = bool({p2r.get(5), p2r.get(36)} & {p2r.get(27), p2r.get(58)} - {None})
     return rep
+
+
+def vcc_do_regulador(labs: set, lab: dict, redes: dict, redes_dedos: set) -> bool:
+    """O VCC do cartucho está numa rede própria, a do regulador da v1.1 (bloco H1)? `redes`: rede -> pads fora dos dedos.
+    A rede não toca nenhum dedo do slot e tem, além do conector, a saída do LDO, dois capacitores e o grampo."""
+    do_vcc = [(r, cs) for r, cs in redes.items() if any(lab.get(c) in labs for c in cs)]
+    if len(do_vcc) != 1 or not labs <= {lab.get(c) for c in do_vcc[0][1]}:
+        return False
+    rede, cs = do_vcc[0]
+    return rede not in redes_dedos and sum(1 for c in cs if c[0] == "TH" and c not in lab) >= 4
 
 
 def regras(chave: str, rep: dict) -> dict[str, str]:
@@ -578,6 +593,7 @@ def pacotes() -> list[tuple[str, Path]]:
             out += [(e["chave"], base / i["arquivo"]) for i in itens]
         else:
             out.append((e["chave"], base / e["arquivo"]))
+    out += [(e["chave"], ROOT / "adaptadores" / e["chave"] / e["versao"] / e["arquivo"]) for e in d.get("proprios", [])]
     return out
 
 
@@ -619,6 +635,7 @@ def main() -> int:
         for p, l in r["fora_da_tabela"].items():
             print(f"   fora da tabela: slot {p} -> {', '.join(l)}")
         print(f"   GND (slot 5/36) -> {', '.join(r['gnd']) or 'nada'}; VCC (slot 27/58) -> {', '.join(r['vcc']) or 'nada'}"
+              + ("; VCC do cartucho na rede do regulador de 3,3 V" if r.get("vcc_regulado") else "")
               + ("; CURTO GND-VCC" if r["gnd_vcc_curto"] else ""))
         for cod, x in r["falhas"].items():
             if not cod.startswith("tabela:"):

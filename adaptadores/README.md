@@ -6,6 +6,7 @@ Os sistemas da F-20 (Commodore 64, MSX, Atari, Intellivision e os outros) não t
 
 ```
 adaptadores/
+├── _lib/                  # biblioteca KiCad das v1.1 (bordas do slot SNES e conectores; tools/adaptadores/build_lib.py)
 ├── fontes.json            # origem de cada arquivo: URL, autor, licença, SHA-256, data, conferência e pacotes de pedido
 └── <chave>/               # mesma chave do sistema no protocolo e na CLI (c64, msx, ...)
     ├── v1.0/              # o PCB original, sem mudança
@@ -46,7 +47,7 @@ A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.
 | `odyssey2` | Magnavox Odyssey 2 | [v1.0](odyssey2/v1.0/README.md) | sakman55 | permissão do autor | [`odyssey2.zip`](odyssey2/v1.0/pedido/odyssey2.zip) (100,0 × 40,5 mm, 2 cam., 1,2 mm) | D288 | pronto para pedir: conferido contra os gerbers (D288) |
 | `intellivision` | Mattel Intellivision | [v1.0](intellivision/v1.0/README.md) | sakman55 | permissão do autor | [`intellivision.zip`](intellivision/v1.0/pedido/intellivision.zip) (100,0 × 40,5 mm, 2 cam., 1,2 mm) | D265 | pronto para pedir: conferido contra os gerbers (D265) |
 | `msx` | MSX | [v1.0](msx/v1.0/README.md) | sakman55 | permissão do autor | [`msx.zip`](msx/v1.0/pedido/msx.zip) (100,0 × 40,8 mm, 2 cam., 1,2 mm) | D261 | pronto para pedir: conferido contra os gerbers (D261) |
-| `ngp` | Neo Geo Pocket | [v1.0](ngp/v1.0/README.md) | sanni (OSCR) | CC BY 4.0 | [`ngp_adapter.zip`](ngp/v1.0/ngp_adapter.zip) (64,8 × 37,3 mm, 2 cam., 1,2 mm) | D288 | pede v1.1 com regulador de 3,3 V no adaptador (o slot SNES daqui é 5 V fixo) (D203); o resto conferido contra os gerbers (D288) |
+| `ngp` | Neo Geo Pocket | [v1.0](ngp/v1.0/README.md), [**v1.1**](ngp/v1.1/README.md) | sanni (OSCR); v1.1 daqui | CC BY 4.0 | [`ngp_adapter.zip`](ngp/v1.0/ngp_adapter.zip) (64,8 × 37,3 mm, 2 cam., 1,2 mm); v1.1: [`ngp-v1.1-jlcpcb.zip`](ngp/v1.1/pedido/ngp-v1.1-jlcpcb.zip) (64,5 × 45,0 mm, 2 cam., 1,2 mm) | D288; v1.1: D301 | **use a v1.1**, com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D203); conferida contra os gerbers (D301), falta a revisão visual antes de pedir. O v1.0 põe 5 V no cartucho |
 | `vb` | Nintendo Virtual Boy | [v1.0](vb/v1.0/README.md) | sakman55 | permissão do autor | [`vboy-snes.zip`](vb/v1.0/pedido/vboy-snes.zip) (100,0 × 67,0 mm, 2 cam., 1,2 mm) | D264 | pronto para pedir: conferido contra os gerbers (D264) |
 | `pce` | PC Engine / TurboGrafx-16 | [v1.0](pce/v1.0/README.md) | SAVE-THE-HERO | CC BY 4.0 | [`PCE_GERBER_220823-pedido.zip`](pce/v1.0/pedido/PCE_GERBER_220823-pedido.zip) (100,0 × 75,0 mm, 2 cam., 1,2 mm) | D267 | pronto para pedir: conferido contra os gerbers (D267); testado pelo autor |
 | `pokemini` | Pokémon Mini | [v1.0](pokemini/v1.0/README.md) | sakman55 | permissão do autor | [`pokemini.zip`](pokemini/v1.0/pedido/pokemini.zip) (100,0 × 65,0 mm, 2 cam., 1,2 mm) | D288 | pede v1.1 com regulador de 3,3 V no adaptador (o slot SNES daqui é 5 V fixo) (D227); o resto conferido contra os gerbers (D288) |

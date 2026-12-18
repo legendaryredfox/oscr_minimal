@@ -8,6 +8,7 @@ tools/pic/bin/
 boards/*/hardware*/.mcp-backups/
 boards/*/hardware*/*_drc_violations.json
 boards/*/hardware*/*.kicad_prl
+adaptadores/*/v*/*.kicad_prl
 boards/*/hardware*/fp-info-cache
 boards/*/hardware*/*-backups/
 boards/*/hardware*/~*.lck

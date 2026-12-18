@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** pede v1.1 com regulador de 3,3 V no adaptador (o slot SNES daqui é 5 V fixo) (D203); o PCB do OSCR conta com o VSelect do HW5.
+**Situação nas placas daqui:** não use com cartucho: peça a [v1.1](../v1.1/README.md), com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D203, D301); o PCB do OSCR conta com o VSelect do HW5.
 
 ## `ngp_adapter.zip`
 

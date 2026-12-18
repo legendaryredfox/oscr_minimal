@@ -1,5 +1,5 @@
 {
-  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286, D287). O arquivo fica como foi baixado; \"pedido\" lista os zips para o fabricante, derivados dele sem mudar nenhum byte de gerber (tools/adaptador_pedido.py). tools/check_adaptador_fontes.py confere tudo. autor_conferido=true: o autor é quem postou o arquivo, conferido no texto. conferencia: decisão que conferiu os gerbers contra o plano, ou \"pendente\". Lista completa, licenças e o que falta fazer: adaptadores/README.md.",
+  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286, D287). O arquivo fica como foi baixado; \"pedido\" lista os zips para o fabricante, derivados dele sem mudar nenhum byte de gerber (tools/adaptador_pedido.py). tools/check_adaptador_fontes.py confere tudo. autor_conferido=true: o autor é quem postou o arquivo, conferido no texto. conferencia: decisão que conferiu os gerbers contra o plano, ou \"pendente\". Lista completa, licenças e o que falta fazer: adaptadores/README.md. \"proprios\": as v1.1 desenhadas aqui (tools/adaptadores/), com o original em que se baseiam.",
   "adaptadores": [
     {
       "chave": "a2600",
@@ -925,6 +925,21 @@
           "sha256": "2ed5336427442a165cc0d608444de4f888c43af2d0d2d3767cb0359c7d7e6e2e"
         }
       ]
+    }
+  ],
+  "proprios": [
+    {
+      "chave": "ngp",
+      "versao": "v1.1",
+      "arquivo": "pedido/ngp-v1.1-jlcpcb.zip",
+      "sha256": "9529e3ef1f3e981302a564d743c593419a9731e0252351e7fc684588752d6a1e",
+      "baseado_em": "ngp_adapter.zip",
+      "autor_original": "sanni (OSCR)",
+      "licenca": "CC BY 4.0",
+      "placa_mm": "64,5 × 45,0",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D301"
     }
   ]
 }

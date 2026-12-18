@@ -65,3 +65,21 @@ def test_veredito_conhecidas(conf):
 
 def test_erro_vira_falha(conf):
     assert conf.regras("coleco", {"erro": "sem tabela"}) == {"erro": "sem tabela"}
+
+
+def _redes_v11():
+    """Rede 7: o 3,3 V da v1.1 (pino 18 do conector, saída do LDO, C2, C3 e R1); rede 1: o 5 V do slot (C1 e entrada do LDO)."""
+    con = ("TH", 34.15, 28.1)
+    return {con: ("N", 18)}, {7: {con, *(("TH", float(i), 15.0) for i in range(4))}, 1: {("TH", 61.0, 15.0), ("TH", 55.0, 18.0)}}
+
+
+def test_vcc_na_rede_do_regulador(conf):
+    lab, redes = _redes_v11()
+    assert conf.vcc_do_regulador({("N", 18)}, lab, redes, {1, 2})
+
+
+def test_vcc_solto_ou_num_dedo_nao_vale(conf):
+    lab, redes = _redes_v11()
+    assert not conf.vcc_do_regulador({("N", 18)}, lab, redes, {1, 7})                  # a rede toca um dedo do slot
+    assert not conf.vcc_do_regulador({("N", 18)}, lab, {7: {("TH", 34.15, 28.1)}}, {1})   # pino solto, sem regulador
+    assert not conf.vcc_do_regulador({("N", 18)}, lab, {1: redes[1]}, {1})             # pino sem rede

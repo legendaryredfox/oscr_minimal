@@ -1,6 +1,6 @@
 # Adaptadores da comunidade: o que muda depois da conferência (F-21, D288)
 
-Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); o resto a fazer. Nada foi desenhado, nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290); o ⏸ que sobra é a revisão visual do piloto.
+Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); bloco H1 e piloto `ngp` desenhados (D301), à espera da revisão visual; o resto a fazer. Nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290); o ⏸ que sobra é a revisão visual do piloto.
 
 Filosofia da F-21, que vale aqui: o **v1.0** é o PCB original sem mudança, quando ele funciona com as nossas placas; a **v1.1** só existe onde o v1.0 não serve. Por isso o plano tenta primeiro o firmware e a montagem, e só depois o cobre.
 
@@ -58,7 +58,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
 - **Corrente injetada pelos sinais de 5 V.** Os sinais do Mega continuam em 5 V (D140). Com o cartucho em 3,3 V, eles entram pelos diodos de proteção dos chips e empurram o VCC para cima, e o LDO não absorve corrente. É o mesmo problema que o seletor de tensão resolve com o Q5 e 220 Ω (`docs/referencia/seletor-tensao.md`). **Decidido (D290): o mesmo grampo do seletor no 3,3 V do adaptador**, para as duas soluções do projeto serem uma só; sem resistores em série (D140). Em qualquer caso o valor da corrente é cálculo, não medida: a bancada mede o VCC com o Mega ligado, todos os sinais altos e o cartucho no lugar (não pode passar de 3,6 V).
 - **Leitura no Mega:** o alto do cartucho em 3,3 V fica acima do VIH de 3,0 V do ATmega a 5 V, com pouca folga; é o mesmo caso do slot GBA e do seletor em 3,3 V.
 - **Por adaptador**, além do regulador:
-  - `ngp`: conector de 36 posições do OSCR; piloto do bloco (menor placa, origem OSCR).
+  - `ngp` (desenhado, D301): conector de 36 posições do OSCR; piloto do bloco (menor placa, origem OSCR). O grampo é só o 220 Ω: o Q5 do seletor desliga a carga no modo 5 V, que o adaptador não tem.
   - `supervision`: manter L0 a L3 nos pinos 42 a 45 (PL1 a PL4), como o v1.0 (D288).
   - `pokemini`: conector de 33 posições em uma fileira, como o v1.0.
   - `vsmile`: copiar do v1.0 o que o plano ainda deixa como PENDENTE (`WE` e `RAMCS`) e escrever no plano o que o PCB faz.
@@ -92,7 +92,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 | 1 | F1, F2, F3 (feitas, D289) e F4 (feita, D291) no firmware; decisão nova em `decisoes.md`; textos do PC só se mudar algum erro | build de todos os ambientes, `pc-tests`, pytest do host, testes Kotlin; flash e RAM medidos |
 | 2 (feita, D298) | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
 | 3 | T1 (feita, D297) | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
-| 4 | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
+| 4 (desenhada, D301; falta o ⏸) | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
 | 5 | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
 | 6 | (H2 descartada, D290) | — |
 | 7 | D1: seções do `gg` e do `sms` no plano e conferência à mão | tabela contra os gerbers |
