@@ -1005,6 +1005,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "leapster",
+      "versao": "v1.1",
+      "arquivo": "pedido/leapster-v1.1-jlcpcb.zip",
+      "sha256": "35bbd3791f80d6a729e967b15eb937d07721cb8fc3a5d815862b6af56e789f10",
+      "baseado_em": "Leapster.Adapter.zip",
+      "autor_original": "sakman55",
+      "licenca": "nenhuma declarada; permissão do autor: uso livre (sakman55, D286)",
+      "placa_mm": "90,0 × 60,0",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }

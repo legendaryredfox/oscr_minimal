@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** pede v1.1: SCL da EEPROM no pino 2 do slot, não no 57 (D278), e regulador de 3,3 V no adaptador (o slot SNES daqui é 5 V fixo).
+**Situação nas placas daqui:** não use com cartucho: o VCC dele vai ao 5 V do slot. Peça a [v1.1](../v1.1/README.md), com regulador de 3,3 V (D278, D303).
 
 ## `Leapster.Adapter.zip`
 

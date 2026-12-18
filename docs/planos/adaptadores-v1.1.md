@@ -1,6 +1,6 @@
 # Adaptadores da comunidade: o que muda depois da conferência (F-21, D288)
 
-Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); bloco H1 e piloto `ngp` feitos (D301), layout aprovado pelo usuário em 2026-12-18; etapa 7 feita (D302); etapa 5 em andamento (D303). Nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290).
+Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); bloco H1 e piloto `ngp` feitos (D301), layout aprovado pelo usuário em 2026-12-18; etapa 7 feita (D302); etapa 5 feita (D303). Nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290).
 
 Filosofia da F-21, que vale aqui: o **v1.0** é o PCB original sem mudança, quando ele funciona com as nossas placas; a **v1.1** só existe onde o v1.0 não serve. Por isso o plano tenta primeiro o firmware e a montagem, e só depois o cobre.
 
@@ -64,7 +64,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
   - `vsmile` (desenhado, D303): `WE` e `RAMCS` sem ligação, como no cobre do v1.0.
   - `ws` (desenhado, D303): `CLK` direto ao dedo 33, sem jumper.
   - `jammerpro` (desenhado, D303): `SCLK` (6, 7, 27 e 28 do conector) no **dedo 28** (D272), 62 dedos.
-  - `leapster`: `SCL` (30A) no **dedo 2** (D278); conferir à mão, porque as 4 fileiras desencontradas ficam fora da ferramenta.
+  - `leapster` (desenhado, D303): `SCL` (30A) no **dedo 2** (D278); conferir à mão, porque as 4 fileiras desencontradas ficam fora da ferramenta.
 
 ### 4.3 H2: TI-99 com 62 dedos (descartada pela D290: vale a F4)
 
@@ -93,7 +93,7 @@ Saída com código diferente de zero quando uma regra falha, para entrar no conj
 | 2 (feita, D298) | M1 e M2 e o plano B do Vectrex e do TRS-80 nos READMEs do v1.0; plano e `adaptadores/README.md` atualizados | `check_adaptador_fontes.py` |
 | 3 | T1 (feita, D297) | a ferramenta reprova os v1.0 que devem reprovar (3,3 V, `ti99`, `jammerpro`, `leapster`) e aprova o resto |
 | 4 (feita, D301; layout aprovado pelo usuário em 2026-12-18) | Bloco H1 e borda de 46 e 62 dedos como biblioteca comum (`adaptadores/_lib/`); piloto no `ngp` ⏸ revisão visual com o usuário | ERC e DRC sem erro; ferramenta 100 % e T1 nos gerbers |
-| 5 | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
+| 5 (feita, D303) | H1 no `supervision`, `pokemini`, `vsmile`, `jammerpro` e `leapster`; e no `ws` (com crédito ao splash5, D290) | idem, um por commit |
 | 6 | (H2 descartada, D290) | — |
 | 7 (feita, D302) | D1: seções do `gg` e do `sms` no plano e conferência | `check_adaptador_sega.py --gerbers` |
 | 8 | Bancada, pelo usuário (seção 8) | logs e medidas |
