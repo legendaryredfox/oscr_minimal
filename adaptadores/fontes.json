@@ -953,6 +953,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "pokemini",
+      "versao": "v1.1",
+      "arquivo": "pedido/pokemini-v1.1-jlcpcb.zip",
+      "sha256": "4a6dd9cd67453f7ff38ffeb2475066a428459190c3be5469a873f649dc3dec96",
+      "baseado_em": "Pokemon.Mini.Adapter.zip",
+      "autor_original": "sakman55",
+      "licenca": "nenhuma declarada; permissão do autor: uso livre (sakman55, D286)",
+      "placa_mm": "64,5 × 60,0",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }

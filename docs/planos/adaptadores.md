@@ -889,6 +889,8 @@ O núcleo `PokemonMini.cpp` do OSCR usa o barramento do slot SNES só para leitu
 
 O núcleo pede 3,3 V (`setVoltage(k3V3)`) e o quadro do cartucho rotula os três VCC como "VCC (3.3V)". O VCC do slot SNES é **5 V fixo em todas as placas**: ligar os VCC do cartucho direto a ele pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado aos pinos B1, A1 e A7 do conector. Os sinais do Mega são de 5 V em qualquer caso (D140), como anotado para o Neo Geo Pocket.
 
+**Feito (D303):** [`adaptadores/pokemini/v1.1/`](../../adaptadores/pokemini/v1.1/README.md), com o regulador de 3,3 V (MCP1700) e o grampo de 220 Ω do `ngp` v1.1. Nunca foi montado.
+
 ### Fonte (conferida)
 
 Pinagem do cartucho: o quadro "Cartridge Pinout, 32P 0.5mm pitch" no começo de `firmware/oscr/src/cores/PokemonMini.cpp` (fileira de cima B1 a B17, de baixo A1 a A15), com a lista CONTROL PINS (HALE no RESET, CS no /CS, LALE no /IRQ, WE no /WR e OE no /RD do slot SNES). O comentário do `cartOn` do núcleo troca os nomes (`LALE(PH0)`, `HALE(PH4)`), mas os `#define` e a lista CONTROL PINS dizem HALE = PH0 e LALE = PH4, e é isso que o código faz. Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES). `python3 tools/check_adaptador_pokemini.py` confere o quadro, a lista CONTROL PINS, o pinmap e as portas que o `readData` usa.
