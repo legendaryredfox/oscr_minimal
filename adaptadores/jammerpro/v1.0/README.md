@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** pede v1.1: SCLK no pino 28 do slot, não no 57 (D272), e regulador de 3,3 V no adaptador (o slot SNES daqui é 5 V fixo).
+**Situação nas placas daqui:** não use com cartucho: o VCC dele vai ao 5 V do slot. Peça a [v1.1](../v1.1/README.md), com regulador de 3,3 V (D272, D303).
 
 ## `Bandai.Little.Jammer.Pro.Adapter.zip`
 

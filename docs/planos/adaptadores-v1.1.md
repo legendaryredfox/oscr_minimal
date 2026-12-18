@@ -63,7 +63,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
   - `pokemini` (desenhado, D303): conector de 33 posições em uma fileira, como o v1.0.
   - `vsmile` (desenhado, D303): `WE` e `RAMCS` sem ligação, como no cobre do v1.0.
   - `ws`: `CLK` direto ao dedo 33, sem jumper.
-  - `jammerpro`: `SCLK` (6, 7, 27 e 28 do conector) no **dedo 28** (D272), 62 dedos.
+  - `jammerpro` (desenhado, D303): `SCLK` (6, 7, 27 e 28 do conector) no **dedo 28** (D272), 62 dedos.
   - `leapster`: `SCL` (30A) no **dedo 2** (D278); conferir à mão, porque as 4 fileiras desencontradas ficam fora da ferramenta.
 
 ### 4.3 H2: TI-99 com 62 dedos (descartada pela D290: vale a F4)

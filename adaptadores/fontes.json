@@ -979,6 +979,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "jammerpro",
+      "versao": "v1.1",
+      "arquivo": "pedido/jammerpro-v1.1-jlcpcb.zip",
+      "sha256": "793aba93eadce64e445a05248f66b0920bd959b1da7c6b1cb47209d6659b40e4",
+      "baseado_em": "Bandai.Little.Jammer.Pro.Adapter.zip",
+      "autor_original": "sakman55",
+      "licenca": "nenhuma declarada; permissão do autor: uso livre (sakman55, D286)",
+      "placa_mm": "90,0 × 48,5",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }
