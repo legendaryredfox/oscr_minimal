@@ -1,0 +1,6 @@
+"Ref","Valor","Footprint","Qtd"
+"C1,C2","1u","Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm","2"
+"C3","100n","Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm","1"
+"J2","V.SMILE","adaptadores:VSMILE_50","1"
+"R1","220R","Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal","1"
+"U1","MCP1700-3302E/TO","Package_TO_SOT_THT:TO-92","1"

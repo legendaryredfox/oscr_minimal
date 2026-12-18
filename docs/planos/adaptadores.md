@@ -947,6 +947,8 @@ O núcleo `VSmile.cpp` do OSCR usa o barramento do slot SNES só para leitura, e
 
 O núcleo pede 3,3 V (`setVoltage(k3V3)`). O VCC do slot SNES é **5 V fixo em todas as placas**: ligar os VCC do cartucho direto a ele pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO THT, por exemplo MCP1700 ou LD1117V33, mais capacitores), alimentado pelo 5 V do slot (27 e 58) e ligado aos pinos 24, 25 e 27 do conector. Os sinais do Mega são de 5 V em qualquer caso (D140), como anotado para o Neo Geo Pocket.
 
+**Feito (D303):** [`adaptadores/vsmile/v1.1/`](../../adaptadores/vsmile/v1.1/README.md), com o regulador de 3,3 V (MCP1700) e o grampo de 220 Ω do `ngp` v1.1. Nunca foi montado.
+
 ### Fonte (conferida)
 
 Pinagem do cartucho: o quadro "Cartridge pinout, 48P 2.54mm pitch connector" no começo de `firmware/oscr/src/cores/VSmile.cpp` (pinos 25 a 48 do lado da frente, 1 a 24 do lado de trás), com a lista de portas logo abaixo (D0-D7 em PORTC, D8-D15 em PORTA, A1-A8 em PORTF, A9-A16 em PORTK, A17-A22 em PORTL). As portas de controle vêm dos `#define` de `firmware/oscr/include/cores/VSmile.h` (OE no /CART, CSB1 no /RD e CSB2 no /IRQ do slot SNES). Pinos do slot e portas: `boards/16_and_8_bits/docs/pinmap.md` (SNES); D8 a D15 usam os pinos PA0 a PA7 do slot SNES (28, 59, 29, 60, 30, 61, 3 e 34). `python3 tools/check_adaptador_vsmile.py` confere o quadro, os `#define`, o pinmap e as portas que o núcleo usa.
@@ -1001,7 +1003,7 @@ O cartucho não tem A0: o endereço é de palavra. O `read_rom_word` monta a pal
 
 Pinos fixos do conector: VCC no 24, no 25 e no 27 (3,3 V do LDO do adaptador, ver acima); GND no 3 e no 23 (slot 5 e 36).
 
-**PENDENTE: WE (1) e RAMCS (26).** O núcleo não conduz nenhum dos dois e o quadro não diz o que fazer com eles. Pelo nome, são a escrita e a seleção da RAM do cartucho; deixados soltos, podem flutuar e ligar a RAM no barramento durante a leitura. Candidatos: WE no /WR do slot (54, PH5), que o `cartOn` deixa como entrada com pull-up (nível alto, inativo); RAMCS no VCC do adaptador por um resistor. Conferir com o cartucho na mão ou com o adaptador da comunidade antes de fechar o PCB.
+**PENDENTE (só na bancada): WE (1) e RAMCS (26).** O v1.0 de sakman55 deixa os dois **sem ligação** (conferido no cobre dos gerbers) e a v1.1 daqui faz o mesmo (D303). O núcleo não conduz nenhum dos dois e o quadro não diz o que fazer com eles. Pelo nome, são a escrita e a seleção da RAM do cartucho; deixados soltos, podem flutuar e ligar a RAM no barramento durante a leitura. Candidatos: WE no /WR do slot (54, PH5), que o `cartOn` deixa como entrada com pull-up (nível alto, inativo); RAMCS no VCC do adaptador por um resistor. Só vale a pena se algum cartucho com RAM der leitura instável.
 
 ### Pontos a conferir com o cartucho na mão
 

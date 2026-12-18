@@ -61,7 +61,7 @@ Testes: `pc-tests` não alcançam o Si5351 (é I²C real); o que dá para testar
   - `ngp` (desenhado, D301): conector de 36 posições do OSCR; piloto do bloco (menor placa, origem OSCR). O grampo é só o 220 Ω: o Q5 do seletor desliga a carga no modo 5 V, que o adaptador não tem.
   - `supervision` (desenhado, D303): manter L0 a L3 nos pinos 42 a 45 (PL1 a PL4), como o v1.0 (D288).
   - `pokemini` (desenhado, D303): conector de 33 posições em uma fileira, como o v1.0.
-  - `vsmile`: copiar do v1.0 o que o plano ainda deixa como PENDENTE (`WE` e `RAMCS`) e escrever no plano o que o PCB faz.
+  - `vsmile` (desenhado, D303): `WE` e `RAMCS` sem ligação, como no cobre do v1.0.
   - `ws`: `CLK` direto ao dedo 33, sem jumper.
   - `jammerpro`: `SCLK` (6, 7, 27 e 28 do conector) no **dedo 28** (D272), 62 dedos.
   - `leapster`: `SCL` (30A) no **dedo 2** (D278); conferir à mão, porque as 4 fileiras desencontradas ficam fora da ferramenta.

@@ -966,6 +966,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "vsmile",
+      "versao": "v1.1",
+      "arquivo": "pedido/vsmile-v1.1-jlcpcb.zip",
+      "sha256": "14bbc3666da8f5029133d471af8ef2fd6a55a21f8c16ad3902abfc5db5e8f085",
+      "baseado_em": "V.Smile.Adapter.zip",
+      "autor_original": "sakman55",
+      "licenca": "nenhuma declarada; permissão do autor: uso livre (sakman55, D286)",
+      "placa_mm": "90,0 × 48,8",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }
