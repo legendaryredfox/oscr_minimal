@@ -13,7 +13,10 @@ items = list(b.GetTracks()) + [p for f in b.GetFootprints() for p in f.Pads()]
 bb = b.GetBoardEdgesBoundingBox()
 x0, y0, x1, y1 = [v / 1e6 for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())]
 zones = [z for z in b.Zones() if z.GetNetCode() == gnd]
+# contorno e recortes (também os que vêm de footprint, como a borda de 62 dedos): a via fica a 0,5 mm de cobre até a borda
+borda = [d for d in list(b.GetDrawings()) + [g for f in b.GetFootprints() for g in f.GraphicalItems()] if d.GetLayer() == pcbnew.Edge_Cuts]
 def free(pt):
+    if any(d.HitTest(pt, mm(0.3 + 0.5)) for d in borda): return False
     for it in items:
         same = it.GetNetCode() == gnd
         if same and it.GetClass() != "PCB_VIA" and not (it.GetClass() == "PAD" and it.GetDrillSize().x > 0): continue

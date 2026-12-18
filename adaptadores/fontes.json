@@ -940,6 +940,19 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D301"
+    },
+    {
+      "chave": "supervision",
+      "versao": "v1.1",
+      "arquivo": "pedido/supervision-v1.1-jlcpcb.zip",
+      "sha256": "a0393577d6db2f837e907f0b0117944c949b772b0e03ede3447cb727c05e905c",
+      "baseado_em": "Watara.Supervision.Adapter.zip",
+      "autor_original": "sakman55",
+      "licenca": "nenhuma declarada; permissão do autor: uso livre (sakman55, D286)",
+      "placa_mm": "64,5 × 48,8",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D303"
     }
   ]
 }

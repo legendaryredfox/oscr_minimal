@@ -39,7 +39,7 @@ def expected_port(sig: str) -> str | None:
     m = re.fullmatch(r"D(\d)", sig)
     if m:
         return f"PC{m.group(1)}"
-    return {"/RD": "PH6", "/WR": "PH5"}.get(sig)
+    return {"/RD": "PH6", "/WR": "PH5", "L0": "PL1", "L1": "PL2", "L2": "PL3", "L3": "PL4"}.get(sig)
 
 
 def main() -> int:
@@ -53,8 +53,8 @@ def main() -> int:
         m = re.match(r"^\| (/?[A-Z]+\d*) \| (\d+) \| (P[A-Z]\d) \| (\d+) \|$", line)
         if m:
             rows.append(m.groups())
-    if len(rows) != 27:
-        errs.append(f"tabela com {len(rows)} linhas (esperado 27: A0-A16, D0-D7, /RD e /WR)")
+    if len(rows) != 31:
+        errs.append(f"tabela com {len(rows)} linhas (esperado 31: A0-A16, D0-D7, /RD, /WR e L0-L3)")
     used = []
     for sig, slot, port, conn in rows:
         c = int(conn)
@@ -67,7 +67,7 @@ def main() -> int:
         if got != port:
             errs.append(f"{sig}: pino {slot} do slot SNES é {got} no pinmap (tabela diz {port})")
     fixed = {40: "+5V", 22: "GND", 21: "PWR GND"}
-    unused = {19: "L3", 20: "L0", 23: "L2", 24: "L1", 25: "nc", 26: "nc", 36: "nc", 37: "nc", 38: "nc", 39: "nc"}   # o núcleo não conduz (ver o plano)
+    unused = {25: "nc", 26: "nc", 36: "nc", 37: "nc", 38: "nc", 39: "nc"}   # o núcleo não conduz (ver o plano)
     for c, want in {**fixed, **unused}.items():
         used.append(c)
         if cp.get(c) != want:

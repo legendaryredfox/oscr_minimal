@@ -47,6 +47,47 @@ PLACAS = {
         "y_credito": 40.6,
     },
 }
+SAKMAN = ["Baseado no adaptador de sakman55", "para o Open Source Cartridge Reader (sanni)"]
+
+
+def placa(nome, data, borda, simbolo, conector, alt, j2_y, c3, ref_c3, verso_y, credito=SAKMAN, frente=(), textos=(), **mais):
+    """Adaptador com o bloco H1 no mesmo lugar do ngp em relação ao pino 27 do slot; o conector fica centrado na borda."""
+    larg = 64.5 if borda == 46 else 90.0
+    d = larg / 2 - 32.25                                          # deslocamento do meio da borda em relação ao ngp
+    x = 17.0 if borda == 46 else 28.0                             # meio da coluna de textos, à esquerda do bloco
+    base = PLACAS["ngp"]
+    pecas = {r: (a + d, b, g) for r, (a, b, g) in base["pecas"].items() if r not in ("J2", "C3")}
+    refs = {r: (a + d, b) for r, (a, b) in base["refs"].items() if r != "C3"}
+    linhas = [(nome, 1.8), (f"ADAPTADOR SNES   v1.1   {data}", 1.0), ("CARTUCHO EM 3,3 V", 1.0),
+              ("FRENTE: PINOS 5 A 27" if borda == 46 else "FRENTE: PINOS 1 A 31", 1.0)]
+    return {"nome": nome, "data": data, "borda": borda, "simbolo": simbolo, "conector": conector, "credito": list(credito),
+            "placa": (larg, alt), "borda_x": larg / 2, "pecas": {"J2": (larg / 2, j2_y, 0), **pecas, "C3": c3}, "refs": {**refs, "C3": ref_c3},
+            "textos": [("F", t, x, y, h) for (t, h), y in zip(linhas, (21.5, 18.9, 16.9, 14.9))] + [("F", *t) for t in textos],
+            "verso": [(f"{nome}   v1.1   {data}", verso_y, 1.5), ("PCB DE 1,2 mm", verso_y - 7.0, 1.0),
+                      ("SEM CARTUCHO, CONFIRA 3,3 V EM C3 ANTES DE USAR", verso_y - 8.7, 1.0), *frente],
+            "y_credito": verso_y - 2.7, **mais}
+
+
+PLACAS |= {
+    # o v1.0 tem 40,8 mm de altura: o conector sobe 8 mm para abrir a faixa do regulador
+    "supervision": placa("SUPERVISION", "2026-12-18", 46, "Conector_40", "SUPERVISION_40", 48.8, 43.45, (3.6, 31.0, 90), (6.6, 33.5), 34.0,
+                         textos=[("FRENTE DO CARTUCHO DESTE LADO", 34.0, 36.0, 1.2)]),
+    "vsmile": placa("V.SMILE", "2026-12-18", 62, "Conector_48", "VSMILE_50", 48.8, 43.45, (80.5, 34.0, 90), (83.5, 36.5), 34.0,
+                    textos=[("FRENTE DO CARTUCHO DESTE LADO", 45.0, 36.0, 1.2)]),
+    # o v1.0 tem 65,0 mm; a faixa livre abaixo do conector já cabe o regulador, então a placa encolhe 5 mm. O pescoço é o do v1.0
+    "pokemini": placa("POKEMON MINI", "2026-12-18", 46, "Conector_A15B17", "POKEMINI_33", 60.0, 33.9, (56.5, 27.0, 90), (59.5, 29.5), 33.0,
+                      pescoco=(12.25, 52.25, 35.5), forca=0.3),
+    # v1.0: 42,5 mm
+    "jammerpro": placa("LITTLE JAMMER PRO", "2026-12-18", 62, "Conector_48", "JAMMERPRO_48", 48.5, 34.0, (42.5, 28.0, 0), (45.0, 25.6), 40.0,
+                       textos=[("FRENTE DO CARTUCHO DESTE LADO", 45.0, 44.5, 1.2)]),
+    # v1.0: 50,0 mm
+    "leapster": placa("LEAPSTER", "2026-12-18", 62, "Conector_A30B30", "LEAPSTER_60", 60.0, 51.4, (21.0, 41.0, 90), (18.0, 43.5), 46.0,
+                      textos=[("CONECTOR NA FACE DE TRÁS", 45.0, 26.5, 1.2), ("FRENTE DO CARTUCHO DESTE LADO", 45.0, 24.5, 1.0)]),
+    # v1.0: 35,4 mm
+    "ws": placa("WONDERSWAN", "2026-12-18", 62, "Conector_48C", "WS_48", 47.8, 33.0, (42.5, 27.0, 0), (45.0, 24.6), 40.0,
+                credito=["Baseado no WS ADAPTER V2 de splash5", "para o Open Source Cartridge Reader (sanni)"],
+                textos=[("FRENTE DO CARTUCHO DESTE LADO", 45.0, 43.5, 1.2)]),
+}
 
 
 def uid():
@@ -136,7 +177,8 @@ def redes(chave):
     for sinal, pinos, _, labs in tabela(chave):
         n = {"VCC": ("+5V", "+3V3"), "GND": ("GND", "GND")}.get(sinal)
         if n is None:
-            s = re.sub(r"[^A-Za-z0-9]", "", sinal) + ("_N" if sinal.startswith("/") else "")
+            s = re.sub(r"[^A-Za-z0-9]", "", sinal.replace("-", "M")) + ("_N" if sinal.startswith("/") else "")      # A-1 do WonderSwan -> AM1
+            assert s not in slot.values(), f"dois sinais com a mesma rede {s}"
             n = (s, s)
         for p in pinos:
             assert p not in slot, f"pino {p} do slot repetido na tabela"
@@ -162,7 +204,8 @@ def esquematico(chave, hw):
     for lib, ref, fp, x, mapa, descr, bom in (
             (f"adaptadores:{b}", "J1", f"adaptadores:{b}", 88.9, slot, "Borda do PCB que entra no slot SNES (nao e peca)", False),
             (f"adaptadores:{p['simbolo']}", "J2", f"adaptadores:{p['conector']}", 210.82, con, "Conector do cartucho", True)):
-        pin = e.peca(lib, ref, p["nome"] if ref == "J2" else "SLOT SNES", fp, x, meio, descr, (-5.08, -36.83 if ref == "J1" else -30.48), bom)
+        topo = max(y for _, y in e.pinos[lib].values())
+        pin = e.peca(lib, ref, p["nome"] if ref == "J2" else "SLOT SNES", fp, x, meio, descr, (-5.08, -topo - (8.89 if ref == "J1" else 10.16)), bom)
         falta = set(mapa) - {int(n) if n.isdigit() and ref == "J1" else n for n in pin}
         assert not falta, f"{ref}: pinos da tabela que o símbolo não tem: {falta}"
         for n, a in pin.items():
@@ -198,7 +241,9 @@ def netlist(sch):
         o = Path(t) / "n.xml"
         subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml", "-o", str(o), str(sch)], check=True, capture_output=True)
         r = ET.parse(o).getroot()
-    nets = {(x.get("ref"), x.get("pin")): n.get("name") for n in r.find("nets") for x in n.findall("node")}
+    # nas redes de pino solto a barra do nome do pino vem crua no XML e o PCB a guarda como {slash}
+    nome = lambda n: n.replace("/", "{slash}") if n.startswith("unconnected-(") else n  # noqa: E731
+    nets = {(x.get("ref"), x.get("pin")): nome(n.get("name")) for n in r.find("nets") for x in n.findall("node")}
     comps = {c.get("ref"): (c.findtext("value"), c.findtext("footprint"), c.findtext("tstamps"), c.findtext("description") or "") for c in r.iter("comp")}
     return nets, comps
 
@@ -258,9 +303,14 @@ def pcb(chave, hw):
         b.Add(s)
     larg, alt = p["placa"]
     meia = 29.75 if p["borda"] == 46 else 45.0
-    ombro = [(p["borda_x"] - meia, 10.5), (0, 10.5), (0, alt), (larg, alt), (larg, 10.5), (p["borda_x"] + meia, 10.5)]
+    topo = [(0, alt), (larg, alt)]
+    if "pescoco" in p:                                        # (x0, x1, y do ombro): a parte de cima mais estreita, para o cartucho
+        x0, x1, yo = p["pescoco"]
+        topo = [(0, yo), (x0, yo), (x0, alt), (x1, alt), (x1, yo), (larg, yo)]
+    ombro = [(p["borda_x"] - meia, 10.5), (0, 10.5), *topo, (larg, 10.5), (p["borda_x"] + meia, 10.5)]
     for a, c in zip(ombro, ombro[1:]):
-        seg(a, c)
+        if a != c:                                            # com 62 dedos a língua tem a largura da placa
+            seg(a, c)
 
     def txt(t, x, y, h, verso=False):
         d = pcbnew.PCB_TEXT(b)
@@ -280,11 +330,13 @@ def pcb(chave, hw):
     pcbnew.SaveBoard(arq, b)
 
 
-def projeto(hw):
+def projeto(hw, forca=0.8):
     """As regras da JLCPCB são as das placas (boards/nes); aqui o GND também é da classe Power."""
     d = json.loads((ROOT / "boards/nes/hardware-v1.0/dumper.kicad_pro").read_text(encoding="utf-8"))
     d["board"]["design_settings"]["rules"]["min_copper_edge_clearance"] = 0.3      # os dedos ficam a 0,425 mm da borda, como no v1.0
     d["net_settings"]["netclass_patterns"] = [{"netclass": "Power", "pattern": n} for n in ("+5V", "+3V3", "GND")]
+    # passo de 0,8 mm (Pokémon Mini): 0,8 mm de trilha não sai do pad; roteia fino e o widen_power.py alarga até onde cabe
+    next(c for c in d["net_settings"]["classes"] if c["name"] == "Power")["track_width"] = forca
     (hw / "dumper.kicad_pro").write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
     for arq, tipo, ext, o in (("fp-lib-table", "fp_lib_table", "pretty", "Footprints"), ("sym-lib-table", "sym_lib_table", "kicad_sym", "Simbolos")):
         (hw / arq).write_text(f'({tipo}\n  (version 7)\n  (lib (name "adaptadores")(type "KiCad")(uri "${{KIPRJMOD}}/../../_lib/adaptadores.{ext}")(options "")'
@@ -295,10 +347,11 @@ def main():
     chave = sys.argv[1]
     hw = ROOT / "adaptadores" / chave / "v1.1"
     hw.mkdir(parents=True, exist_ok=True)
-    projeto(hw)
+    forca = PLACAS[chave].get("forca", 0.8)
+    projeto(hw, forca)
     esquematico(chave, hw)
     pcb(chave, hw)
-    projeto(hw)                                               # o pcbnew regrava o .kicad_pro ao salvar
+    projeto(hw, forca)                                               # o pcbnew regrava o .kicad_pro ao salvar
     print(hw.relative_to(ROOT))
 
 

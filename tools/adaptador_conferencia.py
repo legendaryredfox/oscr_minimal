@@ -182,7 +182,10 @@ def ligacoes(pacote: Path) -> dict:
                 nome = info.filename.rsplit("/", 1)[-1]
                 if info.is_dir() or nome.startswith("._") or "__MACOSX" in info.filename:
                     continue
-                (Path(tmp) / nome).write_bytes(z.read(info))
+                dados = z.read(info)
+                if nome.lower().endswith(".drl"):          # furo oblongo do KiCad (XaYaG85XbYb): o gerbonara só lê a forma fresada
+                    dados = re.sub(rb"(?m)^(X\S+?Y\S+?)G85(X\S+)", rb"G00\1\nM15\nG01\2\nM16\nG05", dados)
+                (Path(tmp) / nome).write_bytes(dados)
         st = gerbonara.LayerStack.open(tmp)
         furos = []
         for df in st.drill_layers:
@@ -511,7 +514,12 @@ def conferir(chave: str, pacote: Path) -> dict:
                 for nome, lab in numeracoes(sub, ligados):
                     nota = sum(1 for s, pinos, cel, labs, cs in alvo if labs and labs <= {lab.get(c) for c in cs})
                     cand.append((nota, nome, lab))
-        nota, nome, lab = max(cand, key=lambda c: c[0])
+        nota = max(c[0] for c in cand)
+        empate = [c for c in cand if c[0] == nota]
+        if chave in TRES_V3 and len(empate) > 1:           # v1.1: o VCC não chega a dedo nenhum; desempata pela rede do regulador
+            labs_vcc = next((labs for s, _, _, labs, _ in alvo if s == "VCC"), set())
+            empate.sort(key=lambda c: not (labs_vcc and c[2] and vcc_do_regulador(labs_vcc, c[2], rede_chaves, redes_dedos)))
+        nota, nome, lab = empate[0]
         if melhor is None or nota > melhor[0]:
             melhor = (nota, orient, nome, lab, p2r, alvo)
     nota, orient, nome, lab, p2r, alvo = melhor

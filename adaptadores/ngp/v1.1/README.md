@@ -1,6 +1,6 @@
 # Neo Geo Pocket: adaptador v1.1 (regulador de 3,3 V)
 
-Adaptador desenhado aqui para as placas deste repositório, em que o slot de SNES é de 5 V fixo. Baseado no `ngp_adapter.zip` de sanni (OSCR), o [v1.0](../v1.0/README.md): mesma pinagem, mesma borda e mesmos furos do conector. Licença: CC BY 4.0, como o original. **Nunca foi montado nem rodou em hardware; falta a revisão visual do usuário.**
+Adaptador desenhado aqui para as placas deste repositório, em que o slot de SNES é de 5 V fixo. Baseado no `ngp_adapter.zip` de sanni (OSCR), o [v1.0](../v1.0/README.md): mesma pinagem, mesma borda e mesmos furos do conector. Licença: CC BY 4.0, como o original. Layout aprovado pelo usuário em 2026-12-18. **Nunca foi montado nem rodou em hardware.**
 
 ![Frente](render-cima.png)
 ![Verso](render-baixo.png)

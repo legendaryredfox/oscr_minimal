@@ -150,7 +150,7 @@ Opções (precisa de decisão do usuário):
 
 ### O que falta
 
-- (feito, D301) Opção 1: [`adaptadores/ngp/v1.1/`](../../adaptadores/ngp/v1.1/README.md), com MCP1700 e grampo de 220 Ω; falta a revisão visual.
+- (feito, D301) Opção 1: [`adaptadores/ngp/v1.1/`](../../adaptadores/ngp/v1.1/README.md), com MCP1700 e grampo de 220 Ω; layout aprovado pelo usuário em 2026-12-18.
 - Escolher o conector do cartucho do NGP (o OSCR usa um soquete de borda cortado; a geometria está no furo do Gerber deles, a peça comercial não foi identificada).
 - Medir em bancada: continuidade de cada linha, 3,3 V no pino 18, e só então um cartucho.
 
@@ -623,13 +623,15 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58, 5 V fixo), GND no 1 e no 2 (sl
 
 **PCB no repositório:** [`adaptadores/supervision/v1.0/`](../../adaptadores/supervision/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; conferido contra os gerbers na D288; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
 
-**Conferência (D288):** bate com a tabela (27 de 27 linhas). O PCB de sakman55 também liga os pinos de link **L0 (20), L1 (24), L2 (23) e L3 (19)** aos pinos **42, 43, 44 e 45 do slot (PL1 a PL4)**, os bits 17 a 20 do endereço do núcleo: é a ligação da variante MAGNUM, que a nota abaixo deixa em aberto para os cartuchos de 512 KB. O VCC (40) vai direto ao 5 V do slot: precisa do regulador de 3,3 V.
+**Conferência (D288):** bate com a tabela (31 de 31 sinais, com L0 a L3). O PCB de sakman55 também liga os pinos de link **L0 (20), L1 (24), L2 (23) e L3 (19)** aos pinos **42, 43, 44 e 45 do slot (PL1 a PL4)**, os bits 17 a 20 do endereço do núcleo: é a ligação da variante MAGNUM, que a nota abaixo deixa em aberto para os cartuchos de 512 KB. O VCC (40) vai direto ao 5 V do slot: precisa do regulador de 3,3 V.
 
 O núcleo `Supervision.cpp` do OSCR usa o barramento do slot SNES só para leitura. O endereço sai por PF (A0 a A7), PK (A8 a A15) e PL (`addr >> 16`, o A16 em PL0); os dados D0 a D7 entram por PC. **/RD** (PH6) fica baixo durante a leitura e **/WR** (PH5) fica alto o tempo todo. Os outros pinos de controle (`PH0`, `PH1`, `PH3`, `PH4`) e `TIME` (PJ0) vão a nível alto e **não chegam ao cartucho**. O adaptador não foi desenhado: falta o PCB (conector de 40 posições, 2,5 mm, duas fileiras, chaveamento a confirmar).
 
 ### Tensão: 3,3 V (mesmo problema do Neo Geo Pocket, D203)
 
 O núcleo pede 3,3 V (`setVoltage(k3V3)`), apesar de o quadro do cartucho rotular o pino 40 como "+5V". O VCC do slot SNES é **5 V fixo em todas as placas**: ligar o pino 40 direto a ele contraria o núcleo e pode estragar o cartucho. O adaptador precisa do próprio regulador de 3,3 V (LDO), alimentado pelo 5 V do slot (27 e 58) e ligado ao pino 40 do conector. **PENDENTE:** confirmar a tensão real do cartucho (o console usa pilhas e o rótulo do quadro diz 5 V; a decisão do núcleo é 3,3 V).
+
+**Feito (D303):** [`adaptadores/supervision/v1.1/`](../../adaptadores/supervision/v1.1/README.md), com o regulador de 3,3 V (MCP1700) e o grampo de 220 Ω do `ngp` v1.1. Nunca foi montado.
 
 ### Fonte (conferida)
 
@@ -664,12 +666,18 @@ Pinagem do cartucho: o quadro "Cartridge Pinout, 40P 2.5mm pitch connector" no c
 | D7 | 53 | PC7 | 27 |
 | /RD | 23 | PH6 | 1 |
 | /WR | 54 | PH5 | 35 |
+| L0 | 42 | PL1 | 20 |
+| L1 | 43 | PL2 | 24 |
+| L2 | 44 | PL3 | 23 |
+| L3 | 45 | PL4 | 19 |
+| GND | 5 e 36 | - | 21 e 22 |
+| VCC | 27 e 58 | - | 40 |
 
 Pinos fixos do conector: VCC no 40 (3,3 V do LDO do adaptador, ver acima), GND no 22 e PWR GND no 21 (slot 5 e 36).
 
 ### Pontos a conferir com o cartucho na mão
 
-- **A17 a A19 e os pinos de link (L0 a L3, conector 20, 24, 23 e 19) não estão na tabela.** O `readROM` do OSCR lê 512 KB com `addr >> 16` indo até 7 (PL0 a PL2), mas o quadro só tem **A16**. O comentário do núcleo diz que só a variante MAGNUM levou L0 a L3 ao cartucho como bits extras de banco. Como os cartuchos de 512 KB trocam de banco, e por quais pinos, é **PENDENTE**: depende do cartucho. Os de 32 e 64 KB não usam isso.
+- **A17 a A19 não estão no quadro do cartucho; os pinos de link (L0 a L3, conector 20, 24, 23 e 19) estão na tabela como o v1.0 os liga (PL1 a PL4).** O `readROM` do OSCR lê 512 KB com `addr >> 16` indo até 7 (PL0 a PL2), mas o quadro só tem **A16**. O comentário do núcleo diz que só a variante MAGNUM levou L0 a L3 ao cartucho como bits extras de banco. Como os cartuchos de 512 KB trocam de banco, e por quais pinos, é **PENDENTE**: depende do cartucho. Os de 32 e 64 KB não usam isso.
 - Os pinos `nc` (25, 26, 36 a 39) ficam sem ligação.
 - A leitura de 32 KB começa em `$8000`; a de 64 KB e a de 512 KB, em `$0000`. A sondagem do firmware lê 32 bytes de `$8000` e só separa slot vazio de cartucho.
 
@@ -913,6 +921,8 @@ Nos rótulos `A0/A10` a `A9/A19`, o primeiro nome é o bit que vai na fase de LA
 | LALE | 18 | PH4 | B9 |
 | WE | 54 | PH5 | B15 |
 | OE | 23 | PH6 | B14 |
+| GND | 5 e 36 | - | A8, A15 e B17 |
+| VCC | 27 e 58 | - | A1, A7 e B1 |
 
 Pinos fixos do conector: VCC no B1, no A1 e no A7 (3,3 V do LDO do adaptador, ver acima); GND no A8, no A15 e no B17 (slot 5 e 36). Sem ligação: IRQ (A13) e CARD_N (B16), que o núcleo não usa.
 
@@ -984,6 +994,8 @@ O cartucho não tem A0: o endereço é de palavra. O `read_rom_word` monta a pal
 | OE | 49 | PH3 | 2 |
 | CSB1 | 23 | PH6 | 48 |
 | CSB2 | 18 | PH4 | 28 |
+| GND | 5 e 36 | - | 3 e 23 |
+| VCC | 27 e 58 | - | 24, 25 e 27 |
 
 Pinos fixos do conector: VCC no 24, no 25 e no 27 (3,3 V do LDO do adaptador, ver acima); GND no 3 e no 23 (slot 5 e 36).
 
@@ -1530,6 +1542,8 @@ Pinagem do cartucho: o quadro "Cartridge pinout, 48P 1.25mm pitch connector" no 
 | /CART | 49 | PH3 | C45 |
 | INT | 2 | PG5 | C46 |
 | CLK | 33 | PE5 | C47 |
+| GND | 5 e 36 | - | C1 e C48 |
+| VCC | 27 e 58 | - | C24 e C25 |
 
 Pinos fixos do conector: VDD (3,3 V do LDO do adaptador, ver acima) no C24 e no C25; GND no C1 e no C48 (slot 5 e 36). Todos os 48 pinos têm ligação.
 
@@ -1643,6 +1657,8 @@ Pinagem do cartucho: o quadro "Cartridge Pinout, 48P 1.25mm pitch connector" no 
 | S2 | 38 | PK5 | 4 |
 | S3 | 39 | PK6 | 45 |
 | S4 | 40 | PK7 | 46 |
+| GND | 5 e 36 | - | 1, 2, 47 e 48 |
+| VCC | 27 e 58 | - | 23, 24, 25 e 26 |
 
 Pinos fixos do conector: VCC no 23, no 24, no 25 e no 26 (3,3 V do LDO do adaptador, ver acima); GND no 1, no 2, no 47 e no 48 (slot 5 e 36). Todos os 48 pinos têm ligação. Sem ligação no slot: o pino 57 (CLK1 do Si5351).
 
@@ -1931,6 +1947,8 @@ Pinagem do cartucho: o quadro "60P 1.27mm pitch connector" no começo de `firmwa
 | EEP_WP | 26 | PH0 | 29A |
 | EEP_SCL | 2 | PG5 | 30A |
 | EEP_SDA | 18 | PH4 | 29B |
+| GND | 5 e 36 | - | 2A, 11A, 28A, 6B e 20B |
+| VCC | 27 e 58 | - | 1A e 1B |
 
 Posições fixas do conector: VCC em 1A e 1B (3,3 V do LDO do adaptador, ver acima); GND em 2A, 11A, 28A, 6B e 20B (slot 5 e 36; no PCB da comunidade 2A, 11A e 6B chegam por trilha e 28A e 20B não têm trilha, o que sugere o plano de terra, que o `gerber_net.py` não segue: conferir); sem ligação em 8A, 2B, 8B, 14B e 30B (marcadas "nc" no quadro). Sem ligação no slot: o pino 57 (CLK1 do Si5351).
 
