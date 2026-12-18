@@ -5,7 +5,7 @@ package oscr
  * Prepara um arquivo para o WRITE_ROM: tira o cabeçalho iNES e acha chip, PRG e CHR. Igual a host/oscr_host/romimage.py.
  * No OSCR original isso era feito pelo firmware lendo o arquivo do SD; aqui é o PC.
  */
-enum class FlashChip(val key: String, val code: Int, val mapper: Int, val label: String, val snes: Boolean = false, val md: Boolean = false, val generic: Boolean = false, val gba: Boolean = false, val gb: Boolean = false, val n64: Boolean = false, val snesAcc: Boolean = false, val acan: Boolean = false, val cps3: Boolean = false) {
+enum class FlashChip(val key: String, val code: Int, val mapper: Int, val label: String, val snes: Boolean = false, val md: Boolean = false, val generic: Boolean = false, val gba: Boolean = false, val gb: Boolean = false, val n64: Boolean = false, val snesAcc: Boolean = false, val acan: Boolean = false, val cps3: Boolean = false, val pce: Boolean = false) {
     NESMAKER("nesmaker", 1, 30, "NES Maker (SST 39SF010A/020A/040, mapper 30)"),
     A29040B("a29040b", 2, 0, "A29040B (mapper 0)"),
     /** SNES: flash CFI de um chip só, com a fiação de LoROM ou de HiROM (menu "CFI LoROM / CFI HiROM" do OSCR). */
@@ -49,6 +49,8 @@ enum class FlashChip(val key: String, val code: Int, val mapper: Int, val label:
     /** Super A'can (D277): o firmware identifica a flash do repro pelo ID (29LV de 512 KB, 1 MB ou 2 MB) e apaga chip a chip antes do primeiro ACK. */
     ACAN_FLASH("acan-flash", 1, 0, "Super A'can flash repro (29LV de 512 KB, 1 MB ou 2 MB, identificada pelo ID)", acan = true),
     /** Capcom CPS3 (D280): o código é a parte (o item do menu do OSCR); o firmware identifica o chip pelo ID e apaga antes do primeiro ACK. */
+    /** PC Engine (D305): HuCard repro; o firmware identifica a flash pelo ID, recusa ROM maior que ela e apaga antes do primeiro ACK. */
+    PCE_FLASH("pce-flash", 1, 0, "PC Engine flash de HuCard repro (SST39SF010A/020A/040, MX29F040/080, identificada pelo ID)", pce = true),
     CPS3_BIOS("cps3-bios", 0, 0, "CPS3: BIOS do cartucho (MBM29F400TC/BC, AM29F400 ou flash de 1 MB da lista do OSCR)", cps3 = true),
     CPS3_SIMM128("cps3-simm128", 1, 1, "CPS3: SIMM de 32/128 Mbit (MBM29F016A, 2x8 bits)", cps3 = true),
     CPS3_SIMM64("cps3-simm64", 2, 2, "CPS3: SIMM de 64 Mbit (MBM29F016A, 4x8 bits)", cps3 = true);
@@ -65,7 +67,7 @@ enum class FlashChip(val key: String, val code: Int, val mapper: Int, val label:
     companion object {
         fun byKey(k: String) = entries.firstOrNull { it.key == k }
         /** Chips que o sistema aceita ([CartSystem.MOCK] aceita todos, para o simulador). */
-        fun forSystem(s: CartSystem) = entries.filter { s == CartSystem.MOCK || (it.snes == (s == CartSystem.SNES) && it.md == (s == CartSystem.MD) && it.gba == (s == CartSystem.GBA) && it.gb == (s == CartSystem.GB) && it.n64 == (s == CartSystem.N64) && it.acan == (s == CartSystem.SUPERCAN) && it.cps3 == (s == CartSystem.CPS3)) }
+        fun forSystem(s: CartSystem) = entries.filter { s == CartSystem.MOCK || (it.snes == (s == CartSystem.SNES) && it.md == (s == CartSystem.MD) && it.gba == (s == CartSystem.GBA) && it.gb == (s == CartSystem.GB) && it.n64 == (s == CartSystem.N64) && it.acan == (s == CartSystem.SUPERCAN) && it.cps3 == (s == CartSystem.CPS3) && it.pce == (s == CartSystem.PCE)) }
     }
 }
 
@@ -146,7 +148,7 @@ object SnesLayouts {
 }
 
 enum class RomImageProblem { TRUNCATED_HEADER, TRAINER, SIZE_MISMATCH, NEEDS_HEADER, RAW_SIZE, CHIP_UNKNOWN, SNES_SIZE, SNES_TOO_BIG, SNES_NO_FIT, SNES_CAPACITY, SNES_NEEDS_CHIP, MD_SIZE, MD_TOO_BIG, MD_SMD,
-    SNES_LAYOUT, SNES_BAD_LAYOUT, SNES_CAPACITY_FIXED, GEN_TYPE, GEN_MB, GEN_NO_FIT, GEN_NEEDS_SECTOR, GEN_SECTOR, GEN_BUFFER, GEN_PADDED_NO_FIT, GBA_BLOCK, GBA_SIZE, ACAN_SIZE, ACAN_TOO_BIG, CPS3_SIZE, CPS3_TOO_BIG, GBA_TOO_BIG, N64_HEADER, N64_SIZE, N64_TOO_BIG, GS_SIZE, GS_TOO_BIG, XP_SIZE, SNES_ACC_SIZE, GB_SIZE, GB_TOO_BIG, GB_ORANGE, GB_ACC_SIZE, GB_NEEDS_CHIP, FP_BUS, FP_KB, FP_NEEDS_TYPE, FP_SIZE, FP_NO_FIT, FP_PADDED_NO_FIT, FP_DETECT_ONLY, FP_MD_OPTIONS, MIRROR_CHIP, MIRROR_FILL, MIRROR_SIZE }
+    SNES_LAYOUT, SNES_BAD_LAYOUT, SNES_CAPACITY_FIXED, GEN_TYPE, GEN_MB, GEN_NO_FIT, GEN_NEEDS_SECTOR, GEN_SECTOR, GEN_BUFFER, GEN_PADDED_NO_FIT, GBA_BLOCK, GBA_SIZE, ACAN_SIZE, ACAN_TOO_BIG, PCE_SIZE, PCE_TOO_BIG, CPS3_SIZE, CPS3_TOO_BIG, GBA_TOO_BIG, N64_HEADER, N64_SIZE, N64_TOO_BIG, GS_SIZE, GS_TOO_BIG, XP_SIZE, SNES_ACC_SIZE, GB_SIZE, GB_TOO_BIG, GB_ORANGE, GB_ACC_SIZE, GB_NEEDS_CHIP, FP_BUS, FP_KB, FP_NEEDS_TYPE, FP_SIZE, FP_NO_FIT, FP_PADDED_NO_FIT, FP_DETECT_ONLY, FP_MD_OPTIONS, MIRROR_CHIP, MIRROR_FILL, MIRROR_SIZE }
 
 class RomImageException(val problem: RomImageProblem, val a: Int = 0, val b: Int = 0, val c: Int = 0) : Exception(problem.name)
 
@@ -357,6 +359,17 @@ object RomImages {
     /** Valor do campo `chip` do WRITE_ROM. No SNES: (disposição << 8) | fiação; no GBA: (bloco << 8) | 1; nos demais, o número do chip. */
     fun chipCode(chip: FlashChip, img: RomImage): Int = if (chip.snesAcc) chip.code else if (chip.snes) (img.layout shl 8) or chip.code else if (chip.gba) (img.block shl 8) or 1 else chip.code
 
+    const val PCE_STEP = 8192                    // um banco do HuCard; arquivo com o cabeçalho de 512 bytes das copiadoras não passa
+    const val PCE_MAX_BYTES = 1024 * 1024        // o maior chip da lista do OSCR (MX29F080)
+    const val PCE_READ_KB = 1024                 // a conferência lê com o tamanho forçado: a detecção por espelhamento pode dar menos que o arquivo
+
+    /** ROM do PC Engine para o HuCard repro (D305): múltiplo de 8 KB, até 1 MB (`writeSizeOk` em PceCore.h). Igual a split_pce em romimage.py. */
+    fun splitPce(data: ByteArray): RomImage {
+        if (data.isEmpty() || data.size % PCE_STEP != 0) throw RomImageException(RomImageProblem.PCE_SIZE)
+        if (data.size > PCE_MAX_BYTES) throw RomImageException(RomImageProblem.PCE_TOO_BIG, data.size / 1024)
+        return RomImage(data, data.size / 1024, 0, null)
+    }
+
     const val ACAN_STEP = 512 * 1024             // o `getRomSize` do OSCR anda em passos de 512 KB
     const val ACAN_MAX_BYTES = 8 * 1024 * 1024
 
@@ -404,6 +417,7 @@ object RomImages {
         if (chip != null && chip.snes) return chip to splitSnes(data, capacityKb, layout)
         if (chip != null && chip.md) return chip to splitMd(data)
         if (chip != null && chip.acan) return chip to splitAcan(data)
+        if (chip != null && chip.pce) return chip to splitPce(data)
         if (chip != null && chip.cps3) return chip to splitCps3(data)
         if (chip != null && chip.gba) return chip to splitGba(data, block)
         if (chip != null && chip.n64) return chip to (if (chip == FlashChip.GAMESHARK) splitGameshark(data) else if (chip == FlashChip.XPLORER64) splitXplorer(data) else splitN64(data))
@@ -479,12 +493,12 @@ fun verifySaveWritten(client: OscrClient, system: CartSystem, data: ByteArray, m
 fun verifyWritten(client: OscrClient, system: CartSystem, chip: FlashChip, img: RomImage, progress: Progress? = null): VerifyResult {
     // N64: prg_kb do DUMP_ROM é o tamanho em MB (1 a 64); a ROM tem sempre um número inteiro de setores de 128 KB, então lê-se o MB seguinte e compara-se o prefixo
     val res = if (chip.accessory) client.dumpRom(system, 0, chip.backupCode, 0, chip.backupChr, progress)       // Gameshark e Xplorer 64: o backup do próprio acessório (mapper com o bit 15), sem tamanho
-              else client.dumpRom(system, 0, chip.mapper, if (chip.n64) (img.body.size + (1 shl 20) - 1) shr 20 else img.prgKb, img.chrKb, progress)
+              else client.dumpRom(system, 0, chip.mapper, if (chip.n64) (img.body.size + (1 shl 20) - 1) shr 20 else if (chip.pce) RomImages.PCE_READ_KB else img.prgKb, img.chrKb, progress)
     val d = res.data
     val hasHeader = d.size >= 4 && d[0] == 'N'.code.toByte() && d[1] == 'E'.code.toByte() && d[2] == 'S'.code.toByte() && d[3] == 0x1A.toByte()
     val read0 = if (chip == FlashChip.GB_MEGAMEM && d.size >= 16384) d.copyOfRange(16384, d.size) else if (hasHeader) d.copyOfRange(16, d.size) else d       // GB Mega Memory: a ROM de 16 KB vem antes dos dados gravados; NES: cabeçalho iNES sintético
     val exp = img.rom ?: img.body
-    val read = if ((chip.n64 || chip.cps3) && read0.size > exp.size) read0.copyOf(exp.size) else read0   // CPS3: a leitura traz o chip inteiro
+    val read = if ((chip.n64 || chip.cps3 || chip.pce) && read0.size > exp.size) read0.copyOf(exp.size) else read0   // CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB
     var diff: Int? = null
     if (!read.contentEquals(exp)) {
         val n = minOf(read.size, exp.size)

@@ -38,4 +38,21 @@ class PceTest {
             if (l != Lang.EN) assertNotEquals(I18n.t(Lang.EN, S.PCE_HINT), I18n.t(l, S.PCE_HINT))
         }
     }
+
+    /** D305: gravação da flash dos HuCards repro; mesmas regras de split_pce em romimage.py. */
+    @Test fun gravacaoDaFlash() {
+        assertEquals(listOf(FlashChip.PCE_FLASH), FlashChip.forSystem(CartSystem.PCE))
+        assertFalse(FlashChip.PCE_FLASH in FlashChip.forSystem(CartSystem.SNES))
+        val (chip, img) = RomImages.prepare(ByteArray(384 * 1024), FlashChip.PCE_FLASH)
+        assertEquals(FlashChip.PCE_FLASH, chip); assertEquals(384, img.prgKb); assertEquals(1, RomImages.chipCode(chip, img))
+        for (n in listOf(0, 512, 256 * 1024 + 512, 1024 * 1024 + 8192)) {
+            val e = runCatching { RomImages.splitPce(ByteArray(n)) }.exceptionOrNull() as? RomImageException
+            assertNotNull(e, "$n")
+            assertEquals(if (n > RomImages.PCE_MAX_BYTES) RomImageProblem.PCE_TOO_BIG else RomImageProblem.PCE_SIZE, e.problem)
+        }
+        for (l in Lang.entries) {
+            assertTrue(I18n.t(l, S.ROM_WRITE_HINT_PCE).contains("MX29F040/080") && I18n.t(l, S.RIMG_PCE_TOO_BIG).contains("1024"), "$l")
+            if (l != Lang.EN) assertNotEquals(I18n.t(Lang.EN, S.ROM_WRITE_HINT_PCE), I18n.t(l, S.ROM_WRITE_HINT_PCE))
+        }
+    }
 }

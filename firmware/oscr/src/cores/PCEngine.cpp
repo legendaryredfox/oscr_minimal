@@ -957,8 +957,15 @@ namespace OSCR::Cores::PCEngine
 
   // Implements data complement status checking
   // We only look at D7, or the highest bit of expected
+# if OSCR_DUMPER   // fork oscr_minimal (D305): espera com limite (o upstream esperava para sempre); devolve falso se o tempo acabar
+  bool flash_wait_status(uint8_t expected, uint32_t ms)
+  {
+    uint32_t t0 = millis();
+    bool ok = true;
+# else
   void flash_wait_status(uint8_t expected)
   {
+# endif /* OSCR_DUMPER */
     uint8_t status;
 
     set_cs_rd_low();
@@ -973,18 +980,35 @@ namespace OSCR::Cores::PCEngine
       status = PINC;
       PORTH |= (1 << 3);  // RD high
       // reversed, bit 0 is the MSB
+# if OSCR_DUMPER
+      if ((status & 0x1) != (expected >> 7) && millis() - t0 > ms)
+      {
+        ok = false;
+        break;
+      }
+# endif /* OSCR_DUMPER */
     }
     while ((status & 0x1) != (expected >> 7));
 
     data_output();
     // leave RD high on exit
+# if OSCR_DUMPER
+    return ok;
+# endif /* OSCR_DUMPER */
   }
 
   // Flashes a reproduction HuCard that's directly wired to a flash chip
   // Supported flash: SST39SF0x0, MX29F0x0 1Mbit-8Mbit
   // Developed against Ichigobankai's design https://github.com/partlyhuman/HuCARD-repro
+# if OSCR_DUMPER
+  // fork oscr_minimal (D305): o `flash` do upstream repartido em três nos pontos em que ele parava para pedir botão e arquivo. O protocolo identifica
+  // e apaga antes do primeiro ACK do WRITE_ROM e só depois recebe os dados. Quem chama liga o cartucho (`setMode(2)`, `cartOn` e `pin_read_write`).
+  uint32_t flash_identify()
+  {
+# else
   void flash()
   {
+# endif /* OSCR_DUMPER */
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Checking));
 
     // SOFTWARE ID PROGRAM
@@ -1030,6 +1054,13 @@ namespace OSCR::Cores::PCEngine
       break;
     }
 
+# if OSCR_DUMPER
+    return flashSize;
+  }
+
+  bool flash_erase()
+  {
+# else
     if (flashSize == 0)
     {
       OSCR::UI::print(FS(OSCR::Strings::Common::Unknown));
@@ -1043,6 +1074,7 @@ namespace OSCR::Cores::PCEngine
     OSCR::UI::waitButton();
 
     OSCR::selectFile(FS(OSCR::Strings::MenuOptions::SelectFile), O_RDONLY);
+# endif /* OSCR_DUMPER */
 
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Erasing));
 
@@ -1056,7 +1088,15 @@ namespace OSCR::Cores::PCEngine
     write_byte(0x5555, 0x10);
 
     // Data complement polling, wait until highest bit is 1
+# if OSCR_DUMPER
+    return flash_wait_status(0xFF, kFlashEraseMs);
+  }
+
+  void flash()
+  {
+# else
     flash_wait_status(0xFF);
+# endif /* OSCR_DUMPER */
 
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Writing));
 
@@ -1078,7 +1118,17 @@ namespace OSCR::Cores::PCEngine
         write_byte(0x5555, 0xA0);
         write_byte(currAddr + currByte, b);
 
+# if OSCR_DUMPER
+        if (!flash_wait_status(b, kFlashProgramMs))
+        {
+          cartOff();
+          OSCR::Storage::Shared::close();
+          OSCR::UI::error(FS(OSCR::Strings::Common::FAIL));
+          return;
+        }
+# else
         flash_wait_status(b);
+# endif /* OSCR_DUMPER */
       }
 
       // update progress bar

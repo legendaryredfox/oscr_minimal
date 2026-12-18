@@ -16,6 +16,8 @@ int main() {
   CHECK(romBytes(0, 384) == 393216UL && romBytes(0, 2560) == 2621440UL && romBytes(1024, 16) == 1048576UL);
   CHECK(romBytes(0, 0) == 0 && romBytes(0, 100) == 0);
   CHECK(kBankBytes == 2048UL && kBankCount == 4);
+  CHECK(writeSizeOk(8192) && writeSizeOk(393216UL) && writeSizeOk(1048576UL));
+  CHECK(!writeSizeOk(0) && !writeSizeOk(512) && !writeSizeOk(262656UL) && !writeSizeOk(1056768UL));      // 262656 = 256 KB com o cabeçalho de 512 bytes
 
   uint8_t b[32];
   memset(b, 0xFF, 32); CHECK(classify(b, 32) == kNoCart);

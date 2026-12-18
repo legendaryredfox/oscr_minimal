@@ -1478,7 +1478,7 @@ Pinos fixos: +5V na posição 1 (slot 27 e 58, 5 V fixo); GND na 21 (slot 5 e 36
 - **Modo:** HuCard japonês no modo HuCard e TurboChip americano no TurboChip, com a placa corrigida. Se o CRC32 não bater com a base `pce.json`, tente o outro modo: a placa pode ser a de dados invertidos.
 - **Tamanho:** o `detect_rom_size` do núcleo acha 16, 32, 128, 256, 384, 512, 768 ou 1024 KB pelo espelhamento e reconhece o Street Fighter II' (2560 KB, com troca de banco), o Populous, o Dinoforce e a Super System Card 3.0; se o CRC32 não bater, `--prg 1024` força o tamanho, como no menu do OSCR.
 - **Tennokoe Bank:** a leitura e a gravação desligam as interrupções e destravam a RAM com a sequência do núcleo; nunca rodou.
-- **Repro de flash (HuCard regravável):** o núcleo tem a função `flash`, que este fork ainda não liga (espera sem limite de tempo e pede botão); fica para outro incremento.
+- **Repro de flash (HuCard regravável, D305):** o `rom-write` usa o `WR` (PH5) do slot; num repro, conferir que ele chega ao /WE da flash antes da primeira gravação.
 
 <a id="adaptador-ws"></a>
 

@@ -31,12 +31,13 @@ CHIPS = {"nesmaker": 1, "a29040b": 2, "snes-lorom": 1, "snes-hirom": 2, "md-flas
          "gb-memory": 12, "gb-memory-map": 13, "gb-smart": 14,                            # módulos da Nintendo (F-17, D189)
          "bsx-pack": 0x2001, "sfm-flash": 0x2002, "sfm-map": 0x2003,                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
          "acan-flash": 1,
+         "pce-flash": 1,                                                                  # PC Engine (D305): HuCard repro; o firmware identifica a flash pelo ID
          "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}                             # Capcom CPS3 (D280): a parte (o item do menu do OSCR); o firmware identifica o chip pelo ID                                                                 # Super A'can (D277): o firmware identifica a flash pelo ID                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
 CHIP_MAPPER = {"nesmaker": 30, "a29040b": 0, "snes-lorom": 0, "snes-hirom": 0, "md-flash": 0,
                "snes-lorom-p0": 0, "snes-hirom-p0": 0, "snes-exlorom-p1": 0, "snes-exhirom-p1": 0, "gba-flash": 0, "n64-flash": 0, "gameshark": 0, "xplorer64": 0,
                "gb-diy-mbc3": 0, "gb-diy-mbc5": 0, "gb-hdr-mbc30": 0, "gb-cam-first": 0, "gb-cam-second": 0, "gb-orange-fm": 0, "gb-39sf-mbc5": 0, "gb-cfi": 0,
                "gb-pelican": 0, "gb-megamem": 0, "gb-gameshark": 0, "gb-memory": 0, "gb-memory-map": 0, "gb-smart": 0,
-               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0,
+               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0, "pce-flash": 0,
                "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}   # CPS3: a leitura de volta usa a mesma parte no `mapper`
 CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a29040b": "A29040B (mapper 0)",
               "snes-lorom": "SNES flash CFI (fiação LoROM)", "snes-hirom": "SNES flash CFI (fiação HiROM)",
@@ -55,6 +56,7 @@ CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a2904
               "bsx-pack": "Memory Pack do Satellaview BS-X (flash de 8 Mbit, 1 MB)", "sfm-flash": "SF Memory Cassette: flash inteira (duas MX29F1601, 4 MB)",
               "sfm-map": "SF Memory Cassette: mapeamento (512 bytes)",
               "acan-flash": "Super A'can flash repro (29LV de 512 KB, 1 MB ou 2 MB, identificada pelo ID)",
+              "pce-flash": "PC Engine flash de HuCard repro (SST39SF010A/020A/040, MX29F040/080, identificada pelo ID)",
               "cps3-bios": "CPS3: BIOS do cartucho (MBM29F400TC/BC, AM29F400 ou flash de 1 MB da lista do OSCR)",
               "cps3-simm128": "CPS3: SIMM de 32/128 Mbit (MBM29F016A, 2x8 bits)", "cps3-simm64": "CPS3: SIMM de 64 Mbit (MBM29F016A, 4x8 bits)",
               "snes-lorom-p0": "SNES flash de 8 bits, LoROM (P0)", "snes-hirom-p0": "SNES flash de 8 bits, HiROM (P0)",
@@ -244,6 +246,21 @@ def split_acan(data: bytes) -> RomImage:
         raise ImageError("acan_size")
     if len(data) > ACAN_MAX_BYTES:
         raise ImageError("acan_too_big", kb=len(data) // 1024)
+    return RomImage(data, len(data) // 1024, 0, None)
+
+
+PCE_STEP = 8192                      # PC Engine (D305): um banco do HuCard; arquivo com o cabeçalho de 512 bytes das copiadoras não passa
+PCE_MAX_BYTES = 1024 * 1024          # o maior chip da lista do OSCR (MX29F080)
+PCE_READ_KB = 1024                   # a conferência lê com o tamanho forçado e compara o começo: a detecção por espelhamento pode dar menos que o arquivo
+
+
+def split_pce(data: bytes) -> RomImage:
+    """ROM do PC Engine para o HuCard repro (o firmware identifica a flash pelo ID, recusa ROM maior que ela e apaga o chip inteiro). Múltiplo de
+    8 KB, até 1 MB (firmware/oscr/include/dumper/PceCore.h, `writeSizeOk`). Levanta ImageError."""
+    if len(data) == 0 or len(data) % PCE_STEP:
+        raise ImageError("pce_size")
+    if len(data) > PCE_MAX_BYTES:
+        raise ImageError("pce_too_big", kb=len(data) // 1024)
     return RomImage(data, len(data) // 1024, 0, None)
 
 
@@ -478,10 +495,10 @@ def verify_written(client, system: int, chip: str, img: RomImage, progress=None)
     if chip in N64_ACCESSORY_CHIPS:
         res = client.dump_rom(system, 0, progress, n64_backup_code(chip), 0, 0)
     else:
-        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else img.prg_kb, img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
+        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else PCE_READ_KB if chip == "pce-flash" else img.prg_kb, img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
     data = res.data[16:] if res.data[:4] == b"NES\x1a" else res.data      # o firmware acrescenta um cabeçalho iNES sintético
     exp = img.rom if img.rom is not None else img.body
-    if n64 or chip in CPS3_CHIPS:                        # CPS3: a leitura traz o chip inteiro; o arquivo pode ser menor
+    if n64 or chip in CPS3_CHIPS or chip == "pce-flash":  # CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB; o arquivo pode ser menor
         data = data[:len(exp)]
     diff = None
     if data != exp:

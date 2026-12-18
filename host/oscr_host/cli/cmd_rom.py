@@ -34,7 +34,7 @@ def begin_timeout_for(system: str, chip: str) -> float:
         return N64_BEGIN_TIMEOUT
     if system == "cps3":
         return CPS3_BEGIN_TIMEOUT
-    if system in ("md", "gba", "supercan"):
+    if system in ("md", "gba", "supercan", "pce"):
         return FLASH_BEGIN_TIMEOUT
     if chip in RI.SNES_ACCESSORY_CHIPS:
         return SNES_ACC_BEGIN_TIMEOUT
@@ -43,7 +43,7 @@ def begin_timeout_for(system: str, chip: str) -> float:
 
 def cmd_rom_write(args) -> int:
     """Grava uma ROM em cartucho de flash (WRITE_ROM). Apaga o chip: sempre confirma."""
-    if args.system not in ("nes", "famicom", "snes", "md", "gba", "gb", "n64", "supercan", "cps3", "mock"):
+    if args.system not in ("nes", "famicom", "snes", "md", "gba", "gb", "n64", "supercan", "cps3", "pce", "mock"):
         raise CliError("usage", tr("rom.usage.system"), EXIT_USAGE)
     filled_from = None
     fill_kb = getattr(args, "fill_kb", None)
@@ -80,6 +80,11 @@ def cmd_rom_write(args) -> int:
                 raise CliError("usage", tr("rom.usage.not_acan", chip=chip), EXIT_USAGE)
             chip = "acan-flash"
             img = RI.split_acan(data)
+        elif args.system == "pce" or (args.system == "mock" and chip == "pce-flash"):          # D305
+            if chip not in (None, "pce-flash"):
+                raise CliError("usage", tr("rom.usage.not_pce", chip=chip), EXIT_USAGE)
+            chip = "pce-flash"
+            img = RI.split_pce(data)
         elif args.system == "cps3" or (args.system == "mock" and chip in RI.CPS3_CHIPS):     # D280: a parte é obrigatória
             if chip not in RI.CPS3_CHIPS:
                 raise CliError("usage", tr("rom.usage.cps3_chip", chips=", ".join(RI.CPS3_CHIPS)), EXIT_USAGE)
@@ -93,7 +98,7 @@ def cmd_rom_write(args) -> int:
             if chip not in RI.GB_CHIPS:
                 raise CliError("usage", tr("rom.usage.gb_chip", chips=", ".join(RI.GB_CHIPS)), EXIT_USAGE)
             img = RI.split_gb(data, chip)
-        elif snes_chip or snes_acc or chip in ("md-flash", "gba-flash", "n64-flash", "acan-flash") or chip in RI.N64_ACCESSORY_CHIPS or chip in RI.GB_CHIPS or chip in RI.CPS3_CHIPS:
+        elif snes_chip or snes_acc or chip in ("md-flash", "gba-flash", "n64-flash", "acan-flash", "pce-flash") or chip in RI.N64_ACCESSORY_CHIPS or chip in RI.GB_CHIPS or chip in RI.CPS3_CHIPS:
             raise CliError("usage", tr("rom.usage.chip_other_system", chip=chip), EXIT_USAGE)
         else:
             img = RI.split_image(data, chip or "nesmaker")
@@ -113,7 +118,7 @@ def cmd_rom_write(args) -> int:
         print(tr("rom.mapper_warn", file=img.mapper, chip=chip, chipmapper=RI.CHIP_MAPPER[chip]), file=sys.stderr)
     if img.flash_kb:
         what = tr("rom.what_flash", label=RI.CHIP_LABEL[chip], prg=img.prg_kb, flash=img.flash_kb, layout=_layout_name(img), n=len(img.body))
-    elif chip in ("md-flash", "gba-flash", "n64-flash", "acan-flash") or chip in RI.N64_ACCESSORY_CHIPS or chip in RI.GB_CHIPS or chip in RI.SNES_ACCESSORY_CHIPS or chip in RI.CPS3_CHIPS:
+    elif chip in ("md-flash", "gba-flash", "n64-flash", "acan-flash", "pce-flash") or chip in RI.N64_ACCESSORY_CHIPS or chip in RI.GB_CHIPS or chip in RI.SNES_ACCESSORY_CHIPS or chip in RI.CPS3_CHIPS:
         what = tr("rom.what_block" if img.block else "rom.what_plain", label=RI.CHIP_LABEL[chip], n=len(img.body), block=img.block)
     else:
         what = tr("rom.what_prgchr", label=RI.CHIP_LABEL[chip], prg=img.prg_kb, chr=img.chr_kb, n=len(img.body))

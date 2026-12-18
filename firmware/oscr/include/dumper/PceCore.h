@@ -18,6 +18,7 @@ namespace oscr { namespace pce
   /// `mode` do núcleo (enum `Mode` de PCEngine.cpp): HuCard inverte a ordem dos bits do dado, TurboChip lê como vem ("HuCard Not Swapped" no menu).
   constexpr uint8_t kModeHuCard = 0;
   constexpr uint8_t kModeTurboChip = 1;
+  constexpr uint8_t kModeFlash = 2;        ///< HuCard repro com flash (D305): a mesma ordem de bits do HuCard
   constexpr uint16_t kForcedKb = 1024;     ///< FORCED_SIZE do núcleo: o único tamanho que o menu do OSCR força
   constexpr uint8_t kBankCount = 4;        ///< Tennokoe Bank: 4 bancos de 2 KB (o menu vai do banco 1 ao 4)
   constexpr uint16_t kBankKb = 2;
@@ -27,6 +28,9 @@ namespace oscr { namespace pce
 
   /// ROM: 0 = o núcleo detecta pelo espelhamento (`detect_rom_size`), 1024 = forçado.
   inline bool romKbValid(uint16_t kb) { return kb == 0 || kb == kForcedKb; }
+
+  /// WRITE_ROM nos HuCards repro (D305): múltiplo de 8 KB (um banco; um arquivo com cabeçalho de 512 bytes não passa) até 1 MB, o maior chip do OSCR.
+  inline bool writeSizeOk(uint32_t bytes) { return bytes && bytes % 8192UL == 0 && bytes <= 1048576UL; }
 
   /// Save (Tennokoe Bank): o `mapper` é o banco (0 a 3) e o `prg_kb` é 0 ou 2.
   inline bool bankValid(uint16_t bank, uint16_t kb) { return bank < kBankCount && (kb == 0 || kb == kBankKb); }

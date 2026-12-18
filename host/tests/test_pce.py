@@ -6,9 +6,14 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+import types
+
+import pytest
 
 from oscr_host import protocol as P
-from oscr_host.cli import cmd_info
+from oscr_host import romimage as RI
+from oscr_host.cli import cmd_info, main
+from oscr_host.cli.cmd_rom import FLASH_BEGIN_TIMEOUT, begin_timeout_for
 from oscr_host.cli.parser import build_parser
 from oscr_host.planned import NEEDS_3V3, PLANNED
 
@@ -73,3 +78,55 @@ def test_regras_iguais_as_do_nucleo():
 def test_base_pce_embutida():
     recs = json.loads((ROOT / "database/oscr/json/pce.json").read_text())["records"]
     assert len(recs) > 400
+
+
+def test_split_pce():
+    """HuCard repro (D305): múltiplo de 8 KB até 1 MB, as regras de `writeSizeOk` em PceCore.h."""
+    img = RI.split_pce(bytes(384 * 1024))
+    assert (img.prg_kb, img.chr_kb, len(img.body)) == (384, 0, 384 * 1024) and RI.chip_code("pce-flash", img) == 1
+    for n in (0, 512, 256 * 1024 + 512, 1024 * 1024 + 8192):
+        with pytest.raises(RI.ImageError):
+            RI.split_pce(bytes(n))
+    h = PCE_H.read_text()
+    assert "bytes % 8192UL == 0 && bytes <= 1048576UL" in h and (RI.PCE_STEP, RI.PCE_MAX_BYTES) == (8192, 1048576)
+
+
+def test_rom_write_simulado(tmp_path, capsys):
+    f = tmp_path / "jogo.pce"
+    f.write_bytes(bytes(range(256)) * 1024)
+    assert main(["--simulate", "--json", "rom-write", "-s", "mock", "-i", str(f), "--chip", "pce-flash", "--yes"]) == 0
+    o = json.loads(capsys.readouterr().out)
+    assert o["ok"] and o["chip"] == "pce-flash" and (o["prg_kb"], o["bytes"]) == (256, 262144)
+    assert main(["--simulate", "--json", "rom-write", "-s", "pce", "-i", str(f), "--chip", "acan-flash", "--yes"]) == 64
+    capsys.readouterr()
+    assert begin_timeout_for("pce", "pce-flash") == FLASH_BEGIN_TIMEOUT
+
+
+def test_conferencia_le_1_mb_e_compara_o_comeco():
+    """A detecção pelo espelhamento pode dar menos que o arquivo gravado: a leitura de volta é sempre a de 1024 KB forçados."""
+    rom = bytes(range(256)) * 1024
+
+    class Cliente:
+        def dump_rom(self, system, flags, progress, mapper, prg, chr_):
+            assert (mapper, prg, chr_) == (0, 1024, 0)
+            return types.SimpleNamespace(data=self.lido)
+
+    c = Cliente()
+    c.lido = rom * 4
+    v = RI.verify_written(c, 40, "pce-flash", RI.split_pce(rom))
+    assert v.ok and v.read_bytes == len(rom)
+    c.lido = rom[:1000] + b"\xff" + rom[1001:] + rom * 3
+    v = RI.verify_written(c, 40, "pce-flash", RI.split_pce(rom))
+    assert not v.ok and v.first_diff == 1000
+
+
+def test_flash_do_nucleo_com_espera_limitada():
+    """O `flash` do OSCR repartido no fork: identificar e apagar antes do primeiro ACK; nenhuma espera sem limite no build do dumper."""
+    core = CORE.read_text()
+    corpo = core[core.index("bool flash_wait_status(uint8_t expected, uint32_t ms)"):]
+    assert "millis() - t0 > ms" in corpo
+    for trecho in ("uint32_t flash_identify()", "bool flash_erase()", "flash_wait_status(0xFF, kFlashEraseMs)", "flash_wait_status(b, kFlashProgramMs)"):
+        assert trecho in corpo
+    d = (ROOT / "firmware/oscr/src/dumper/Dumper.cpp").read_text()
+    prep = d[d.index("uint16_t pceFlashPrepare("):d.index("void pceRead(")]
+    assert prep.index("flash_identify()") < prep.index("size > chip") < prep.index("flash_erase()")

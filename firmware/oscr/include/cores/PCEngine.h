@@ -47,7 +47,16 @@ namespace OSCR::Cores::PCEngine
   void setMode(uint8_t m);   // fork oscr_minimal (D267): 0 HuCard, 1 TurboChip, 2 Flash (enum `Mode` de PCEngine.cpp)
 #endif
   void flash_mode();
+#if OSCR_DUMPER
+  // fork oscr_minimal (D305): esperas com limite; a identificação e o apagamento rodam antes do primeiro ACK do WRITE_ROM
+  constexpr uint32_t const kFlashEraseMs = 120000UL;   ///< apagar o chip inteiro (o mesmo limite do Super A'can, D277)
+  constexpr uint32_t const kFlashProgramMs = 50;       ///< programar um byte (idem)
+  uint32_t flash_identify();                           ///< bytes do chip achado pelo ID, 0 = fora da lista do OSCR
+  bool flash_erase();
+  bool flash_wait_status(uint8_t expected, uint32_t ms);
+#else
   void flash_wait_status(uint8_t expected);
+#endif
   void flash();
   void set_cs_rd_low();
 } /* namespace OSCR::Cores::PCEngine */

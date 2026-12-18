@@ -1417,6 +1417,17 @@ namespace OSCR::Dumper
       PE::cartOff();
       return st;
     }
+    /// HuCard repro (D305): o começo do `flash` do OSCR (ID do chip e apagamento), antes do primeiro ACK do WRITE_ROM. ROM maior que o chip: E_ARGUMENTO, sem apagar.
+    uint16_t pceFlashPrepare(uint32_t size)
+    {
+      PE::setMode(oscr::pce::kModeFlash);
+      PE::cartOn();
+      PE::pin_read_write();
+      uint32_t chip = PE::flash_identify();
+      uint16_t rc = chip == 0 ? oscr::E_FLASH : size > chip ? oscr::E_ARGUMENTO : PE::flash_erase() ? 0 : oscr::E_FLASH;
+      PE::cartOff();
+      return rc;
+    }
     void pceRead(uint8_t mode, uint16_t kb)
     {
       PE::setMode(mode);
@@ -2983,6 +2994,12 @@ namespace OSCR::Dumper
           rc = oscr::E_FLASH;
           ran = runCore([&rc, size] { rc = acanFlashPrepare(size); });
         }
+        else if (system == oscr::SYS_PCE)
+        {
+          if (!oscr::pce::writeSizeOk(size)) { err = oscr::E_ARGUMENTO; return false; }
+          rc = oscr::E_FLASH;
+          ran = runCore([&rc, size] { rc = pceFlashPrepare(size); });
+        }
         else if (system == oscr::SYS_FLASH)
         {
           uint16_t code = optMapper;
@@ -3083,6 +3100,19 @@ namespace OSCR::Dumper
           activeSource = &countingSource;
           OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
           ran = runCore([&rc] { SA::flashCart(); rc = 0; });             // liga e desliga o cartucho; espera com limite (palavra que não grava: erro)
+          activeSource = nullptr;
+          if (!ran) rc = oscr::E_FLASH;
+          else if (countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
+        }
+        else if (system == oscr::SYS_PCE)
+        {
+          // O `flash` do OSCR lê o "arquivo" (sharedFile) e usa o `fileSize` sem acertá-lo; o `rom_prepare` já identificou e apagou (D305).
+          uint32_t n = romWriteSize;
+          countingSource.inner = &in; countingSource.bytes = 0;
+          activeSource = &countingSource;
+          OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
+          OSCR::Cores::fileSize = n;
+          ran = runCore([&rc] { PE::setMode(oscr::pce::kModeFlash); PE::cartOn(); PE::pin_read_write(); PE::flash(); rc = 0; });   // desliga o cartucho no fim
           activeSource = nullptr;
           if (!ran) rc = oscr::E_FLASH;
           else if (countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
