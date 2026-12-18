@@ -31,13 +31,14 @@ CHIPS = {"nesmaker": 1, "a29040b": 2, "snes-lorom": 1, "snes-hirom": 2, "md-flas
          "gb-memory": 12, "gb-memory-map": 13, "gb-smart": 14,                            # módulos da Nintendo (F-17, D189)
          "bsx-pack": 0x2001, "sfm-flash": 0x2002, "sfm-map": 0x2003,                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
          "acan-flash": 1,
+         "ww-os": 1,                                                                      # WonderSwan (D306): sistema operacional do WonderWitch
          "pce-flash": 1,                                                                  # PC Engine (D305): HuCard repro; o firmware identifica a flash pelo ID
          "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}                             # Capcom CPS3 (D280): a parte (o item do menu do OSCR); o firmware identifica o chip pelo ID                                                                 # Super A'can (D277): o firmware identifica a flash pelo ID                      # SNES: Memory Pack do BS-X e SF Memory Cassette (F-11, D190); o campo inteiro, sem (disposição << 8)
 CHIP_MAPPER = {"nesmaker": 30, "a29040b": 0, "snes-lorom": 0, "snes-hirom": 0, "md-flash": 0,
                "snes-lorom-p0": 0, "snes-hirom-p0": 0, "snes-exlorom-p1": 0, "snes-exhirom-p1": 0, "gba-flash": 0, "n64-flash": 0, "gameshark": 0, "xplorer64": 0,
                "gb-diy-mbc3": 0, "gb-diy-mbc5": 0, "gb-hdr-mbc30": 0, "gb-cam-first": 0, "gb-cam-second": 0, "gb-orange-fm": 0, "gb-39sf-mbc5": 0, "gb-cfi": 0,
                "gb-pelican": 0, "gb-megamem": 0, "gb-gameshark": 0, "gb-memory": 0, "gb-memory-map": 0, "gb-smart": 0,
-               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0, "pce-flash": 0,
+               "bsx-pack": 0, "sfm-flash": 0, "sfm-map": 0, "acan-flash": 0, "pce-flash": 0, "ww-os": 0,
                "cps3-bios": 0, "cps3-simm128": 1, "cps3-simm64": 2}   # CPS3: a leitura de volta usa a mesma parte no `mapper`
 CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a29040b": "A29040B (mapper 0)",
               "snes-lorom": "SNES flash CFI (fiação LoROM)", "snes-hirom": "SNES flash CFI (fiação HiROM)",
@@ -56,6 +57,7 @@ CHIP_LABEL = {"nesmaker": "NES Maker (SST 39SF010A/020A/040, mapper 30)", "a2904
               "bsx-pack": "Memory Pack do Satellaview BS-X (flash de 8 Mbit, 1 MB)", "sfm-flash": "SF Memory Cassette: flash inteira (duas MX29F1601, 4 MB)",
               "sfm-map": "SF Memory Cassette: mapeamento (512 bytes)",
               "acan-flash": "Super A'can flash repro (29LV de 512 KB, 1 MB ou 2 MB, identificada pelo ID)",
+              "ww-os": "WonderWitch: sistema operacional (arquivo .fbin, até 65520 bytes)",
               "pce-flash": "PC Engine flash de HuCard repro (SST39SF010A/020A/040, MX29F040/080, identificada pelo ID)",
               "cps3-bios": "CPS3: BIOS do cartucho (MBM29F400TC/BC, AM29F400 ou flash de 1 MB da lista do OSCR)",
               "cps3-simm128": "CPS3: SIMM de 32/128 Mbit (MBM29F016A, 2x8 bits)", "cps3-simm64": "CPS3: SIMM de 64 Mbit (MBM29F016A, 4x8 bits)",
@@ -264,6 +266,49 @@ def split_pce(data: bytes) -> RomImage:
     return RomImage(data, len(data) // 1024, 0, None)
 
 
+WW_BANK = 65536                      # o sistema do WonderWitch ocupa o penúltimo banco de 64 KB; a BIOS, o último
+WW_MAX_BYTES = WW_BANK - 16          # os 16 últimos bytes do banco são o código de partida
+WW_READ_KB = 128                     # DUMP_ROM dos dois últimos bancos: backup e conferência
+WW_LAUNCH = bytes((0xEA, 0x00, 0x00, 0x00, 0xE0, 0x00))      # `wwLaunchCode` do núcleo; depois vem o número de blocos de 128 bytes
+
+
+def ww_decode(data: bytes) -> bytes:
+    """O que o `writeWitchOS` do OSCR grava: em cada bloco de 128 bytes, byte XOR o byte codificado anterior ($FF no primeiro)."""
+    out = bytearray()
+    for i in range(0, len(data), 128):
+        b = data[i:i + 128]
+        out += bytes(x ^ k for x, k in zip(b, b"\xff" + b))
+    return bytes(out)
+
+
+def ww_encode(data: bytes) -> bytes:
+    """O inverso de `ww_decode`: do conteúdo da flash para o formato .fbin."""
+    out = bytearray()
+    for i in range(0, len(data), 128):
+        key = 0xFF
+        for x in data[i:i + 128]:
+            key ^= x
+            out.append(key)
+    return bytes(out)
+
+
+def split_ww(data: bytes) -> RomImage:
+    """Sistema do WonderWitch: o arquivo .fbin (par, de 128 a 65520 bytes; `witchSizeOk` em WsCore.h), ou um dump do cartucho (múltiplo de 64 KB,
+    a partir de 128 KB), como o backup que o rom-write guarda: daí sai o sistema, recodificado. `rom` é o banco inteiro que a conferência espera."""
+    if len(data) >= 2 * WW_BANK and len(data) % WW_BANK == 0:
+        bank = data[-2 * WW_BANK:-WW_BANK]
+        n = int.from_bytes(bank[WW_MAX_BYTES + 6:WW_MAX_BYTES + 8], "little") * 128
+        if bank[WW_MAX_BYTES:WW_MAX_BYTES + 6] != WW_LAUNCH or not 0 < n <= WW_MAX_BYTES:
+            raise ImageError("ww_no_os")
+        data = ww_encode(bank[:n])
+    if len(data) > WW_MAX_BYTES:
+        raise ImageError("ww_too_big", n=len(data))
+    if len(data) < 128 or len(data) % 2:
+        raise ImageError("ww_size")
+    bank = ww_decode(data).ljust(WW_MAX_BYTES, b"\xff") + WW_LAUNCH + (len(data) // 128).to_bytes(2, "little") + b"\xff" * 8
+    return RomImage(data, -(-len(data) // 1024), 0, None, rom=bank)
+
+
 CPS3_CHIPS = ("cps3-bios", "cps3-simm128", "cps3-simm64")
 CPS3_MAX_BYTES = 16 * 1024 * 1024    # SIMM de 128 Mbit
 
@@ -341,6 +386,8 @@ def backup_params(chip: str) -> tuple:
     """Campos (mapper, prg_kb, chr_kb) do DUMP_ROM que leem a flash do acessório, para o backup e a conferência."""
     if chip in SNES_ACCESSORY_CHIPS:
         return 0, 0, SNES_ACCESSORY_CHIPS[chip]
+    if chip == "ww-os":                                  # os dois últimos bancos: o sistema e a BIOS
+        return 0, WW_READ_KB, 0
     return backup_code(chip), 0, 0
 
 
@@ -351,7 +398,7 @@ def backup_code(chip: str) -> int:
     return GB_ACCESSORY_CHIPS[chip] if chip in GB_ACCESSORY_CHIPS else n64_backup_code(chip)
 
 
-BACKUP_CHIPS = N64_ACCESSORY_CHIPS + tuple(GB_ACCESSORY_CHIPS) + tuple(SNES_ACCESSORY_CHIPS) + CPS3_CHIPS   # CPS3: a BIOS e os SIMMs só têm esta cópia      # acessórios sem outra cópia: o backup é lido antes de apagar
+BACKUP_CHIPS = N64_ACCESSORY_CHIPS + tuple(GB_ACCESSORY_CHIPS) + tuple(SNES_ACCESSORY_CHIPS) + CPS3_CHIPS + ("ww-os",)   # CPS3: a BIOS e os SIMMs só têm esta cópia      # acessórios sem outra cópia: o backup é lido antes de apagar
 
 
 def split_gameshark(data: bytes) -> RomImage:
@@ -495,10 +542,10 @@ def verify_written(client, system: int, chip: str, img: RomImage, progress=None)
     if chip in N64_ACCESSORY_CHIPS:
         res = client.dump_rom(system, 0, progress, n64_backup_code(chip), 0, 0)
     else:
-        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else PCE_READ_KB if chip == "pce-flash" else img.prg_kb, img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
+        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else {"pce-flash": PCE_READ_KB, "ww-os": WW_READ_KB}.get(chip, img.prg_kb), img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
     data = res.data[16:] if res.data[:4] == b"NES\x1a" else res.data      # o firmware acrescenta um cabeçalho iNES sintético
     exp = img.rom if img.rom is not None else img.body
-    if n64 or chip in CPS3_CHIPS or chip == "pce-flash":  # CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB; o arquivo pode ser menor
+    if n64 or chip in CPS3_CHIPS or chip in ("pce-flash", "ww-os"):  # CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB; WonderWitch: o sistema e a BIOS
         data = data[:len(exp)]
     diff = None
     if data != exp:

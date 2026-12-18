@@ -57,8 +57,17 @@ namespace OSCR::Cores::WonderSwan
 
   void writeWitchOS();
 
-  void fastProgramWitchFlash(uint32_t addr, uint16_t data);
-  void eraseWitchFlashSector(uint32_t sector_addr);
+#if OSCR_DUMPER
+  // fork oscr_minimal (D306): esperas com limite, com o resultado; o apagamento roda antes do primeiro ACK do WRITE_ROM
+# define WITCH_WAIT_RESULT bool
+  constexpr uint32_t const kWitchEraseMs = 30000UL;    ///< apagar um setor (até 4, 120 s ao todo)
+  constexpr uint32_t const kWitchProgramMs = 50;       ///< programar uma palavra
+  bool eraseWitchOS();                                 ///< falso: setor protegido ou que não apagou
+#else
+# define WITCH_WAIT_RESULT void
+#endif
+  WITCH_WAIT_RESULT fastProgramWitchFlash(uint32_t addr, uint16_t data);
+  WITCH_WAIT_RESULT eraseWitchFlashSector(uint32_t sector_addr);
   uint8_t readBytePort(uint8_t port);
   uint8_t readByte(uint32_t addr);
   uint16_t readWord(uint32_t addr);

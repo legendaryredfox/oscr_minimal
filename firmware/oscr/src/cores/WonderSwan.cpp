@@ -933,15 +933,51 @@ namespace OSCR::Cores::WonderSwan
 
     writeProtected = (readWord(0xE0004) || readWord(0xE4004) || readWord(0xEC004) || readWord(0xEE004));
 
+# if OSCR_DUMPER   // fork oscr_minimal (D306): sai da leitura de ID, como o `getCartInfo`; o próximo `cartOn` lê o cabeçalho
+    writeWord(0x80000, 0xF0F0);
+# endif /* OSCR_DUMPER */
+
     cartOff();
 
     return !writeProtected;
   }
 
+# if OSCR_DUMPER
+  // fork oscr_minimal (D306): o começo do `writeWitchOS` (proteção e apagamento dos quatro setores) separado, para rodar antes do primeiro ACK do
+  // WRITE_ROM; as esperas têm limite (o upstream esperava para sempre).
+  bool eraseWitchOS()
+  {
+    if (!canWriteWitchOS()) return false;
+
+    cartOn();
+
+    bool ok = eraseWitchFlashSector(0xE0000) && eraseWitchFlashSector(0xE4000) && eraseWitchFlashSector(0xEC000) && eraseWitchFlashSector(0xEE000);
+
+    writeWord(0x80000, 0xF0F0);
+    cartOff();
+
+    return ok;
+  }
+
+  // Fim do `writeWitchOS` quando uma palavra não grava ou o arquivo acaba antes: sai do modo rápido e devolve erro.
+  static void abortWitchOS()
+  {
+    writeWord(0xE0000, 0x9090);
+    writeWord(0xE0000, 0xF0F0);
+    writeWord(0x80000, 0xF0F0);
+
+    cartOff();
+
+    OSCR::Storage::Shared::close();
+    OSCR::UI::error(FS(OSCR::Strings::Common::FAIL));
+  }
+# endif /* OSCR_DUMPER */
+
   void writeWitchOS()
   {
     uint32_t fbin_length;
 
+# if !OSCR_DUMPER
     if (!canWriteWitchOS())
     {
       printHeader();
@@ -950,6 +986,7 @@ namespace OSCR::Cores::WonderSwan
     }
 
     OSCR::selectFile(FS(OSCR::Strings::MenuOptions::SelectFile), O_RDONLY);
+# endif /* !OSCR_DUMPER */
 
     fbin_length = OSCR::Storage::Shared::getSize();
 
@@ -958,10 +995,12 @@ namespace OSCR::Cores::WonderSwan
 
     cartOn();
 
+# if !OSCR_DUMPER
     eraseWitchFlashSector(0xE0000);
     eraseWitchFlashSector(0xE4000);
     eraseWitchFlashSector(0xEC000);
     eraseWitchFlashSector(0xEE000);
+# endif /* !OSCR_DUMPER */
 
     printHeader();
     OSCR::UI::printLineSync(FS(OSCR::Strings::Status::Writing));
@@ -985,6 +1024,14 @@ namespace OSCR::Cores::WonderSwan
       uint8_t key = 0xFF;
       uint16_t bytesRead = OSCR::Storage::Shared::readBuffer(128);
 
+# if OSCR_DUMPER
+      if (bytesRead < 128 && bytesRead != fbin_length - i)   // o fluxo acabou antes: não grava o código de partida de um sistema incompleto
+      {
+        abortWitchOS();
+        return;
+      }
+# endif /* OSCR_DUMPER */
+
       for (uint16_t j = 0; j < bytesRead; j += 2)
       {
         // for each decoded[n] = encoded[n] ^ key
@@ -994,7 +1041,15 @@ namespace OSCR::Cores::WonderSwan
 
         key = OSCR::Storage::Shared::buffer[j + 1];
 
+# if OSCR_DUMPER
+        if (!fastProgramWitchFlash(0xE0000 + i + j, pd))
+        {
+          abortWitchOS();
+          return;
+        }
+# else
         fastProgramWitchFlash(0xE0000 + i + j, pd);
+# endif /* OSCR_DUMPER */
       }
     }
 
@@ -1004,7 +1059,15 @@ namespace OSCR::Cores::WonderSwan
 
     for (uint8_t i = 0; i < 8; i += 2)
     {
+# if OSCR_DUMPER
+      if (!fastProgramWitchFlash(0xEFFF0 + i, *((uint16_t *)(OSCR::Storage::Shared::buffer + i))))
+      {
+        abortWitchOS();
+        return;
+      }
+# else
       fastProgramWitchFlash(0xEFFF0 + i, *((uint16_t *)(OSCR::Storage::Shared::buffer + i)));
+# endif /* OSCR_DUMPER */
     }
 
     // leave fast program mode
@@ -1019,7 +1082,7 @@ namespace OSCR::Cores::WonderSwan
     OSCR::Storage::Shared::close();
   }
 
-  void fastProgramWitchFlash(uint32_t addr, uint16_t data)
+  WITCH_WAIT_RESULT fastProgramWitchFlash(uint32_t addr, uint16_t data)
   {
     //dataOut();
 
@@ -1027,10 +1090,21 @@ namespace OSCR::Cores::WonderSwan
     writeWord(addr, data);
 
     //dataIn();
+# if OSCR_DUMPER
+    uint32_t t0 = millis();
+
+    while (readWord(addr) != data)
+    {
+      if (millis() - t0 > kWitchProgramMs) return false;
+    }
+
+    return true;
+# else
     while (readWord(addr) != data);
+# endif /* OSCR_DUMPER */
   }
 
-  void eraseWitchFlashSector(uint32_t sector_addr)
+  WITCH_WAIT_RESULT eraseWitchFlashSector(uint32_t sector_addr)
   {
     //dataOut();
 
@@ -1043,7 +1117,18 @@ namespace OSCR::Cores::WonderSwan
 
     //dataIn();
 
+# if OSCR_DUMPER
+    uint32_t t0 = millis();
+
+    while ((readWord(sector_addr) & 0x0080) == 0x0000)
+    {
+      if (millis() - t0 > kWitchEraseMs) return false;
+    }
+
+    return true;
+# else
     while ((readWord(sector_addr) & 0x0080) == 0x0000);
+# endif /* OSCR_DUMPER */
   }
 
   void writeBytePort(uint8_t port, uint8_t data)

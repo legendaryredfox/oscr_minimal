@@ -51,6 +51,11 @@ namespace oscr { namespace ws
   /// Tamanho forçado pelo PC (`prg_kb`): 0 = o cabeçalho diz; senão múltiplo de 64 KB, de 64 KB a 16 MB (o laço de bancos do `readROM`).
   inline bool romKbValid(uint16_t kb) { return kb == 0 || (kb % kBankKb == 0 && kb <= kMaxKb); }
 
+  constexpr uint32_t kWitchMaxBytes = 65520;  ///< sistema do WonderWitch: o banco $FE menos os 16 bytes do código de partida
+
+  /// WRITE_ROM do WonderWitch (D306): arquivo .fbin de tamanho par. Maior que 65520 bytes é recusado (o OSCR cortava e gravava um sistema incompleto).
+  inline bool witchSizeOk(uint32_t bytes) { return bytes >= 128 && bytes % 2 == 0 && bytes <= kWitchMaxBytes; }
+
   /// Bytes do arquivo de ROM: o tamanho forçado ou o do cabeçalho (0 = nenhum dos dois: o PC tem que dizer).
   inline uint32_t romBytes(uint16_t forcedKb, uint32_t headerBytes)
   {

@@ -20,6 +20,8 @@ int main() {
   CHECK(!romKbValid(32) && !romKbValid(100) && !romKbValid(16448) && !romKbValid(32768));
   CHECK(romBytes(0, 1048576UL) == 1048576UL && romBytes(512, 1048576UL) == 524288UL && romBytes(0, 0) == 0 && romBytes(100, 0) == 0);
   CHECK((16384UL * 1024UL) >> 16 == 256);       // o laço do núcleo começa no banco 256 - n: o maior tamanho começa no banco 0
+  CHECK(witchSizeOk(128) && witchSizeOk(65520UL) && witchSizeOk(40962UL));
+  CHECK(!witchSizeOk(0) && !witchSizeOk(126) && !witchSizeOk(129) && !witchSizeOk(65522UL) && !witchSizeOk(65536UL));
   printf("%d verificacoes do WonderSwan, %d falhas\n", g_n, g_fail);
   return g_fail ? 1 : 0;
 }

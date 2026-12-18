@@ -1559,7 +1559,7 @@ Pinos fixos do conector: VDD (3,3 V do LDO do adaptador, ver acima) no C24 e no 
 - **Dados de 16 bits:** D8 a D15 vão para PA0 a PA7 (pinos 28, 59, 29, 60, 30, 61, 3 e 34 do slot), espalhados pelas duas fileiras; conferir a ordem com o multímetro antes do primeiro cartucho.
 - **Nível de 5 V nos sinais:** o cartucho é de 3,3 V e o Mega conduz 5 V (D140), como no Neo Geo Pocket; medir a corrente do LDO com o cartucho no primeiro teste.
 - **Sem cartucho** o `cartOn` tenta 32 vezes destravar o MMC e ler o cabeçalho e termina em erro: o `DETECT` dá `status` 1 e a leitura `ERRO 0x0003`.
-- **WonderWitch:** o núcleo reconhece o cartucho e o `readROM` confere o checksum só dos dois últimos bancos; a gravação do sistema operacional (`writeWitchOS`) não está ligada.
+- **WonderWitch:** o núcleo reconhece o cartucho e o `readROM` confere o checksum só dos dois últimos bancos; a gravação do sistema operacional é o `rom-write` (D306).
 
 <a id="adaptador-pcw"></a>
 

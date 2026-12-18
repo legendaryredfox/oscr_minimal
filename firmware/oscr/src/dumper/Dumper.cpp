@@ -3000,6 +3000,13 @@ namespace OSCR::Dumper
           rc = oscr::E_FLASH;
           ran = runCore([&rc, size] { rc = pceFlashPrepare(size); });
         }
+        else if (system == oscr::SYS_WS)
+        {
+          // Sistema do WonderWitch (D306): só com o cartucho reconhecido pelo `getCartInfo` (BIOS e ID da MBM29DL400TC); a BIOS não é tocada
+          if (!oscr::ws::witchSizeOk(size)) { err = oscr::E_ARGUMENTO; return false; }
+          rc = oscr::E_CARTUCHO_IO;
+          ran = runCore([&rc] { wsProbe(); rc = oscr::E_FLASH; if (wsWitch && WS::eraseWitchOS()) rc = 0; });
+        }
         else if (system == oscr::SYS_FLASH)
         {
           uint16_t code = optMapper;
@@ -3113,6 +3120,18 @@ namespace OSCR::Dumper
           OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
           OSCR::Cores::fileSize = n;
           ran = runCore([&rc] { PE::setMode(oscr::pce::kModeFlash); PE::cartOn(); PE::pin_read_write(); PE::flash(); rc = 0; });   // desliga o cartucho no fim
+          activeSource = nullptr;
+          if (!ran) rc = oscr::E_FLASH;
+          else if (countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;
+        }
+        else if (system == oscr::SYS_WS)
+        {
+          // O `writeWitchOS` do OSCR lê o "arquivo" (sharedFile) em blocos de 128 bytes e decodifica; o `rom_prepare` já apagou (D306).
+          uint32_t n = romWriteSize;
+          countingSource.inner = &in; countingSource.bytes = 0;
+          activeSource = &countingSource;
+          OSCR::Storage::Shared::sharedFile.open("rom", O_RDONLY);
+          ran = runCore([&rc] { WS::writeWitchOS(); rc = 0; });         // liga e desliga o cartucho
           activeSource = nullptr;
           if (!ran) rc = oscr::E_FLASH;
           else if (countingSource.bytes != n) rc = oscr::E_CARTUCHO_IO;

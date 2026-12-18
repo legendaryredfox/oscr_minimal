@@ -209,10 +209,11 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     val isCps3 = system == CartSystem.CPS3                                                                // D280: BIOS do cartucho e SIMMs, a parte no `mapper`
     val isAcan = system == CartSystem.SUPERCAN                                                             // D277: flash dos repro
     val isPce = system == CartSystem.PCE                                                                   // D305: flash dos HuCards repro
+    val isWs = system == CartSystem.WS                                                                     // D306: sistema do WonderWitch
     val isN64 = system == CartSystem.N64
     val isGb = system == CartSystem.GB
     val isFlash = system == CartSystem.FLASH
-    val canWriteRom = isNes || isSnes || isMd || isGba || isGb || isN64 || isAcan || isCps3 || isPce                                    // gravação de ROM: flash do NES e flash CFI do SNES
+    val canWriteRom = isNes || isSnes || isMd || isGba || isGb || isN64 || isAcan || isCps3 || isPce || isWs                                    // gravação de ROM: flash do NES e flash CFI do SNES
     val chipChoice: FlashChip? = romChip?.takeIf { it in FlashChip.forSystem(system) }     // a escolha vale só para o sistema atual
     val prgN = prgKb.toIntOrNull() ?: 0; val chrN = chrKb.toIntOrNull() ?: 0; val ramN = ramKb.toIntOrNull() ?: 0; val mapN = mapper.toIntOrNull() ?: 0
     val problem: Problem? = when {
@@ -462,6 +463,9 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         RomImageProblem.GB_NEEDS_CHIP -> t(S.RIMG_GB_NEEDS_CHIP)
         RomImageProblem.GBA_BLOCK -> t(S.RIMG_GBA_BLOCK)
         RomImageProblem.GBA_SIZE -> t(S.RIMG_GBA_SIZE)
+        RomImageProblem.WW_SIZE -> t(S.RIMG_WW_SIZE)
+        RomImageProblem.WW_TOO_BIG -> f(S.RIMG_WW_TOO_BIG, e.a)
+        RomImageProblem.WW_NO_OS -> t(S.RIMG_WW_NO_OS)
         RomImageProblem.PCE_SIZE -> t(S.RIMG_PCE_SIZE)
         RomImageProblem.PCE_TOO_BIG -> f(S.RIMG_PCE_TOO_BIG, e.a)
         RomImageProblem.ACAN_SIZE -> t(S.RIMG_ACAN_SIZE)
@@ -819,7 +823,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         if (isSnes && chipChoice == null) { say(t(S.ERR_PREFIX) + ": " + t(S.RIMG_SNES_NEEDS_CHIP)); return }
         val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
         try {
-            val (chip, img) = RomImages.prepare(file.readBytes(), if (isMd) FlashChip.MD_FLASH else if (isGba) FlashChip.GBA_FLASH else if (isAcan) FlashChip.ACAN_FLASH else if (isPce) FlashChip.PCE_FLASH else if (isCps3) FlashChip.forSystem(CartSystem.CPS3).first { it.code == mapN } else if (isN64) (chipChoice ?: FlashChip.N64_FLASH) else chipChoice,
+            val (chip, img) = RomImages.prepare(file.readBytes(), if (isMd) FlashChip.MD_FLASH else if (isGba) FlashChip.GBA_FLASH else if (isAcan) FlashChip.ACAN_FLASH else if (isPce) FlashChip.PCE_FLASH else if (isWs) FlashChip.WW_OS else if (isCps3) FlashChip.forSystem(CartSystem.CPS3).first { it.code == mapN } else if (isN64) (chipChoice ?: FlashChip.N64_FLASH) else chipChoice,
                 if (snesLayout == "1x") snesCapacity.toIntOrNull() else null, snesLayout, flashMb.toIntOrNull(), flashType, sectorKb.toIntOrNull(), bufferBytes.toIntOrNull(), block369.toIntOrNull() ?: 0, if (isNes) nesFill.toIntOrNull() else null)
             if (isMd) scope.launch { romReq = RomWriteRequest(file, chip, img, mdBoardLimitWarning(img.body.size)) }      // a sondagem do chip sai da thread da interface
             else romReq = RomWriteRequest(file, chip, img)
@@ -840,15 +844,15 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             }
             if (req.chip.accessory) {                            // a flash do Gameshark e do Xplorer 64 não tem outra cópia: lê e guarda tudo ANTES de apagar (se falhar, nada foi apagado)
                 stage = S.BACKUP_FLASH
-                val cur = withContext(Dispatchers.IO) { c.dumpRom(system, 0, req.chip.backupCode, 0, req.chip.backupChr, ticker()) }
+                val cur = withContext(Dispatchers.IO) { c.dumpRom(system, 0, req.chip.backupCode, req.chip.backupPrg, req.chip.backupChr, ticker()) }
                 val dir = File(System.getProperty("user.home"), "oscr_backups").also { it.mkdirs() }
                 val bf = File(dir, "${req.chip.key}_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.bin")
                 bf.writeBytes(cur.data)
                 say("${t(S.BACKUP_FLASH)}: $bf — CRC32 ${cur.crcHex}")
                 stage = S.STAGE_WRITING_ROM; progress = 0f
             }
-            val crc = withContext(Dispatchers.IO) { c.writeRom(system, req.image.body, req.chip.code, if (req.image.flashKb > 0) req.image.flashKb else req.image.prgKb, req.image.chrKb, Proto.DEFAULT_BLOCK, ticker(), if (system == CartSystem.N64 || system == CartSystem.MD || system == CartSystem.GBA || system == CartSystem.SUPERCAN || system == CartSystem.CPS3 || system == CartSystem.PCE) 600_000 else if (req.chip.snesAcc) 300_000 else 90_000) }
-            say("${t(S.ROM_WRITTEN)}: ${req.chip.label}, " + (if (req.chip.md || req.chip.gba || req.chip.gb || req.chip.snesAcc || req.chip.acan || req.chip.cps3 || req.chip.pce) "${req.image.body.size} bytes" else if (req.image.flashKb > 0) "ROM ${req.image.prgKb} KB / flash ${req.image.flashKb} KB" else "PRG ${req.image.prgKb} KB, CHR ${req.image.chrKb} KB") + ", CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
+            val crc = withContext(Dispatchers.IO) { c.writeRom(system, req.image.body, req.chip.code, if (req.image.flashKb > 0) req.image.flashKb else req.image.prgKb, req.image.chrKb, Proto.DEFAULT_BLOCK, ticker(), if (system == CartSystem.N64 || system == CartSystem.MD || system == CartSystem.GBA || system == CartSystem.SUPERCAN || system == CartSystem.CPS3 || system == CartSystem.PCE || system == CartSystem.WS) 600_000 else if (req.chip.snesAcc) 300_000 else 90_000) }
+            say("${t(S.ROM_WRITTEN)}: ${req.chip.label}, " + (if (req.chip.md || req.chip.gba || req.chip.gb || req.chip.snesAcc || req.chip.acan || req.chip.cps3 || req.chip.pce || req.chip.ws) "${req.image.body.size} bytes" else if (req.image.flashKb > 0) "ROM ${req.image.prgKb} KB / flash ${req.image.flashKb} KB" else "PRG ${req.image.prgKb} KB, CHR ${req.image.chrKb} KB") + ", CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
             val gbaSkip = (req.chip.gba && (req.image.block != 0 || req.image.body.size > RomImages.GBA_VERIFY_MAX_BYTES)) || req.chip == FlashChip.GB_CAM_SECOND
             if (verifyRom && !gbaSkip) {
                 stage = S.STAGE_VERIFYING_ROM; progress = 0f
@@ -1466,7 +1470,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                 OutlinedButton(enabled = canRun && ramProblem == null, onClick = { actWriteChoose() }, border = dangerBorder, colors = dangerColors) { Text(t(S.WRITE_SAVE)) }
                 OutlinedButton(enabled = canRun && canWriteRom && info?.writeRom == true, onClick = { actRomWriteChoose() }, border = dangerBorder, colors = dangerColors) { Text(t(S.WRITE_ROM)) }
             }
-            if (stub == null && canWriteRom && !isMd && !isGba && !isAcan && !isCps3 && !isPce && !isFlash) LabeledField(t(S.FLASH_CHIP)) {
+            if (stub == null && canWriteRom && !isMd && !isGba && !isAcan && !isCps3 && !isPce && !isWs && !isFlash) LabeledField(t(S.FLASH_CHIP)) {
                 ComboBox(value = chipChoice?.label ?: (if (isSnes || isGb) "—" else t(S.FLASH_CHIP_AUTO)), modifier = Modifier.fillMaxWidth()) { close ->
                     if (isNes || isN64) DropdownMenuItem(text = { Text(t(S.FLASH_CHIP_AUTO)) }, onClick = { close(); romChip = null })
                     FlashChip.forSystem(system).forEach { ch -> DropdownMenuItem(text = { Text(ch.label) }, onClick = { close(); romChip = ch }) }
@@ -1513,7 +1517,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                 }
             }
             if (stub == null && canWriteRom) CheckRow(verifyRom, { verifyRom = it; Prefs.verifyRom = it }, t(S.VERIFY_AFTER))
-            Text(if (stub == null && canWriteRom) (if (info?.writeRom == false && connected) t(S.ROM_NO_FW) else t(if (isSnes) S.ROM_WRITE_HINT_SNES else if (isMd) S.ROM_WRITE_HINT_MD else if (isGba) S.ROM_WRITE_HINT_GBA else if (isAcan) S.ROM_WRITE_HINT_ACAN else if (isPce) S.ROM_WRITE_HINT_PCE else if (isCps3) S.ROM_WRITE_HINT_CPS3 else if (isGb) S.ROM_WRITE_HINT_GB else S.ROM_WRITE_HINT)) else t(S.ROM_ONLY_NES),
+            Text(if (stub == null && canWriteRom) (if (info?.writeRom == false && connected) t(S.ROM_NO_FW) else t(if (isSnes) S.ROM_WRITE_HINT_SNES else if (isMd) S.ROM_WRITE_HINT_MD else if (isGba) S.ROM_WRITE_HINT_GBA else if (isAcan) S.ROM_WRITE_HINT_ACAN else if (isPce) S.ROM_WRITE_HINT_PCE else if (isWs) S.ROM_WRITE_HINT_WW else if (isCps3) S.ROM_WRITE_HINT_CPS3 else if (isGb) S.ROM_WRITE_HINT_GB else S.ROM_WRITE_HINT)) else t(S.ROM_ONLY_NES),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
         }
     }
