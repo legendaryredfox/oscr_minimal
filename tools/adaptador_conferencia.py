@@ -53,9 +53,10 @@ FONTES = ROOT / "adaptadores/fontes.json"
 CACHE = Path.home() / ".cache/oscr_minimal/conferencia"
 VERSAO_CACHE = b"2"                           # muda quando a extração muda
 ANCORA = {"intellivision": "intv"}            # chave da pasta -> âncora do plano, quando diferem
-# fora do alcance da conferência automática (só o slot SNES e numerações regulares): conferidos à mão ou por fazer
+# fora do alcance da conferência automática (só o slot SNES e numerações regulares): conferidos à mão ou por fazer; chave, ou chave/versão
 A_MAO = {"supercan": "slot NES de 72 pinos, conferido à mão na D276",
-         "loopy": "entra nos headers do OSCR HW5, não num slot; pede adaptador novo (D274)",
+         "loopy/v1.0": "entra nos headers do OSCR HW5, não num slot; para as placas daqui há a v1.1 (D274, D304)",
+         "cps3": "slot Mega Drive: tools/check_adaptador_cps3.py --gerbers (D304)",
          "gg": "slots Mega Drive e Master System: tools/check_adaptador_sega.py --gerbers (D302)",
          "sms": "slot Mega Drive: tools/check_adaptador_sega.py --gerbers (D302)"}
 # cartucho de 3,3 V: o VCC do conector não pode estar na rede de 5 V do slot (pinos 27 e 58)
@@ -301,6 +302,9 @@ def pinos_dos_dedos(ds, orient: tuple[str, int]) -> dict[int, int]:
 
 # ---------------------------------------------------------------- conector
 
+VIA_MAX = 0.9                                # mm; pad com furo menor que isto é via, não pino de conector
+
+
 def conector(lig: dict, ds) -> list[list[tuple]]:  # noqa: C901
     """Fileiras do conector: os pads que não são dedos nem vias, agrupados por face e linha. Pad com furo no centro e
     a mesma posição nas duas faces é um só (THT)."""
@@ -318,6 +322,8 @@ def conector(lig: dict, ds) -> list[list[tuple]]:  # noqa: C901
     for eixo in (2, 1):                      # fileiras horizontais (mesmo y) ou verticais (mesmo x)
         porte = defaultdict(list)            # mesma face (ou THT) e mesmo tamanho de pad
         for c, lst in chaves.items():
+            if c[0] == "TH" and max(lst[0][1], lst[0][2]) < VIA_MAX:
+                continue                     # via: uma fileira de vias de costura pode ser maior que a do conector (Loopy v1.1)
             porte[(c[0], round(lst[0][1], 2), round(lst[0][2], 2))].append(c)
         fileiras = []
         for cs in porte.values():
@@ -399,6 +405,12 @@ def numeracoes(fileiras, ligados=frozenset()):
                     for t, r, ns in (("A", rr[0], impar), ("A", rr[1], par), ("B", rr[2], impar), ("B", rr[3], par)):
                         lab |= {c: (t, n) for c, n in zip(r, ns)}
                     yield "A e B em 4 fileiras desencontradas, " + nome, lab
+                if R == 4 and len(set(sent)) == 1 and [len(r) for r in rr] == [23, 22, 23, 22]:
+                    # Casio Loopy: 90 posições em 4 fileiras desencontradas (ímpares e pares de 1 a 45; pares e ímpares de 46 a 90)
+                    lab = {}
+                    for r, ini in zip(rr, (1, 2, 46, 47)):
+                        lab |= {c: ("N", ini + 2 * i) for i, c in enumerate(r)}
+                    yield "1 a 45 e 46 a 90 em 4 fileiras desencontradas, " + nome, lab
                 if R == 2 and len(rr[0]) == len(rr[1]):
                     lab = {}
                     for i, (a, b) in enumerate(zip(*rr)):
@@ -614,9 +626,10 @@ def main() -> int:
     for chave, pac in pacotes():
         if a.chaves and chave not in a.chaves:
             continue
-        if chave in A_MAO:
-            res.append({"chave": chave, "pacote": str(pac.relative_to(ROOT)), "a_mao": A_MAO[chave]})
-            print(f"{chave} ({pac.relative_to(ROOT)}):\n   à mão: {A_MAO[chave]}", flush=True)
+        versao = pac.relative_to(ROOT / "adaptadores").parts[1]
+        if mao := A_MAO.get(chave) or A_MAO.get(f"{chave}/{versao}"):
+            res.append({"chave": chave, "pacote": str(pac.relative_to(ROOT)), "a_mao": mao})
+            print(f"{chave} ({pac.relative_to(ROOT)}):\n   à mão: {mao}", flush=True)
             continue
         try:
             r = conferir(chave, pac)

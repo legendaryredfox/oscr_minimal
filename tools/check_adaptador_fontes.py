@@ -8,10 +8,10 @@
    "secao"; "secao": null quando a seção ainda não existe, o que só vale com "conferencia": "pendente");
 5. cada item de "pedido" (os zips que vão para o fabricante, D287) existe, tem o SHA-256 registrado e
    o conteúdo que o tools/adaptador_pedido.py deriva do arquivo baixado;
-6. cada v1.1 desenhada aqui ("proprios") tem o projeto KiCad, a BOM, os renders e o pacote de pedido com o SHA-256
+6. cada adaptador desenhado aqui ("proprios") tem o projeto KiCad, a BOM, os renders e o pacote de pedido com o SHA-256
    registrado, e o README.md cita o original, a licença e o SHA-256;
 7. nenhum arquivo dentro de adaptadores/<chave>/ ficou fora da lista (além dos README.md). adaptadores/_lib/ é a
-   biblioteca das v1.1 (tools/adaptadores/build_lib.py) e fica de fora.
+   biblioteca dos desenhados aqui (tools/adaptadores/build_lib.py) e fica de fora.
 Sai com 1 se algo divergir."""
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ PROJETO = ("dumper.kicad_pro", "dumper.kicad_sch", "dumper.kicad_pcb", "fp-lib-t
 
 
 def conferir_proprio(base: Path, e: dict) -> tuple[list[str], set[Path]]:
-    """Confere uma v1.1 desenhada aqui; devolve (erros, arquivos que pertencem a ela)."""
+    """Confere um adaptador desenhado aqui; devolve (erros, arquivos que pertencem a ela)."""
     nome = f"próprio {e.get('chave', '?')} {e.get('versao', '?')}"
     if faltam := [c for c in CAMPOS_PROPRIOS if c not in e]:
         return [f"{nome}: faltam os campos {', '.join(faltam)}"], set()
@@ -115,6 +115,7 @@ def conferir(base: Path = BASE) -> list[str]:
         es, arqs = conferir_proprio(base, e)
         erros += es
         listados |= arqs
+        chaves.add(e.get("chave", ""))                      # o cps3 só existe desenhado aqui, sem original na pasta (D287)
     for p in sorted(base.rglob("*")):
         if p.relative_to(base).parts[0] == "_lib":
             continue

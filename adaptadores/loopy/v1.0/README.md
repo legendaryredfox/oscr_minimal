@@ -2,7 +2,7 @@
 
 Arquivos da comunidade **sem mudança**, como foram baixados. **Para pedir:** mande à JLCPCB o zip da tabela "Pedido" (só gerbers e furação; igual ao que o autor publicou, conferido pelo `tools/check_adaptador_fontes.py`).
 
-**Situação nas placas daqui:** pede adaptador novo: este entra direto nos headers do OSCR HW5, que as placas daqui não têm, e o D5 e o D7 mudaram para os pinos 46 e 45 do slot SNES (D274).
+**Situação nas placas daqui:** não serve: entra direto nos headers do OSCR HW5, que as placas daqui não têm, e o D5 e o D7 mudaram para os pinos 46 e 45 do slot SNES (D274). Use a [v1.1](../v1.1/README.md), desenhada para o slot SNES (D304).
 
 ## `OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip`
 

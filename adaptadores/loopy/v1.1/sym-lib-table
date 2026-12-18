@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "adaptadores")(type "KiCad")(uri "${KIPRJMOD}/../../_lib/adaptadores.kicad_sym")(options "")(descr "Simbolos dos adaptadores (bordas do slot SNES e conectores)"))
+)

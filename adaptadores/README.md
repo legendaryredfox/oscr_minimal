@@ -6,7 +6,7 @@ Os sistemas da F-20 (Commodore 64, MSX, Atari, Intellivision e os outros) não t
 
 ```
 adaptadores/
-├── _lib/                  # biblioteca KiCad das v1.1 (bordas do slot SNES e conectores; tools/adaptadores/build_lib.py)
+├── _lib/                  # biblioteca KiCad das placas desenhadas aqui (bordas dos slots SNES e Mega Drive e conectores; tools/adaptadores/build_lib.py)
 ├── fontes.json            # origem de cada arquivo: URL, autor, licença, SHA-256, data, conferência e pacotes de pedido
 └── <chave>/               # mesma chave do sistema no protocolo e na CLI (c64, msx, ...)
     ├── v1.0/              # o PCB original, sem mudança
@@ -16,7 +16,7 @@ adaptadores/
     └── v1.1/              # (quando houver) a adaptação necessária para as placas daqui
 ```
 
-A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.1** traz a adaptação necessária (por exemplo, o regulador de 3,3 V que falta num adaptador feito para o slot com VSelect do HW5). Quando o original já é um pacote limpo de gerbers, ele mesmo é o pacote de pedido e a pasta `pedido/` não existe. `python3 tools/adaptador_pedido.py --gerar` refaz os pacotes a partir dos originais.
+A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.1** traz a adaptação necessária (por exemplo, o regulador de 3,3 V que falta num adaptador feito para o slot com VSelect do HW5). O `cps3` só tem a v1.0, desenhada aqui (D304). Quando o original já é um pacote limpo de gerbers, ele mesmo é o pacote de pedido e a pasta `pedido/` não existe. `python3 tools/adaptador_pedido.py --gerar` refaz os pacotes a partir dos originais.
 
 ## Lista completa (D287)
 
@@ -35,7 +35,8 @@ A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.
 | `jammerpro` | Bandai Little Jammer Pro | [v1.0](jammerpro/v1.0/README.md), [**v1.1**](jammerpro/v1.1/README.md) | sakman55; v1.1 daqui | permissão do autor | [`littlejammerpro.zip`](jammerpro/v1.0/pedido/littlejammerpro.zip) (100,0 × 42,5 mm, 2 cam., 1,2 mm); v1.1: [`jammerpro-v1.1-jlcpcb.zip`](jammerpro/v1.1/pedido/jammerpro-v1.1-jlcpcb.zip) (90,0 × 48,5 mm, 2 cam., 1,2 mm) | D272; v1.1: D303 | **use a v1.1**, com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D272); conferida contra os gerbers (D303), nunca montada. O v1.0 põe 5 V no cartucho |
 | `ws` | Bandai WonderSwan | [v1.0](ws/v1.0/README.md), [**v1.1**](ws/v1.1/README.md) | splash5; v1.1 daqui | sem licença | [`wonderswan_adapter_v2.zip`](ws/v1.0/pedido/wonderswan_adapter_v2.zip) (90,3 × 35,4 mm, 2 cam., 1,2 mm); v1.1: [`ws-v1.1-jlcpcb.zip`](ws/v1.1/pedido/ws-v1.1-jlcpcb.zip) (90,0 × 47,8 mm, 2 cam., 1,2 mm) | D288; v1.1: D303 | **use a v1.1**, com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D268); conferida contra os gerbers (D303), nunca montada. O v1.0 põe 5 V no cartucho |
 | `pcw` | Benesse Pocket Challenge W | [v1.0](pcw/v1.0/README.md) | sakman55 | permissão do autor | [`pcw-snes.zip`](pcw/v1.0/pedido/pcw-snes.zip) (100,0 × 56,5 mm, 2 cam., 1,2 mm) | D288 | pronto para pedir: conferido contra os gerbers (D288) |
-| `loopy` | Casio Loopy | [v1.0](loopy/v1.0/README.md) | partlyhuman | CC BY 4.0 | [`OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip`](loopy/v1.0/OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip) (111,1 × 85,6 mm, 2 cam., 1,6 mm) | pendente | pede adaptador novo: este entra direto nos headers do OSCR HW5, que as placas daqui não têm, e o D5 e o D7 mudaram para os pinos 46 e 45 do slot SNES (D274) |
+| `cps3` | Capcom CPS3 | [**v1.0**](cps3/v1.0/README.md) | daqui (headers do OSCR) | CC BY 4.0 | [`cps3-v1.0-jlcpcb.zip`](cps3/v1.0/pedido/cps3-v1.0-jlcpcb.zip) (103,0 × 92,0 mm, 2 cam., 1,2 mm) | D304 | placa de ligação do slot **Mega Drive** para o [CPS3-OSCR-Adapter](https://github.com/herzmx/CPS3-OSCR-Adapter) de herzmx (CC BY-SA 4.0, por isso só o link), que também é preciso; seletor de tensão em 5 V. Nada montado |
+| `loopy` | Casio Loopy | [v1.0](loopy/v1.0/README.md), [**v1.1**](loopy/v1.1/README.md) | partlyhuman; v1.1 daqui (conector do OSCR) | CC BY 4.0 | [`OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip`](loopy/v1.0/OSCR_CASIO_LOOPY_ADAPTER_V2_COMBINED.zip) (111,1 × 85,6 mm, 2 cam., 1,6 mm); v1.1: [`loopy-v1.1-jlcpcb.zip`](loopy/v1.1/pedido/loopy-v1.1-jlcpcb.zip) (122,0 × 52,0 mm, 2 cam., 1,2 mm) | v1.1: D304 | **use a v1.1**, que entra no slot SNES, com o D5 e o D7 nos pinos 46 e 45 (D274, D304); a v1.0 entra nos headers do OSCR HW5, que as placas daqui não têm. Nada montado |
 | `pv1000` | Casio PV-1000 | [v1.0](pv1000/v1.0/README.md) | sakman55 | permissão do autor | [`pv1000.zip`](pv1000/v1.0/pedido/pv1000.zip) (100,0 × 70,3 mm, 2 cam., 1,2 mm) | D288 | pronto para pedir: conferido contra os gerbers (D288) |
 | `coleco` | ColecoVision | [v1.0](coleco/v1.0/README.md) | sakman55 | permissão do autor | [`colecovision.zip`](coleco/v1.0/pedido/colecovision.zip) (100,0 × 40,5 mm, 2 cam., 1,2 mm) | D288 | pronto para pedir: conferido contra os gerbers (D288) |
 | `c64` | Commodore 64 | [v1.0](c64/v1.0/README.md) | sakman55 | permissão do autor | [`c64.zip`](c64/v1.0/pedido/c64.zip) (100,0 × 40,8 mm, 2 cam., 1,2 mm) | D259 | pronto para pedir: conferido contra os gerbers (D259) |
@@ -61,12 +62,6 @@ A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.
 | `vsmile` | VTech V.Smile | [v1.0](vsmile/v1.0/README.md), [**v1.1**](vsmile/v1.1/README.md) | sakman55; v1.1 daqui | permissão do autor | [`vsmile.zip`](vsmile/v1.0/pedido/vsmile.zip) (100,0 × 40,8 mm, 2 cam., 1,2 mm); v1.1: [`vsmile-v1.1-jlcpcb.zip`](vsmile/v1.1/pedido/vsmile-v1.1-jlcpcb.zip) (90,0 × 48,8 mm, 2 cam., 1,2 mm) | D288; v1.1: D303 | **use a v1.1**, com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D228); conferida contra os gerbers (D303), nunca montada. O v1.0 põe 5 V no cartucho |
 | `supervision` | Watara Supervision | [v1.0](supervision/v1.0/README.md), [**v1.1**](supervision/v1.1/README.md) | sakman55; v1.1 daqui | permissão do autor | [`watara.zip`](supervision/v1.0/pedido/watara.zip) (100,0 × 40,8 mm, 2 cam., 1,2 mm); v1.1: [`supervision-v1.1-jlcpcb.zip`](supervision/v1.1/pedido/supervision-v1.1-jlcpcb.zip) (64,5 × 48,8 mm, 2 cam., 1,2 mm) | D288; v1.1: D303 | **use a v1.1**, com regulador de 3,3 V (o slot SNES daqui é 5 V fixo, D218); conferida contra os gerbers (D303), nunca montada. O v1.0 põe 5 V no cartucho |
 
-### Fora da regra: recriar
-
-| Chave | Sistema | Original | Por quê | O que fazer |
-|---|---|---|---|---|
-| `cps3` | Capcom CPS3 | [herzmx/CPS3-OSCR-Adapter](https://github.com/herzmx/CPS3-OSCR-Adapter) (herzmx) | CC BY-SA 4.0: licença com obrigação de compartilhar igual, não permissiva | Desenhar do zero a partir da tabela do plano (`#adaptador-cps3`, D280), sem copiar o desenho do herzmx; gerar gerbers e pacote de pedido |
-
 ### Só link (não entram)
 
 | Sistema | Arquivo | Por quê |
@@ -76,7 +71,7 @@ A mesma filosofia das placas (`boards/README.md`): **v1.0** é o original; **v1.
 | PC Engine | [PCE_adapter_GERBER.zip](https://github.com/sanni/cartreader/files/8242599/PCE_adapter_GERBER.zip) (Ryurron) | D0 a D7 invertidos (D267) |
 | PC Engine | [PCE_adapter_GERBER_2.zip](https://github.com/sanni/cartreader/files/8596209/PCE_adapter_GERBER_2.zip) (higashis) | Mesmas ligações do de SAVE-THE-HERO, que é CC BY 4.0 e foi testado: fica como alternativa |
 | ColecoVision, Intellivision, PC Engine (3 em 1) | [IPC2S_RC1.zip](https://github.com/sanni/cartreader/files/10460184/IPC2S_RC1.zip) e [ctvintv.zip](https://github.com/sanni/cartreader/files/10460200/ctvintv.zip) (Cephiros) | VCC e GND ligados errado (comentário de fev. de 2025); o `ctvintv.zip` é só o projeto KiCad, sem gerbers |
-| Casio Loopy | [loopy_adapter](https://github.com/sanni/cartreader/tree/master/hardware/loopy_adapter) (oficial) e os pacotes `_TOP` e `_BOTTOM` de partlyhuman | O oficial entra nos headers do HW5 (D274); o pacote `_COMBINED` guardado já tem as duas placas |
+| Casio Loopy | [loopy_adapter](https://github.com/sanni/cartreader/tree/master/hardware/loopy_adapter) (oficial) e os pacotes `_TOP` e `_BOTTOM` de partlyhuman | O oficial entra nos headers do HW5 (D274); o pacote `_COMBINED` guardado já tem as duas placas; para o slot SNES, a v1.1 daqui (D304) |
 | Master System, N64 | adaptadores oficiais do OSCR | As placas daqui já têm esses slots |
 | N64 | [jgazeley/n64cartreader](https://github.com/jgazeley/n64cartreader), [wolfre/usb-cart-reader](https://gitlab.com/wolfre/usb-cart-reader) | Leitores completos, não adaptadores |
 
@@ -99,11 +94,11 @@ Conferido em 2026-12-07 (D286) em todas as fontes da seção 3 de `docs/historic
 | N64 ([jgazeley/n64cartreader](https://github.com/jgazeley/n64cartreader)) | jgazeley | Hardware **CC BY 4.0** (README de `hardware/board`); firmware GPL-3.0 e BSD-2-Clause | Livre com atribuição |
 | USB cart reader de N64 ([wolfre/usb-cart-reader](https://gitlab.com/wolfre/usb-cart-reader)) | wolfre | **BSD-3-Clause** | Livre; manter o aviso de copyright |
 
-Regras que seguimos: todo arquivo entra **sem mudança** e com crédito (D262), e quem não declarou licença **sai a pedido do autor**. Desde a D287 (decisão do usuário, 2026-12-07) entram os arquivos **sem licença**, os de **licença permissiva** (CC BY 4.0, BSD) e os que o autor **liberou por escrito**; a v1.1 que precisar mudar um desses PCBs também segue essa regra. Os que ficam fora dela são **recriados** do zero, sem copiar o desenho (hoje só o CPS3, CC BY-SA 4.0). Logotipos de marca na serigrafia (Jaguar, Game Gear, Starshade) não entram na conta e ficam como estão no original. Atenção: "sem licença" quer dizer que o autor não deu permissão por escrito (os de Cephiros, splash5, Ryurron e higashis); a decisão de usar é do usuário. O zip do Virtual Boy traz a folha de dados do conector Harwin M50-390 (PDF do fabricante). Créditos gerais: `CREDITOS.md`.
+Regras que seguimos: todo arquivo entra **sem mudança** e com crédito (D262), e quem não declarou licença **sai a pedido do autor**. Desde a D287 (decisão do usuário, 2026-12-07) entram os arquivos **sem licença**, os de **licença permissiva** (CC BY 4.0, BSD) e os que o autor **liberou por escrito**; a v1.1 que precisar mudar um desses PCBs também segue essa regra. Os que ficam fora dela são **recriados** do zero, sem copiar o desenho (hoje só o CPS3, CC BY-SA 4.0: a placa de ligação da D304 usa as medidas do OSCR). Logotipos de marca na serigrafia (Jaguar, Game Gear, Starshade) não entram na conta e ficam como estão no original. Atenção: "sem licença" quer dizer que o autor não deu permissão por escrito (os de Cephiros, splash5, Ryurron e higashis); a decisão de usar é do usuário. O zip do Virtual Boy traz a folha de dados do conector Harwin M50-390 (PDF do fabricante). Créditos gerais: `CREDITOS.md`.
 
 ## Fabricação
 
-Os PCBs que encaixam no slot de SNES, de NES ou de Mega Drive têm **1,2 mm** (aviso do primeiro post da #354); as exceções estão na coluna do pacote (o Loopy de partlyhuman e o SMS-to-GG de StarshadeRETRO, 1,6 mm). Nenhum destes adaptadores foi montado nem testado com as nossas placas: **nunca rodou em hardware**.
+Os PCBs que encaixam no slot de SNES, de NES ou de Mega Drive têm **1,2 mm** (aviso do primeiro post da #354); as exceções estão na coluna do pacote (o Loopy v1.0 de partlyhuman e o SMS-to-GG de StarshadeRETRO, 1,6 mm). Nenhum destes adaptadores foi montado nem testado com as nossas placas: **nunca rodou em hardware**.
 
 ## Conferência
 

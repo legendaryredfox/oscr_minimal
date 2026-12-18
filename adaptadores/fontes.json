@@ -1,5 +1,5 @@
 {
-  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286, D287). O arquivo fica como foi baixado; \"pedido\" lista os zips para o fabricante, derivados dele sem mudar nenhum byte de gerber (tools/adaptador_pedido.py). tools/check_adaptador_fontes.py confere tudo. autor_conferido=true: o autor é quem postou o arquivo, conferido no texto. conferencia: decisão que conferiu os gerbers contra o plano, ou \"pendente\". Lista completa, licenças e o que falta fazer: adaptadores/README.md. \"proprios\": as v1.1 desenhadas aqui (tools/adaptadores/), com o original em que se baseiam.",
+  "nota": "Origem de cada arquivo de terceiros em adaptadores/ (F-21, D262, D285, D286, D287). O arquivo fica como foi baixado; \"pedido\" lista os zips para o fabricante, derivados dele sem mudar nenhum byte de gerber (tools/adaptador_pedido.py). tools/check_adaptador_fontes.py confere tudo. autor_conferido=true: o autor é quem postou o arquivo, conferido no texto. conferencia: decisão que conferiu os gerbers contra o plano, ou \"pendente\". Lista completa, licenças e o que falta fazer: adaptadores/README.md. \"proprios\": as placas desenhadas aqui (tools/adaptadores/): as v1.1 e a v1.0 do cps3, com o original em que se baseiam.",
   "adaptadores": [
     {
       "chave": "a2600",
@@ -1018,6 +1018,32 @@
       "camadas": 2,
       "espessura_mm": 1.2,
       "conferencia": "D303"
+    },
+    {
+      "chave": "loopy",
+      "versao": "v1.1",
+      "arquivo": "pedido/loopy-v1.1-jlcpcb.zip",
+      "sha256": "32f42e3fc0360abd89b77c99ef7522306d689674f38961136497560e0a43ae38",
+      "baseado_em": "loopy_adapter",
+      "autor_original": "sanni",
+      "licenca": "CC BY 4.0",
+      "placa_mm": "122,0 × 52,0",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D304"
+    },
+    {
+      "chave": "cps3",
+      "versao": "v1.0",
+      "arquivo": "pedido/cps3-v1.0-jlcpcb.zip",
+      "sha256": "de84cd100a4d326c84539d91c99d84df334d9be2cc576a0122a8a54d76945819",
+      "baseado_em": "loopy_adapter",
+      "autor_original": "sanni",
+      "licenca": "CC BY 4.0",
+      "placa_mm": "103,0 × 92,0",
+      "camadas": 2,
+      "espessura_mm": 1.2,
+      "conferencia": "D304"
     }
   ]
 }

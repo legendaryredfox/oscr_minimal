@@ -1,6 +1,6 @@
 # Adaptadores da comunidade: o que muda depois da conferência (F-21, D288)
 
-Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); bloco H1 e piloto `ngp` feitos (D301), layout aprovado pelo usuário em 2026-12-18; etapa 7 feita (D302); etapa 5 feita (D303). Nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290).
+Especificação e plano das mudanças que a conferência pino a pino da D288 (`tools/adaptador_conferencia.py`) apontou, mais as que já se sabiam (D203, D218, D227, D228, D268, D272, D273, D278, D281). **Estado:** F1, F2 e F3 feitas no firmware (D289, decisão do usuário de 2026-12-07); decisões do usuário da seção 7 tomadas (D289, D290); F4 feita (D291); bloco H1 e piloto `ngp` feitos (D301), layout aprovado pelo usuário em 2026-12-18; etapa 7 feita (D302); etapa 5 feita (D303); fora deste plano, o `loopy` v1.1 (slot SNES, 5 V) e o `cps3` v1.0 (slot Mega Drive) também foram desenhados (D304). Nada rodou em hardware. As decisões do usuário estão na seção 7 (D289, D290).
 
 Filosofia da F-21, que vale aqui: o **v1.0** é o PCB original sem mudança, quando ele funciona com as nossas placas; a **v1.1** só existe onde o v1.0 não serve. Por isso o plano tenta primeiro o firmware e a montagem, e só depois o cobre.
 

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Roteia, confere e exporta a v1.1 de um adaptador gerado por tools/adaptadores/gera.py (F-21, bloco H1).
+# Roteia, confere e exporta um adaptador gerado por tools/adaptadores/gera.py (F-21).
 # Uso: tools/adaptadores/fecha.sh <chave> [passadas] [--so-exportar]     (precisa de java e ~/.kicad-mcp/freerouting.jar)
-# Saída em adaptadores/<chave>/v1.1/: PCB roteado, bom.csv, pedido/<chave>-v1.1-jlcpcb.zip e os renders. Sai com 1 se o ERC ou o DRC acusar algo.
+# Saída em adaptadores/<chave>/<versão>/ (a que tem o projeto KiCad): PCB roteado, bom.csv, pedido/<chave>-<versão>-jlcpcb.zip e os renders. Sai com 1 se o ERC ou o DRC acusar algo.
 set -euo pipefail
 K=${1:?chave}; N=${2:-40}; cd "$(dirname "$0")/../.."
-HW=adaptadores/$K/v1.1; PCB=$HW/dumper.kicad_pcb; PY=/usr/bin/python3; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+HW=$(dirname "$(ls adaptadores/"$K"/v*/dumper.kicad_pcb)"); V=$(basename "$HW"); PCB=$HW/dumper.kicad_pcb; PY=/usr/bin/python3; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 if [ "${3:-}" != "--so-exportar" ]; then
   $PY tools/troca/route.py "$HW" "$N"
   $PY tools/historico/revisao/widen_power.py "$PCB"
   $PY tools/boards/megadrive/stitch.py "$PCB" 5 --manter
   $PY tools/troca/pads_solidos.py "$HW"
 fi
+$PY tools/adaptadores/trilhas_dedos.py "$PCB"
 # daqui em diante só se lê o projeto: cada conferência e cada exportação roda ao mesmo tempo
 pids=()
 kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o "$T/drc.txt" "$PCB" >/dev/null & pids+=($!)
@@ -28,6 +29,6 @@ falhou=0; for p in "${pids[@]}"; do wait "$p" || falhou=1; done
 echo "DRC:"; grep -A4 '^\[' "$T/drc.txt" | head -60 || echo "  limpo"
 echo "ERC:"; grep -A3 '^\[' "$T/erc.txt" | head -40 || echo "  limpo"
 [ "$falhou" -eq 0 ] || { echo "REPROVADO: pacote de pedido não gerado"; exit 1; }
-Z="$PWD/$HW/pedido/$K-v1.1-jlcpcb.zip"; rm -f "$Z"
+Z="$PWD/$HW/pedido/$K-$V-jlcpcb.zip"; rm -f "$Z"
 (cd "$T/g" && zip -q -X "$Z" ./*.gtl ./*.gbl ./*.gts ./*.gbs ./*.gto ./*.gbo ./*.gm1 ./*.drl)
 sha256sum "$Z"

@@ -11,6 +11,9 @@
   original (1,2 mm em vez de 0,975 mm).
 - SUPERVISION_40, VSMILE_50, POKEMINI_33, JAMMERPRO_48, LEAPSTER_60 e WS_48: conectores das outras v1.1, com os pads e os
   furos dos gerbers dos v1.0 (sakman55; o WS_48 é de splash5). Origem no meio da fileira de pads (no Leapster, da de baixo).
+- MD_Borda_64: a borda que entra no slot Mega Drive, com as medidas dos gerbers do gg-JLCPCB_rev2_ (CC BY 4.0): passo de
+  2,54 mm, dedo de 1,68 x 8 mm com o centro a 5,29 mm da borda, língua de 83,5 mm. Face de cima = B1 a B32, de baixo = A1 a A32.
+- LOOPY_90: conector do Casio Loopy, com os furos do loopy_adapter do OSCR (CC BY 4.0). Origem no centro do conector.
 
 Uso: python3 tools/adaptadores/build_lib.py"""
 import math
@@ -109,6 +112,34 @@ def borda(n):
     for p, cu in ((min(pos), "F"), (max(pos), "F"), (min(pos) + 31, "B"), (max(pos) + 31, "B")):
         s.append(texto(str(p), pos[p if p < 32 else p - 31], -8.9, f"{cu}.SilkS"))
     (PRETTY / f"SNES_Borda_{n}.kicad_mod").write_text("\n".join(s) + "\n)\n", encoding="utf-8")
+
+
+def borda_md():
+    s = cabeca("MD_Borda_64", "Borda de 64 dedos para o slot Mega Drive (passo de 2,54 mm, PCB de 1,2 mm); geometria do gg-JLCPCB_rev2_ da comunidade",
+               "exclude_from_pos_files exclude_from_bom allow_soldermask_bridges", -13)
+    xs = [(i - 15.5) * 2.54 for i in range(32)]
+    for i, x in enumerate(xs, 1):
+        for lado, cu in (("B", "F"), ("A", "B")):
+            s.append(f'\t(pad "{lado}{i}" connect rect (at {f(x)} -5.29) (size 1.68 8) (layers "{cu}.Cu" "{cu}.Mask") (uuid "{uid()}"))')
+    m = 41.75
+    s += lingua(-m, m) + [mascara(-m, m, "F.Mask"), mascara(-m, m, "B.Mask")]
+    pts = " ".join(f"(xy {f(a)} {f(b)})" for a, b in ((-m, 0), (m, 0), (m, -LINGUA), (-m, -LINGUA)))
+    s.append(f'\t(zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (uuid "{uid()}") (name "lingua") (hatch edge 0.5) (connect_pads (clearance 0)) '
+             f'(min_thickness 0.25) (filled_areas_thickness no) (keepout (tracks allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) '
+             f'(footprints allowed)) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts {pts})))')
+    # pente: nenhuma trilha por baixo dos dedos nem entre eles, onde o cobre fica sem máscara e os contatos do slot raspam
+    pente = [(-m, 0), (-m, -8.9)]
+    for x in xs:
+        pente += [(x - 0.84, -8.9), (x - 0.84, -1.24), (x + 0.84, -1.24), (x + 0.84, -8.9)]
+    pts = " ".join(f"(xy {f(a)} {f(b)})" for a, b in [*pente, (m, -8.9), (m, 0)])
+    s.append(f'\t(zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (uuid "{uid()}") (name "pente dos dedos") (hatch edge 0.5) (connect_pads (clearance 0)) '
+             f'(min_thickness 0.25) (filled_areas_thickness no) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) '
+             f'(footprints allowed)) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts {pts})))')
+    for cam in ("F.CrtYd", "B.CrtYd"):
+        s += ret(-m - 0.25, -LINGUA, m + 0.25, 0.25, cam, 0.05)
+    for lado, cu in (("B", "F"), ("A", "B")):
+        s += [texto(f"{lado}{n}", xs[n - 1], -11.3, f"{cu}.SilkS") for n in (1, 32)]
+    (PRETTY / "MD_Borda_64.kicad_mod").write_text("\n".join(s) + "\n)\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- conector do Neo Geo Pocket
@@ -215,6 +246,16 @@ def leapster():
              -10, pads, [(sx * 24.75, y, d) for sx in (-1, 1) for y, d in ((-3.75, 1.5), (-0.75, 3.0))], s)
 
 
+def loopy():
+    """90 furos em 4 fileiras desencontradas, 2,1 mm entre vizinhos: 1 a 45 nas duas de cima e 46 a 90 nas duas de baixo, o 1 e o 46 à direita."""
+    pads = [(n, 46.2 - 2.1 * ((n - 1) % 45), (-1.55 if n % 2 else -4.7) if n <= 45 else (1.6 if n % 2 else 4.75), 1.8, 1.8, "TH", 1.0)
+            for n in range(1, 91)]
+    s = ret(-60.0, -7.0, 60.0, 7.0, "F.SilkS", 0.15) + ret(-60.25, -7.25, 60.25, 7.25, "F.CrtYd", 0.05)
+    s += [texto(t, x, y, "F.SilkS") for t, x, y in (("1", 48.4, -1.55), ("45", -48.8, -1.55), ("46", 48.8, 4.75), ("90", -48.8, 4.75))]
+    conector("LOOPY_90", "Conector de cartucho do Casio Loopy, 90 posicoes de 2,1 mm, furos do loopy_adapter do OSCR (sanni, CC BY 4.0)", "through_hole", -9,
+             pads, [(sx * x, 0, d) for sx in (-1, 1) for x, d in ((55.2, 7.0), (49.2, 2.0))], s)
+
+
 def conectores():
     de_borda("SUPERVISION_40", "Conector de borda 2 x 20 de 2,54 mm (AMP 5-5530843-4) com os pads a 2,5 mm do adaptador de sakman55", 20, 2.5, None,
              range(40, 20, -1), range(1, 21))
@@ -225,6 +266,7 @@ def conectores():
                (40.5, -10.5, 3.0), (36, -10.5, 1.6))
     leapster()
     console_48("WS_48", "Conector de cartucho tirado de um WonderSwan, medidas do WS ADAPTER V2 de splash5", 0.7, (40.75, -10.65, 4.5), (35.75, -10.65, 2.0))
+    loopy()
 
 
 # ---------------------------------------------------------------- símbolos
@@ -258,12 +300,21 @@ def nomes_snes():
     return pinos
 
 
+def nomes_md():
+    t = (ROOT / "boards/megadrive/docs/pinmap.md").read_text(encoding="utf-8")
+    nm = dict(re.findall(r"^\| ([AB]\d+) \| ([^| ]+)_[AB]\d+ \|", t, re.M))
+    assert len(nm) == 64, sorted(nm)
+    return nm
+
+
 def simbolos():
-    nm = nomes_snes()
+    nm, md = nomes_snes(), nomes_md()
     s = ['(kicad_symbol_lib', '\t(version 20251024)', '\t(generator "build_lib")']
     for n, faixa in ((46, range(5, 28)), (62, range(1, 32))):
         s.append(simbolo(f"SNES_Borda_{n}", "J", "Borda do adaptador que entra no slot SNES", f"adaptadores:SNES_Borda_{n}",
                          [(p, nm[p], "passive") for p in faixa], [(p + 31, nm[p + 31], "passive") for p in faixa]))
+    s.append(simbolo("MD_Borda_64", "J", "Borda do adaptador que entra no slot Mega Drive", "adaptadores:MD_Borda_64",
+                     [(f"B{p}", md[f"B{p}"], "passive") for p in range(1, 33)], [(f"A{p}", md[f"A{p}"], "passive") for p in range(1, 33)]))
     s.append(simbolo("Conector_36", "J", "Conector de cartucho de 36 posicoes, duas fileiras", "adaptadores:NGP_36",
                      [(p, "~", "passive") for p in range(1, 37, 2)], [(p, "~", "passive") for p in range(2, 37, 2)], 5.08))
     for nome, descr, fp, esq, dir_ in (
@@ -271,7 +322,8 @@ def simbolos():
             ("Conector_48", "Conector de cartucho de 48 posicoes", "JAMMERPRO_48", range(1, 25), range(48, 24, -1)),
             ("Conector_48C", "Conector de cartucho de 48 posicoes, C1 a C48", "WS_48", [f"C{i}" for i in range(1, 25)], [f"C{i}" for i in range(48, 24, -1)]),
             ("Conector_A15B17", "Conector do Pokemon Mini, A1 a A15 e B1 a B17", "POKEMINI_33", [f"A{i}" for i in range(1, 16)], [f"B{i}" for i in range(1, 18)]),
-            ("Conector_A30B30", "Conector de 2 x 30 posicoes, A1 a A30 e B1 a B30", "LEAPSTER_60", [f"A{i}" for i in range(1, 31)], [f"B{i}" for i in range(1, 31)])):
+            ("Conector_A30B30", "Conector de 2 x 30 posicoes, A1 a A30 e B1 a B30", "LEAPSTER_60", [f"A{i}" for i in range(1, 31)], [f"B{i}" for i in range(1, 31)]),
+            ("Conector_90", "Conector de cartucho de 90 posicoes", "LOOPY_90", range(1, 46), range(46, 91))):
         s.append(simbolo(nome, "J", descr, f"adaptadores:{fp}", [(p, "~", "passive") for p in esq], [(p, "~", "passive") for p in dir_], 5.08))
     s.append(simbolo("MCP1700_TO92", "U", "LDO de 3,3 V, 250 mA, TO-92: 1 GND, 2 VIN, 3 VOUT", "Package_TO_SOT_THT:TO-92",
                      [(2, "VIN", "power_in"), (1, "GND", "power_in")], [(3, "VOUT", "power_out")], 7.62))
@@ -284,5 +336,6 @@ if __name__ == "__main__":
     borda(62)
     ngp()
     conectores()
+    borda_md()
     simbolos()
-    print("adaptadores/_lib: 9 footprints, 9 símbolos")
+    print("adaptadores/_lib: 11 footprints, 11 símbolos")

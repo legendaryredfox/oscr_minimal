@@ -1742,7 +1742,7 @@ Pinos fixos do conector: +5V no 19 (slot 27 e 58); GND no 2 e no 35 e Vss no 33 
 
 ## Adaptador do Casio Loopy para o slot SNES (F-20, D274)
 
-**PCB no repositório:** [`adaptadores/loopy/v1.0/`](../../adaptadores/loopy/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; entra nos headers do HW5, sem conferência pino a pino; o que falta para as placas daqui está em `adaptadores/README.md`; F-21, D287).
+**PCB no repositório:** [`adaptadores/loopy/v1.0/`](../../adaptadores/loopy/v1.0/README.md) (original da comunidade, sem mudança, com pacote de pedido para a JLCPCB; entra nos headers do HW5, **não serve nas placas daqui**; F-21, D287) e [`adaptadores/loopy/v1.1/`](../../adaptadores/loopy/v1.1/README.md) (**desenhado aqui para o slot SNES**, 122,0 × 52,0 mm, conferido 46/46 nos gerbers; D304).
 
 O núcleo `CasioLoopy.cpp` do OSCR lê o cartucho de 90 pinos (2,1 mm) num barramento de 16 bits: endereço A0 a A21 espalhado por PK, PA, PC e PL0 a PL3 (`setAddress`), dados D0 a D15 por PK0, PA0, PF, PE4, PE5, PJ0, PJ1, PG5 e mais dois pinos (`getWord`), e os controles **ROMCE** (PL7), **OE** (PL6), **RAMWE** (PH3), **RAMCS1** (PH4) e **RESET** (PF7). A SRAM de save usa o byte baixo (D0 a D7, `readByte` e `writeByte`). O cartucho é de 5 V (`setVoltage(k5V)`). Os dados ficam em big-endian no arquivo, como no cartucho.
 
@@ -1800,8 +1800,10 @@ Pinagem do cartucho: o quadro "Cartridge Pinout, 90P 2.1mm pitch connector" no c
 | RAMCS1 | 18 | PH4 | 9 |
 | RESET | 10 | PF7 | 36 |
 | CLK | 56 | CLK2 (Si5351) | 60 |
+| VCC | 27, 58 | 5 V | 1, 14, 29, 57, 89 |
+| GND | 5, 36 | GND | 13, 45, 47, 75 |
 
-Pinos fixos do cartucho: +5V no 1, 14, 29, 57 e 89 (slot 27 e 58); GND no 13, 45, 47 e 75 (slot 5 e 36). Os outros pinos do cartucho ficam sem ligação ("Blank pins have various uses depending on cartridge but are not necessary for dumping", quadro do núcleo; o adaptador oficial também os deixa soltos).
+Os outros pinos do cartucho ficam sem ligação ("Blank pins have various uses depending on cartridge but are not necessary for dumping", quadro do núcleo; o adaptador oficial também os deixa soltos).
 
 ### Pontos a conferir com o cartucho na mão
 
@@ -1973,6 +1975,8 @@ Posições fixas do conector: VCC em 1A e 1B (3,3 V do LDO do adaptador, ver aci
 
 <a id="adaptador-cps3"></a>
 ## Adaptador do Capcom CPS3 para o slot Mega Drive (F-20, D280)
+
+**PCB no repositório:** [`adaptadores/cps3/v1.0/`](../../adaptadores/cps3/v1.0/README.md) (placa de ligação desenhada aqui, 103,0 × 92,0 mm, conferida nos gerbers por `tools/check_adaptador_cps3.py --gerbers`; a placa de herzmx continua necessária; D304).
 
 O núcleo `CPS3.cpp` do OSCR usa as rotinas de `Flash.cpp` (o programador de flash) com o barramento inteiro: endereço A0 a A7 em PF, A8 a A15 em PK, A16 a A23 em PL e A24 e A25 em PJ0 e PJ1; dados D0 a D7 em PC e D8 a D15 em PA; controle em PH0 (`RST`), PH1 (`/OE`), PH3 (`BYTE`), PH4 (`/WE`), PH5 (`CKIO_CPU`), PH6 (`/CE` do cartucho, `CER_CST`), PE3 (`/CE` do lado LSB do SIMM de 64 Mbit), PE4 (`/CE` do SIMM de 32/128 Mbit), PG5 (`/CE` do lado MSB do SIMM de 64 Mbit) e PG1 (`RST_CPUC`, a CPU do cartucho). Três partes, uma por vez: a BIOS do cartucho (flash de 8 bits, MBM29F400 no modo byte), o SIMM de 32/128 Mbit (2x8 bits em 4 bancos, que o adaptador escolhe pelo A21 e A22 num LS139) e o SIMM de 64 Mbit (4x8 bits, 32 bits que o adaptador divide em duas metades de 16 com LS245).
 

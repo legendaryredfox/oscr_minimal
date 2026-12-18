@@ -5,7 +5,9 @@
    `Flash.cpp` (`readWord`, `writeWord`: PF, PK, PL, PC, PA, OE no PH1 e WE no PH4);
 2. o pinmap do slot Mega Drive (pino do slot -> pino do Mega -> porta), em todas as placas que têm o slot;
 3. as fileiras do adaptador da comunidade (herzmx/CPS3-OSCR-Adapter, esquemático lido uma vez; tabelas C e B abaixo).
-Sai com 1 se algo divergir."""
+Com --gerbers, também o pacote de pedido de adaptadores/cps3/v1.0/ (precisa do gerbonara e do shapely): cada dedo da borda chega só às posições das
+fileiras que a tabela diz, A23 e RST_CPUC no GND, e os pinos "sem ligação" soltos.
+Sai com 1 se algo divergir, com 2 se faltar biblioteca para o --gerbers."""
 from __future__ import annotations
 
 import re
@@ -54,6 +56,27 @@ def md_slot(pinmap: Path) -> dict[str, tuple[str, str]]:
     for m in re.finditer(r"^\| (\S+) \| \S+ \| (\S+) \| (P[A-L][0-7]) \|", text[i:j if j > 0 else len(text)], re.M):
         out[m.group(3)] = (m.group(1), m.group(2))
     return out
+
+
+def confere_gerbers(rows) -> list[str]:
+    import adaptador_conferencia as ac
+    pads = ac.ligacoes(ROOT / "adaptadores/cps3/v1.0/pedido/cps3-v1.0-jlcpcb.zip")["pads"]
+    dedos = {f: sorted((x, r) for g, x, y, w, h, r in pads if g == f and abs(w - 1.68) < .02 and abs(h - 8) < .05) for f in "TB"}
+    rede = {f"{'B' if f == 'T' else 'A'}{i}": r for f in "TB" for i, (_, r) in enumerate(dedos[f], 1)}       # frente = B1 a B32
+    furos = sorted({(round(y, 1), round(x, 2), r) for g, x, y, w, h, r in pads if g == "T" and abs(w - 1.7) < .02 and abs(h - 1.7) < .02})
+    ys = sorted({y for y, _, _ in furos}, reverse=True)
+    fil = {nome: {f"{nome}{i}": r for i, (_, _, r) in enumerate([p for p in furos if p[0] == y], 1)} for nome, y in zip("CB", ys)}
+    if len(rede) != 64 or len(ys) != 2 or (len(fil["C"]), len(fil["B"])) != (38, 36) or abs(ys[0] - ys[1] - 22.86) > .1:
+        return [f"gerber: {len(rede)} dedos e fileiras em {ys} (esperado 64 dedos e fileiras de 38 e 36 a 22,86 mm)"]
+    # fileiras com prefixo "f": o B1 da fileira de baixo não é o B1 do slot
+    quer = {frozenset({slot, f"f{row}{pos}"}) for _, _, _, row, pos, slot in rows}
+    quer |= {frozenset({"A2", "A31", "fC1", "fB36"}), frozenset({"A1", "A18", "A32", "fC38", "fB1", "fB27", "fB8"})}
+    tem: dict = {}
+    for nome, r in [*rede.items(), *((f"f{k}", r) for d in fil.values() for k, r in d.items())]:
+        tem.setdefault(r, set()).add(nome)
+    tem = {frozenset(v) for v in tem.values() if len(v) > 1}
+    txt = lambda c: ", ".join(sorted(c))  # noqa: E731
+    return [f"gerber: falta a ligação {txt(c)}" for c in quer - tem] + [f"gerber: ligação a mais {txt(c)}" for c in tem - quer]
 
 
 def main() -> int:
@@ -107,9 +130,16 @@ def main() -> int:
             errs.append(f"o documento não diz mais '{want}'")
     if BOT.get("D42") != 27 or BOT.get("D40") != 8:
         errs.append("posições do A23 ou do RST_CPUC mudaram nas fileiras do herzmx")
+    if "--gerbers" in sys.argv:
+        try:
+            errs += confere_gerbers(rows)
+        except ImportError as e:
+            print(f"falta biblioteca: {e} (pip install gerbonara shapely)", file=sys.stderr)
+            return 2
     for e in errs:
         print("ERRO", e)
-    print("adaptador CPS3:", "divergências" if errs else f"ok ({len(rows)} linhas em {len(pinmaps)} placas com slot Mega Drive; A23 e RST_CPUC no GND)")
+    print("adaptador CPS3:", "divergências" if errs else f"ok ({len(rows)} linhas em {len(pinmaps)} placas com slot Mega Drive; A23 e RST_CPUC no GND"
+          f"{'; gerbers conferidos' if '--gerbers' in sys.argv else ''})")
     return 1 if errs else 0
 
 
