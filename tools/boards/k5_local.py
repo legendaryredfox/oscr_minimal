@@ -6,6 +6,7 @@ Move só essas peças (MOVER), apaga o que o lugar novo atinge (a trilha ou via 
 religa cada rede atingida, no ponto mais perto do cobre que ficou, com um roteador de labirinto (A* em grade de 0,1 mm, duas faces, curvas de 45 graus). O resto do cobre não muda.
 Os lugares novos ficam a mais de 4 mm dos furos de fixação do Mega (cabeça do parafuso M3). O GND volta pelas zonas, preenchidas no fim.
 Uso: /usr/bin/python3 tools/boards/k5_local.py <placa> <placa.kicad_pcb>      ex.: ... megadrive boards/megadrive/hardware-v1.1/dumper.kicad_pcb
+(a 16_bits v1.0 tem chave própria, "16_bits-v1.0")
 Sai com 1 se alguma rede não fechar (a placa não é salva). Depois: DRC, tools/check_usb_mega.py e tools/silk_mais.py."""
 import heapq
 import math
@@ -22,17 +23,20 @@ MOVER = {p: R1 for p in ("8_bits", "famicom", "n64", "nes")}
 MOVER["megadrive"] = MOVER["megadrive_sms"] = {**R1, "C4": (11.0, 35.5, 0)}
 MOVER["snes"] = {**R1, "R2": (24.32, 33.0, 180)}
 MOVER["16_bits"] = {"R1": (4.0, 46.6, 0), "R2": (24.32, 33.5, 180)}
+MOVER["16_bits-v1.0"] = {"R1": (-0.5, 49.4, 0)}                  # D309: já estava fora do USB-B (D253), mas com o pad 2 a 1,8 mm do centro de um furo do Mega
 TEXTO = {p: {"R1": (16.2, 42.4, 90)} for p in MOVER}
 TEXTO["snes"] = {**TEXTO["snes"], "R2": (19.2, 30.6, 0)}
 TEXTO["16_bits"] = {"R2": (19.2, 31.1, 0)}
+TEXTO["16_bits-v1.0"] = {"R1": (4.58, 51.77, 0)}
 TEXTO["n64"] = {**TEXTO["n64"], "D1": (23.25, 45.6, 0)}
 LINHA = "Projeto original: github.com/sanni/cartreader"                 # nestas placas o texto passava onde o R1 ficou: (x, y) do centro
 LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (43.0, 48.1)}
-DATA = "2026-12-18"                                              # data do silk, para distinguir dos gerbers com o defeito
+DATA = {"16_bits-v1.0": "2026-12-19"}.get(sys.argv[1], "2026-12-18")     # data do silk, para distinguir dos gerbers com o defeito
 PASSO, FOLGA, BORDA = 0.1, 0.23, 0.6
 FINO = 4                                                         # os obstáculos são desenhados numa grade FINO vezes mais fina e amostrados no centro da célula
 VIA_D, VIA_F = 0.6, 0.3
 CUSTO_VIA = 2.5                                                  # em mm de trilha
+FURO = {"16_bits-v1.0": (15.24, 50.8, 3.3)}.get(sys.argv[1])      # furo do Mega (x, y, raio) onde as redes refeitas não passam: a cabeça do M3 encosta ali
 CAMADAS = (pcbnew.F_Cu, pcbnew.B_Cu)
 POTENCIA = ("+5V", "+5V_CART", "VCC_CART", "+3V3")
 
@@ -97,6 +101,8 @@ def obstaculos(net, larg):
             if i.GetNetCode() != net or not net:
                 for im in trilha:
                     circulo(ImageDraw.Draw(im), i.GetPosition(), r + 0.27 + larg / 2)
+    for im in trilha + [via] if FURO else []:
+        circulo(ImageDraw.Draw(im), pcbnew.VECTOR2I(mm(OX + FURO[0]), mm(OY - FURO[1])), FURO[2] + larg / 2)
     bb = b.GetBoardEdgesBoundingBox()
     bx = [(tomm(bb.GetLeft()) - X0) / PASSO, (tomm(bb.GetTop()) - Y0) / PASSO, (tomm(bb.GetRight()) - X0) / PASSO, (tomm(bb.GetBottom()) - Y0) / PASSO]
     out = []
@@ -303,6 +309,8 @@ for p in movidos:
 apagadas = 0
 for t in list(b.GetTracks()):
     bate = any(t.GetNetCode() != p.GetNetCode() and p.GetEffectiveShape(pcbnew.F_Cu).Collide(t.GetEffectiveShape(), mm(0.21)) for p in movidos)
+    if FURO and t.GetNetCode() in redes and t.GetNetCode() != gnd:
+        bate |= t.GetEffectiveShape().Collide(pcbnew.VECTOR2I(mm(OX + FURO[0]), mm(OY - FURO[1])), mm(FURO[2]))
     if bate or t.GetNetname() == "Net-(D1-K)":                   # a rede do LED é só R1 e D1: refeita inteira
         redes[t.GetNetCode()] = t.GetNetname()
         b.RemoveNative(t)
