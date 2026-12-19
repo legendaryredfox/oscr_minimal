@@ -1955,7 +1955,7 @@ namespace OSCR::Cores::SNES
 
       // Use $2224 (SNES) to map BW-RAM block to 0x6000-0x7FFF
       // Use $2226 (SNES) to write enable the BW-RAM
-      uint8_t firstByte = 0;
+      uint8_t firstBytes[16] = {};
 
       for (uint8_t currBlock = 0; currBlock < lastBlock; currBlock++)
       {
@@ -1971,7 +1971,7 @@ namespace OSCR::Cores::SNES
 
           if ((currBlock == 0) && (currByte == 0x6000))
           {
-            firstByte = OSCR::Storage::Shared::buffer[0];
+            memcpy(firstBytes, OSCR::Storage::Shared::buffer, sizeof(firstBytes));
           }
 
           for (uint16_t c = 0; c < 512; c++)
@@ -1981,10 +1981,14 @@ namespace OSCR::Cores::SNES
         }
       }
 
-      // Rewrite First Byte
+      // Rewrite first 16 bytes since they often get written incorrectly (fixes Super Bomberman Panic Bomber W), first byte needs to be written last (fixes PGA Tour 96)
+      // fork oscr_minimal (D314): correção do OSCR legado (78a3780); lá os bytes são relidos do SD, aqui ficam guardados, porque o fluxo serial não volta
       writeBank(0, 0x2224, 0);
       writeBank(0, 0x2226, 0x80);
-      writeBank(0, 0x6000, firstByte);
+      for (int8_t c = sizeof(firstBytes) - 1; c >= 0; c--)
+      {
+        writeBank(0, 0x6000 + c, firstBytes[c]);
+      }
 
 # if defined(ENABLE_CLOCKGEN)
       // Disable CPU clock

@@ -70,21 +70,21 @@ namespace oscr { namespace atari
   /// KB que o `readStandard` do 7800 lê para o `romSize` dado (16, 32 ou 48).
   inline uint16_t a78Std(uint16_t kb) { return kb > 32 ? 48 : (kb > 16 ? 32 : 16); }
 
-  /// 7800. Mapper 0: 16, 32 ou 48 KB; 1: SuperGame 128 KB; 2: 144 KB; 3: F-18 Hornet 64 KB; 4: Double Dragon/Rampage 128 KB; 5 e 6: 64 KB;
+  /// 7800. Mapper 0: 16, 32 ou 48 KB; 1: SuperGame 128 ou 256 KB (`prg_kb` 0 = 128); 2: 144 KB; 3: F-18 Hornet 64 KB; 4: Double Dragon/Rampage 128 KB; 5 e 6: 64 KB;
   /// 7: bankset (o `readROM` lê duas vezes, com HALT em 1 e em 0; `prg_kb` de 32, 48, 64 ou 128: acima de 64 lê o SuperGame de 128 KB duas vezes, senão o padrão duas vezes);
-  /// 8: Crystal Quest/Bounty Bob 144 KB. Devolve os KB totais, 0 se inválido.
+  /// 8: Crystal Quest, Bounty Bob e Super Circus Atari, 32, 48, 64, 128 ou 144 KB (`prg_kb` 0 = 144). Devolve os KB totais, 0 se inválido.
   inline uint16_t a78Kb(uint16_t mapper, uint16_t kb)
   {
     switch (mapper)
     {
       case 0: return (kb == 16 || kb == 32 || kb == 48) ? kb : 0;
-      case 1: return 128;
+      case 1: return kb == 0 ? 128 : ((kb == 128 || kb == 256) ? kb : 0);      // 256 KB e os tamanhos do mapper 8: D314
       case 2: return 144;
       case 3: return 64;
       case 4: return 128;
       case 5: case 6: return 64;
       case 7: return (kb == 32 || kb == 48 || kb == 64 || kb == 128) ? (kb > 64 ? 256 : 2 * a78Std(kb)) : 0;
-      case 8: return 144;
+      case 8: return kb == 0 ? 144 : ((kb == 32 || kb == 48 || kb == 64 || kb == 128 || kb == 144) ? kb : 0);
       default: return 0;
     }
   }

@@ -20,6 +20,9 @@ class AtariTest {
     @Test fun tamanhos7800() {
         assertEquals(listOf(16, 32, 48), listOf(16, 32, 48).map { Atari.a7800Kb(0, it) }); assertEquals(0, Atari.a7800Kb(0, 64))
         assertEquals(listOf(128, 144, 64, 128, 64, 64, 144), listOf(1, 2, 3, 4, 5, 6, 8).map { Atari.a7800Kb(it, 0) }); assertEquals(0, Atari.a7800Kb(9, 16))
+        assertEquals(listOf(128, 256, 0), listOf(128, 256, 64).map { Atari.a7800Kb(1, it) })                                   // D314
+        assertEquals(listOf(32, 48, 64, 128, 144, 0), listOf(32, 48, 64, 128, 144, 16).map { Atari.a7800Kb(8, it) })
+        assertNull(Rules.atari(CartSystem.A7800, 1, 0)); assertNull(Rules.atari(CartSystem.A7800, 8, 32)); assertNotNull(Rules.atari(CartSystem.A7800, 8, 16))
         assertEquals(listOf(64, 96, 96, 256), listOf(32, 48, 64, 128).map { Atari.a7800Kb(7, it) }); assertEquals(0, Atari.a7800Kb(7, 16))
     }
 

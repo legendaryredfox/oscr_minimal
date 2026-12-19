@@ -30,6 +30,7 @@ int main() {
   CHECK(a78Kb(0, 16) == 16 && a78Kb(0, 32) == 32 && a78Kb(0, 48) == 48 && a78Kb(0, 64) == 0 && a78Kb(0, 8) == 0);
   CHECK(a78Kb(1, 0) == 128 && a78Kb(2, 0) == 144 && a78Kb(3, 0) == 64 && a78Kb(4, 0) == 128 && a78Kb(5, 0) == 64 && a78Kb(6, 0) == 64 && a78Kb(8, 0) == 144 && a78Kb(9, 16) == 0);
   CHECK(a78Kb(7, 32) == 64 && a78Kb(7, 48) == 96 && a78Kb(7, 64) == 96 && a78Kb(7, 128) == 256 && a78Kb(7, 16) == 0 && a78Kb(7, 144) == 0);
+  CHECK(a78Kb(1, 128) == 128 && a78Kb(1, 256) == 256 && a78Kb(1, 64) == 0 && a78Kb(8, 32) == 32 && a78Kb(8, 48) == 48 && a78Kb(8, 64) == 64 && a78Kb(8, 128) == 128 && a78Kb(8, 144) == 144 && a78Kb(8, 16) == 0);   // D314
   CHECK(a78Std(16) == 16 && a78Std(17) == 32 && a78Std(32) == 32 && a78Std(33) == 48 && a78Std(64) == 48);
   // Atari 8 bits e Lynx (D210)
   CHECK(oscr::atari8::sizeIndex(8) == 0 && oscr::atari8::sizeIndex(40) == 3 && oscr::atari8::sizeIndex(128) == 5 && oscr::atari8::sizeIndex(24) == oscr::atari8::kBad);

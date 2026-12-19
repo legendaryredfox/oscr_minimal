@@ -262,10 +262,11 @@ namespace OSCR::Cores::Atari7800
     readSegment(0xC000, 0x10000);  // 16K
   }
 
-  void readSupergame()
+  // fork oscr_minimal (D314): SuperGame de 256K e tamanhos do mapper 8 trazidos do OSCR legado (e11821d, adc4dd1)
+  void readSupergame(uint8_t endbank)
   {
-    readSegmentBank(0, 7);         // Bank 0-6 16K * 7 = 112K
-    readSegment(0xC000, 0x10000);  // Bank 7  +16K = 128K
+    readSegmentBank(0, endbank);   // Bank 0-6 16K * 7 = 112K || Bank 0-14 16K * 15 = 240K
+    readSegment(0xC000, 0x10000);  // Bank 7  +16K = 128K || Bank 15 +16K = 256K
   }
 
   void writeData(uint16_t addr, uint8_t data)
@@ -370,8 +371,8 @@ namespace OSCR::Cores::Atari7800
       readStandard();
       break;
 
-    case 1: // SuperGame 128K [78SG]
-      readSupergame();
+    case 1: // SuperGame 128K/256K [78SG/ARTI]
+      readSupergame(romSize > 128 ? 15 : 7);
       break;
 
     case 2: // SuperGame - Alien Brigade/Crossbow 144K [78S9]
@@ -441,10 +442,33 @@ namespace OSCR::Cores::Atari7800
       }
       break;
 
-    case 8: // Bentley Bear's Crystal Quest/Bounty Bob Strikes Back!
-      readSegment(0x4000, 0x8000);   //            16K
-      readSegmentBank(0, 7);         // Bank 0-6 +112K
-      readSegment(0xC000, 0x10000);  // Bank 7   + 16K = 144K
+    case 8: // Bentley Bear's Crystal Quest/Bounty Bob Strikes Back!/Super Circus Atari
+      if (romSize != 32)
+      {
+        readSegment(0x4000, 0x8000); //            16K
+      }
+
+      switch (romSize)
+      {
+      case 32:
+      case 48:
+        readSegmentBank(0, 1);       // Bank 0   + 16K
+        break;
+
+      case 64:
+        readSegmentBank(0, 2);       // Bank 0-1 + 32K
+        break;
+
+      case 128:
+        readSegmentBank(0, 6);       // Bank 0-5 + 96K
+        break;
+
+      default:                       // 144K
+        readSegmentBank(0, 7);       // Bank 0-6 +112K
+        break;
+      }
+
+      readSegment(0xC000, 0x10000);  // Bank 7   + 16K
       break;
     }
 

@@ -7,12 +7,13 @@ from __future__ import annotations
 # id -> nome (os ids do `a5200-mappers` e do `a7800-mappers` do OSCR). Os tamanhos saem de `a5200_kb` e `a7800_kb`.
 A5200: dict[int, str] = {0: "Standard 4K/8K/16K/32K", 1: "Two Chip 16K", 2: "Bounty Bob Strikes Back 40K"}
 A7800: dict[int, str] = {
-    0: "Standard 16K/32K/48K", 1: "SuperGame 128K", 2: "SuperGame 144K [78S9]", 3: "F-18 Hornet 64K [78AB]", 4: "Double Dragon/Rampage 128K [78AC]",
-    5: "Realsports Baseball etc. 64K [78S4]", 6: "Karateka (PAL) 64K [78S4]", 7: "Bankset 32K/48K/64K/128K", 8: "Crystal Quest/Bounty Bob 144K",
+    0: "Standard 16K/32K/48K", 1: "SuperGame 128K/256K", 2: "SuperGame 144K [78S9]", 3: "F-18 Hornet 64K [78AB]", 4: "Double Dragon/Rampage 128K [78AC]",
+    5: "Realsports Baseball etc. 64K [78S4]", 6: "Karateka (PAL) 64K [78S4]", 7: "Bankset 32K/48K/64K/128K", 8: "Crystal Quest/Bounty Bob/Super Circus Atari 32K-144K",
 }
-# Mappers que pedem `--prg` (os outros têm tamanho fixo e ignoram o campo)
+# Mappers que pedem `--prg` (os outros têm tamanho fixo e ignoram o campo); no 7800, 1 e 8 aceitam 0 = 128 e 144 KB (D314)
 A5200_SIZED = {0: (4, 8, 16, 32)}
-A7800_SIZED = {0: (16, 32, 48), 7: (32, 48, 64, 128)}
+A7800_SIZED = {0: (16, 32, 48), 1: (128, 256), 7: (32, 48, 64, 128), 8: (32, 48, 64, 128, 144)}
+A7800_DEFAULT = {1: 128, 8: 144}
 
 
 def a5200_kb(mapper: int, kb: int) -> int:
@@ -32,7 +33,9 @@ def a7800_kb(mapper: int, kb: int) -> int:
         return kb if kb in (16, 32, 48) else 0
     if mapper == 7:
         return (256 if kb > 64 else 2 * _a7800_std(kb)) if kb in (32, 48, 64, 128) else 0
-    return {1: 128, 2: 144, 3: 64, 4: 128, 5: 64, 6: 64, 8: 144}.get(mapper, 0)
+    if mapper in A7800_DEFAULT:
+        return A7800_DEFAULT[mapper] if kb == 0 else (kb if kb in A7800_SIZED[mapper] else 0)
+    return {2: 144, 3: 64, 4: 128, 5: 64, 6: 64}.get(mapper, 0)
 
 
 # Atari 8 bits (D210): tamanhos do slot esquerdo (a tabela `romSizes` do núcleo Atari8.cpp); o slot direito é sempre 8 KB.

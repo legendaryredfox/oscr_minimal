@@ -850,6 +850,11 @@ namespace OSCR::Cores::MegaDrive
         cartSize = 0x200000;
         chksum = 0x6965;
         break;
+
+      case 0x4581:  // True Galactic Mission (Aftermarket); fork oscr_minimal (D314): do OSCR legado (b62b8db)
+        cartSize = 0x400000;
+        chksum = 0x0694;
+        break;
       }
     }
     if (cartSize == 0xC0000)

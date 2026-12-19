@@ -221,6 +221,24 @@ Quase tudo é limpeza sem mudança de comportamento. A lista abaixo separa o que
 
 Nenhuma correção de bug que afete o que o fork usa. O upstream seguiu em refatoração e em ferramentas de build. Próxima conferência: quando entrar o F-11 (BS-X) ou o F-20, ou quando o `oscr-firmware` passar de `e5a0832`.
 
+<a id="upstream-2026-12-19"></a>
+
+### Nova conferência em 2026-12-19 (D314)
+
+**`oscartreader/oscr-firmware`:** um commit novo desde `e5a0832`, o `2aef457` (2026-11-29, "Ensure each core compiles on its own + more"), 20 arquivos. Só dependências de compilação, `Endian` em outro espaço de nomes e duas funções de aviso que o fork já tinha (D276). Nada a trazer.
+
+**`sanni/cartreader` (o OSCR legado):** o último commit é de 2026-03-16 (aponta para o projeto novo). Foram lidos os diffs dos commits desde junho de 2025 que, pelo título, corrigem leitura ou gravação nos núcleos; os outros só pelo título. Cinco correções faltavam tanto no fork quanto no `oscr-firmware` atual e valem para funções que o fork oferece:
+
+| Commit | Correção | No fork (D314) |
+|---|---|---|
+| `8e804d8` (2026-03-07) | NES, MMC1: o modo de CHR não era escrito antes de ler o CHR (Tetris, Dr. Mario, Boulder Dash, Anticipation) | trazida |
+| `78a3780` (2026-01-11) | SNES, SA-1: regravar os 16 primeiros bytes da SRAM, o primeiro por último (Super Bomberman Panic Bomber W, PGA Tour 96) | trazida; os bytes ficam guardados, porque o fluxo serial não volta |
+| `2e242ed` (2025-09-10) | NES, mapper 206 de 32 KB: os dois primeiros bancos não eram escolhidos (Babel no Tou) | trazida |
+| `b62b8db` (2025-12-19) | Mega Drive: True Galactic Mission diz 1 MB no cabeçalho e tem 4 MB | trazida |
+| `e11821d`, `adc4dd1` (2025-09) | Atari 7800: SuperGame de 256 KB; mapper 8 de 32, 48, 64 e 128 KB, além de 144 | trazida |
+
+Não trazidas: mapper 380 do NES (`93ae9a1`; o protocolo não oferece esse mapper), busca automática do mapper do NES pelo CRC32 (`4a046ae`; aqui o mapper vem do PC), 72 e 120 Mbit no menu de tamanho do Mega Drive (`f896fb4`; o fork não usa o menu) e a leitura do repro 18-em-1 do N64 (`46487f4`, `1a5cfa8`, `462ae5d`; função nova, que o `oscr-firmware` também não tem) e a gravação de flash de Game Boy com MBC1 de 1 MB e com o M29F160 (`3a2acc5`, `8b7f1f0`; o fork só oferece os chips com MBC3, MBC5 ou sem MBC). As do e-Reader do GBA (`1717218`) e do mapper 312 (`fd45e28`) já estavam no fork.
+
 <a id="estimativa-corrente-u3"></a>
 
 ## Corrente do regulador de 3,3 V (MCP1700) com GBA e N64 (K-3)

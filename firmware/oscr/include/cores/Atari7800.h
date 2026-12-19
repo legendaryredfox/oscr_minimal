@@ -27,7 +27,7 @@ namespace OSCR::Cores::Atari7800
   void readSegment(uint16_t startaddr, uint32_t endaddr);
   void readSegmentBank(uint8_t startbank, uint8_t endbank);
   void readStandard();
-  void readSupergame();
+  void readSupergame(uint8_t endbank = 7);
   void writeData(uint16_t addr, uint8_t data);
   void bankSwitch(uint16_t addr);
   void readROM();

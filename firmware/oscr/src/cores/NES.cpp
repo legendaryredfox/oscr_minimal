@@ -1510,6 +1510,11 @@ namespace OSCR::Cores::NES
       case 999:
         if ((NES_MAPPER == 206) && (NES_PRG == 1))
         {
+          // fork oscr_minimal (D314): correção do OSCR legado (2e242ed, Babel no Tou); sem ela os bancos de $8000 e $A000 são os que sobraram no chip
+          write_prg_byte(0x8000, 6);
+          write_prg_byte(0x8001, 0);
+          write_prg_byte(0x8000, 7);
+          write_prg_byte(0x8001, 1);
           dumpBankPRG(0x0, 0x8000, base);
         }
         else
@@ -3134,8 +3139,10 @@ namespace OSCR::Cores::NES
     case 1:
     case 155:
       banks = OSCR::Util::power<2>(NES_CHR);
+      // fork oscr_minimal (D314): correção do OSCR legado (sanni/cartreader 8e804d8) que o firmware novo não tem; sem ela o modo de CHR (4K ou 8K) é o que sobrou no chip
+      write_prg_byte(0x8000, 0x80);            // Clear Register
+      write_mmc1_byte(0x8000, 0x00);           // Mapper control
       for (size_t i = 0; i < banks; i += 2) {  // 8K/16K/32K/64K/128K (Bank #s are based on 4K Banks)
-        write_prg_byte(0x8000, 0x80);          // Clear Register
         write_mmc1_byte(0xA000, i);
         dumpBankCHR(0x0, 0x2000);
       }

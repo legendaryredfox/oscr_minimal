@@ -117,7 +117,7 @@ object Rules {
     /** Atari 5200 e 7800 (F-20, D209): o mapper tem que ser um dos ids do `readROM` do OSCR e, nos que pedem tamanho, o `prg` tem que ser um dos aceitos. */
     fun atari(system: CartSystem, mapper: Int, kb: Int): Problem? {
         val m = Atari.mappers(system).firstOrNull { it.id == mapper } ?: return Problem(S.V_ATARI_MAPPER)
-        return if (m.sized.isEmpty() || kb in m.sized) null else Problem(S.V_ATARI_SIZE)
+        return if (m.sized.isEmpty() || kb in m.sized || (kb == 0 && m.default != 0)) null else Problem(S.V_ATARI_SIZE)
     }
 
     /** Atari 8 bits (D210): o slot direito ignora o tamanho; o esquerdo pede um dos tamanhos da tabela do núcleo. */

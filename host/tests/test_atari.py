@@ -39,6 +39,8 @@ def test_tamanhos_5200():
 def test_tamanhos_7800():
     assert [A.a7800_kb(0, k) for k in (16, 32, 48)] == [16, 32, 48] and A.a7800_kb(0, 64) == 0
     assert [A.a7800_kb(m, 0) for m in (1, 2, 3, 4, 5, 6, 8)] == [128, 144, 64, 128, 64, 64, 144] and A.a7800_kb(9, 16) == 0
+    assert [A.a7800_kb(1, k) for k in (128, 256, 64)] == [128, 256, 0]                                  # D314
+    assert [A.a7800_kb(8, k) for k in (32, 48, 64, 128, 144, 16, 256)] == [32, 48, 64, 128, 144, 0, 0]
     assert [A.a7800_kb(7, k) for k in (32, 48, 64, 128)] == [64, 96, 96, 256] and A.a7800_kb(7, 16) == 0
 
 
@@ -49,7 +51,7 @@ def test_mesmas_regras_no_firmware():
     if cxx is None:
         import pytest; pytest.skip("sem compilador C++")
     cases52 = [(m, k) for m in range(0, 5) for k in (0, 4, 8, 12, 16, 32, 40)]
-    cases78 = [(m, k) for m in range(0, 10) for k in (0, 16, 32, 48, 64, 128, 144)]
+    cases78 = [(m, k) for m in range(0, 10) for k in (0, 16, 32, 48, 64, 128, 144, 256)]
     src = '#include <stdio.h>\n#include "dumper/AtariCore.h"\nint main(){\n'
     src += "".join(f'printf("%d\\n", oscr::atari::a52Kb({m},{k}));' for m, k in cases52)
     src += "".join(f'printf("%d\\n", oscr::atari::a78Kb({m},{k}));' for m, k in cases78) + "return 0;}\n"
