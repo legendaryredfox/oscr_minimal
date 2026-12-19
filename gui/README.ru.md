@@ -12,12 +12,13 @@ Linux, macOS и Windows. Языки: **португальский (pt-BR), ан�
 
 ```
 ./gradlew :shared:jvmTest        # тесты (протокол, клиент с имитацией устройства, языки)
+./gradlew :desktopApp:test       # тесты окна без экрана (диалоги прошивки)
 ./gradlew :desktopApp:run        # открывает окно
 ./gradlew :cliApp:installDist    # CLI в cliApp/build/install/dumper/bin/dumper (--help; --simulate работает без платы)
 ./gradlew :desktopApp:packageDistributionForCurrentOS   # .deb / .dmg / .msi для текущей ОС
 ```
 
-**Плата и прошивка (D162):** поле **Подключённая плата** (карточка «Подключение») заставляет программу при подключении проверить прошивку Arduino, записать профиль платы (`BOARD`) и, если поддержки не хватает, прошить прошивку из `firmware/images/` (генерируется `tools/build_images.py`) после диалога подтверждения. Логика в `shared/.../Boards.kt` (зеркало `host/oscr_host/boards.py`) и `desktopApp/.../Main.kt` (`applyBoard`, `actBoardConfirmed`). Диалог и прошивка **не имеют автотестов** в GUI; CLI на Kotlin покрывает тот же план (`BoardCliTest`). `tools/gui_smoke.sh` открывает окно и проверяет, что оно не пустое.
+**Плата и прошивка (D162):** поле **Подключённая плата** (карточка «Подключение») заставляет программу при подключении проверить прошивку Arduino, записать профиль платы (`BOARD`) и, если поддержки не хватает, прошить прошивку из `firmware/images/` (генерируется `tools/build_images.py`) после диалога подтверждения. Логика в `shared/.../Boards.kt` (зеркало `host/oscr_host/boards.py`) и `desktopApp/.../Main.kt` (`applyBoard`, `actBoardConfirmed`). Диалог и всё, что идёт после него, покрыты автотестом с имитацией порта и avrdude (`FirmwareDialogTest`, D310); CLI на Kotlin покрывает тот же план (`BoardCliTest`). `tools/gui_smoke.sh` открывает окно и проверяет, что оно не пустое.
 
 ## Как запускать программы
 
@@ -85,7 +86,7 @@ python3 dumper.py dump -s snes -o game
 ### 6. Тесты и сборка
 
 ```
-./gradlew --offline :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin
+./gradlew --offline :shared:jvmTest :desktopApp:test :cliApp:compileKotlin
 ```
 
 ### 7. Если что-то пошло не так
@@ -100,4 +101,4 @@ python3 dumper.py dump -s snes -o game
 
 Порядок проверки на стенде: `docs/referencia/teste-de-bancada.md`. Полное руководство: `docs/referencia/uso.md`.
 
-Состояние: модуль `shared` и `desktopApp` **собираются**, тесты проходят; окно открывается на виртуальном дисплее (`tools/gui_smoke.sh`). В Linux GUI прошила прошивку в Mega без шилда (D196–D199); чтение и запись картриджей на `16_bits` v1.0 (D244–D247) делались через CLI. Диалог смены прошивки не имеет автотеста. Нужно ещё проверить `jSerialComm` на 1 000 000 бод в macOS и Windows (CH340 и ATmega16U2). В Linux пользователь должен быть в группе `dialout`; в Windows/старых macOS для CH340 нужен драйвер.
+Состояние: модуль `shared` и `desktopApp` **собираются**, тесты проходят; окно открывается на виртуальном дисплее (`tools/gui_smoke.sh`). В Linux GUI прошила прошивку в Mega без шилда (D196–D199); чтение и запись картриджей на `16_bits` v1.0 (D244–D247) делались через CLI. Диалог смены прошивки покрыт автотестом с имитацией порта и avrdude (D310). Нужно ещё проверить `jSerialComm` на 1 000 000 бод в macOS и Windows (CH340 и ATmega16U2). В Linux пользователь должен быть в группе `dialout`; в Windows/старых macOS для CH340 нужен драйвер.

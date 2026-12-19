@@ -5,7 +5,7 @@ import java.util.prefs.Preferences
 
 /** Preferências do usuário entre execuções (idioma, porta, baud, sistema, pasta, tamanho da janela, primeira execução). */
 object Prefs {
-    private val p: Preferences = Preferences.userRoot().node("oscr_minimal")
+    private val p: Preferences = Preferences.userRoot().node(System.getProperty("oscr.prefs.node") ?: "oscr_minimal")     // os testes usam outro nó, para não mexer nas do usuário
     private fun <T> safe(default: T, block: () -> T): T = try { block() } catch (_: Exception) { default }   // sem preferências, o programa segue com os padrões
 
     var lang: String? get() = safe(null) { p.get("lang", null) }; set(v) = safe(Unit) { if (v == null) p.remove("lang") else p.put("lang", v) }

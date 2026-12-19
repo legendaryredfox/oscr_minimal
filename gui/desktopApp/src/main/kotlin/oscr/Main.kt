@@ -94,13 +94,13 @@ private fun safeName(title: String, fallback: String): String = title.replace(Re
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
+fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) -> Unit = {}) {
     var lang by remember { mutableStateOf(Lang.entries.firstOrNull { it.tag == Prefs.lang } ?: I18n.fromLocale(Locale.getDefault().toString())) }
     SideEffect { CurrentLang.value = lang }
     fun t(k: S) = I18n.t(lang, k)
     fun f(k: S, vararg a: Any) = I18n.f(lang, k, *a)
 
-    var ports by remember { mutableStateOf(SerialTransport.ports()) }
+    var ports by remember { mutableStateOf(deps.ports()) }
     var port by remember { mutableStateOf(Prefs.port.takeIf { p -> ports.any { it.name == p } } ?: ports.firstOrNull()?.name ?: "") }
     var baud by remember { mutableStateOf(Prefs.baud) }
     var planned by remember { mutableStateOf<PlannedSystem?>(null) }   // cartucho do OSCR ainda sem suporte (stub): nada é enviado ao dispositivo
@@ -323,7 +323,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     /** Roda o plano da placa escolhida. `c`/`i` nulos = o Arduino não respondeu. Devolve true se a conexão pode seguir. */
     suspend fun applyBoard(c: OscrClient?, i: DeviceInfo?): Boolean {
         val profile = try { BoardPlanner.resolve(boardSpec) } catch (e: BoardException) { say(t(S.ERR_PREFIX) + ": " + e.message); return i != null }
-        val images = withContext(Dispatchers.IO) { BoardPlanner.loadImages(null) }
+        val images = withContext(Dispatchers.IO) { deps.images() }
         val st = if (c != null && i != null && i.boardProfile) withContext(Dispatchers.IO) { try { c.board() } catch (e: DeviceError) { null } } else null
         val plan = BoardPlanner.plan(profile, i, st, images)
         when (plan.action) {
@@ -345,18 +345,18 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     fun actBoardConfirmed(req: BoardRequest) {
         run(S.STAGE_FLASHING_FW, needsCart = false) {
             val img = req.plan.image ?: return@run
-            val exe = try { FirmwareFlash.findAvrdude(null) } catch (e: FirmwareException) { say(t(S.ERR_PREFIX) + ": " + t(S.FW_NO_AVRDUDE)); return@run }
+            val exe = try { deps.findAvrdude() } catch (e: FirmwareException) { say(t(S.ERR_PREFIX) + ": " + t(S.FW_NO_AVRDUDE)); return@run }
             dropConnection(null)
             val (code, err) = withContext(Dispatchers.IO) {
-                FirmwareFlash.run(FirmwareFlash.command(exe, req.port, img.hex, true)) { label, pct -> stage = if (label == "writing") S.STAGE_FLASHING_FW else S.STAGE_VERIFYING_FW; progress = pct / 100f }
+                deps.flash(FirmwareFlash.command(exe, req.port, img.hex, true)) { label, pct -> stage = if (label == "writing") S.STAGE_FLASHING_FW else S.STAGE_VERIFYING_FW; progress = pct / 100f }
             }
             if (code != 0) { say(t(S.ERR_PREFIX) + ": " + f(S.FW_FAILED, err.ifEmpty { "código $code" })); return@run }
             stage = S.STAGE_BOARD; progress = 0f
-            var opened: Triple<SerialTransport, OscrClient, DeviceInfo>? = null
+            var opened: Triple<Transport, OscrClient, DeviceInfo>? = null
             for (attempt in 1..12) {                                              // o Mega reinicia: a porta some por um instante
                 delay(1000)
-                var x: SerialTransport? = null
-                try { opened = withContext(Dispatchers.IO) { val tx = SerialTransport(req.port, 1_000_000); x = tx; val cl = OscrClient(tx, 500); Triple(tx, cl, infoAfterBoot(tx, cl)) }; break }
+                var x: Transport? = null
+                try { opened = withContext(Dispatchers.IO) { val tx = deps.open(req.port, 1_000_000); x = tx; val cl = OscrClient(tx, 500); Triple(tx, cl, infoAfterBoot(tx, cl)) }; break }
                 catch (e: Exception) { x?.close() }
             }
             val got = opened
@@ -364,7 +364,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             val (tx, cl, ni) = got
             transport = tx; client = cl; info = ni; baud = 1_000_000
             val st = if (ni.boardProfile) withContext(Dispatchers.IO) { try { cl.board() } catch (e: DeviceError) { null } } else null
-            val again = BoardPlanner.plan(req.profile, ni, st, BoardPlanner.loadImages(null))
+            val again = BoardPlanner.plan(req.profile, ni, st, deps.images())
             when (again.action) {
                 BoardAction.FLASH, BoardAction.UNSUPPORTED -> say(t(S.ERR_PREFIX) + ": " + f(S.BOARD_STILL_MISSING, req.profile.label, reasonsText(again.reasons)))
                 BoardAction.SET_PROFILE -> {
@@ -384,10 +384,10 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             val order = listOf(baud) + Proto.BAUDS.filter { it != baud }
             var last: Exception? = null
             for (b in order) {
-                var tr: SerialTransport? = null
+                var tr: Transport? = null
                 try {
                     val (tr2, c, i) = withContext(Dispatchers.IO) {
-                        val x = SerialTransport(port, b); tr = x
+                        val x = deps.open(port, b); tr = x
                         val cl = OscrClient(x, 500)
                         Triple(x, cl, infoAfterBoot(x, cl))
                     }
@@ -409,7 +409,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
     /** Firmware do Arduino (D131): confere o .hex e o avrdude e pede a confirmação. */
     fun actFwAsk() {
         if (port.isEmpty()) { say(t(S.ERR_PREFIX) + ": " + t(S.FW_NO_PORT)); return }
-        try { fwReq = FirmwareRequest(FirmwareFlash.findHex(fwHex?.path), FirmwareFlash.findAvrdude(null), port) }
+        try { fwReq = FirmwareRequest(deps.findHex(fwHex?.path), deps.findAvrdude(), port) }
         catch (e: FirmwareException) { say(t(S.ERR_PREFIX) + ": " + t(if (e.kind == "no_avrdude") S.FW_NO_AVRDUDE else S.FW_NO_HEX)) }
     }
 
@@ -418,7 +418,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
         run(S.STAGE_FLASHING_FW, needsCart = false) {
             dropConnection(null)
             val (code, err) = withContext(Dispatchers.IO) {
-                FirmwareFlash.run(FirmwareFlash.command(req.exe, req.port, req.hex, true)) { label, pct ->
+                deps.flash(FirmwareFlash.command(req.exe, req.port, req.hex, true)) { label, pct ->
                     stage = if (label == "writing") S.STAGE_FLASHING_FW else S.STAGE_VERIFYING_FW; progress = pct / 100f
                 }
             }
@@ -974,7 +974,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
                     ComboBox(value = ports.firstOrNull { it.name == port }?.label ?: "—", enabled = !connected && ports.isNotEmpty(), modifier = Modifier.weight(1f)) { close ->
                         ports.forEach { p -> DropdownMenuItem(text = { Text(p.label) }, onClick = { port = p.name; close() }) }
                     }
-                    TextButton(enabled = !connected, onClick = { ports = SerialTransport.ports(); if (ports.none { it.name == port }) port = ports.firstOrNull()?.name ?: "" }) { Text(t(S.REFRESH)) }
+                    TextButton(enabled = !connected, onClick = { ports = deps.ports(); if (ports.none { it.name == port }) port = ports.firstOrNull()?.name ?: "" }) { Text(t(S.REFRESH)) }
                 }
             }
             if (ports.isEmpty()) Callout(t(S.NO_PORTS), Tone.ERROR)

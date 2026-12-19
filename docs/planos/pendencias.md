@@ -4,7 +4,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 
 ## Critério de pronto (vale para todo item novo)
 
-1. `make -C firmware/oscr/pc-tests test`, `cd host && python3 -m pytest -q` e `cd gui && ./gradlew --offline :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin` verdes; `tools/gui_smoke.sh` abre a janela.
+1. `make -C firmware/oscr/pc-tests test`, `cd host && python3 -m pytest -q` e `cd gui && ./gradlew --offline :shared:jvmTest :desktopApp:test :cliApp:compileKotlin` verdes; `tools/gui_smoke.sh` abre a janela.
 2. `pio run -e SerialASCII` compila e `python3 tools/flash_budget.py check` passa (limites: 98 % do flash desde a D279, 80 % da RAM). Imagem única enquanto couber; variante só se a medição provar que não cabe (decisão do usuário, 2026-11-14, D162).
 3. Protocolo documentado em `docs/referencia/protocolo.md` antes de implementar; textos da GUI e da CLI nos 4 idiomas.
 4. Entrada nova em `docs/decisoes.md` e `docs/referencia/funcoes-oscr.md` atualizado.
@@ -60,7 +60,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **F-16, resto:** dois chips no mesmo cartucho. O limite de 2 MiB passou a ser medido (D308; falta rodar nos dois cartuchos S29GL064N do usuário: `detect -s md --flash-id` tem que dar `reach` 2097152 no KY Technology).
 - **D-4** (acima).
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
-- Teste automático do diálogo de troca de firmware da GUI; dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
+- dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
 
 ## Só com hardware, cartucho, medição, pessoa ou CI
 

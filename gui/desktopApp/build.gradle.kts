@@ -12,6 +12,17 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation("com.fazecast:jSerialComm:2.11.4")   // porta serial em Linux, macOS e Windows
+    testImplementation(kotlin("test-junit"))
+    testImplementation(compose.desktop.uiTestJUnit4)
+}
+
+// Testes da janela sem tela: o Compose desenha em memória. Preferências num nó próprio, dentro de build/, para não mexer nas do usuário.
+tasks.test {
+    val prefs = layout.buildDirectory.dir("testPrefs").get().asFile
+    doFirst { prefs.deleteRecursively(); prefs.mkdirs() }
+    systemProperty("java.awt.headless", "true")
+    systemProperty("oscr.prefs.node", "oscr_minimal_teste")
+    systemProperty("java.util.prefs.userRoot", prefs.path)
 }
 
 // H-7: o instalador leva as imagens do firmware (firmware/images, gerada por tools/build_images.py) e o avrdude. O avrdude não é baixado aqui:

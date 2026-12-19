@@ -12,12 +12,13 @@ Linux, macOS e Windows. Idiomas: **português (pt-BR), inglês, russo e chinês*
 
 ```
 ./gradlew :shared:jvmTest        # testes (protocolo, cliente com dispositivo simulado, idiomas)
+./gradlew :desktopApp:test       # testes da janela, sem tela (diálogos de gravação do firmware)
 ./gradlew :desktopApp:run        # abre a janela
 ./gradlew :cliApp:installDist    # CLI em cliApp/build/install/dumper/bin/dumper (--help; --simulate funciona sem placa)
 ./gradlew :desktopApp:packageDistributionForCurrentOS   # .deb / .dmg / .msi do sistema atual
 ```
 
-**Placa e firmware (D162):** o campo **Placa ligada** (cartão Conexão) faz o programa conferir o firmware do Arduino ao conectar, gravar o perfil da placa (`BOARD`) e, se faltar suporte, gravar o firmware de `firmware/images/` (gerado por `tools/build_images.py`) depois de um diálogo de confirmação. Lógica em `shared/.../Boards.kt` (espelha `host/oscr_host/boards.py`) e `desktopApp/.../Main.kt` (`applyBoard`, `actBoardConfirmed`). O diálogo e a gravação **não têm teste automático** na GUI; a CLI Kotlin cobre o mesmo plano (`BoardCliTest`). `tools/gui_smoke.sh` abre a janela e confere que não está em branco.
+**Placa e firmware (D162):** o campo **Placa ligada** (cartão Conexão) faz o programa conferir o firmware do Arduino ao conectar, gravar o perfil da placa (`BOARD`) e, se faltar suporte, gravar o firmware de `firmware/images/` (gerado por `tools/build_images.py`) depois de um diálogo de confirmação. Lógica em `shared/.../Boards.kt` (espelha `host/oscr_host/boards.py`) e `desktopApp/.../Main.kt` (`applyBoard`, `actBoardConfirmed`). O diálogo e o que vem depois dele têm teste automático com a porta e o avrdude simulados (`FirmwareDialogTest`, D310); a CLI Kotlin cobre o mesmo plano (`BoardCliTest`). `tools/gui_smoke.sh` abre a janela e confere que não está em branco.
 
 ## Como rodar os programas
 
@@ -85,7 +86,7 @@ Mesmo contrato da CLI Kotlin. Testes: `cd host && python3 -m pytest -q`.
 ### 6. Testes e compilação
 
 ```
-./gradlew --offline :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin
+./gradlew --offline :shared:jvmTest :desktopApp:test :cliApp:compileKotlin
 ```
 
 ### 7. Se algo der errado
@@ -100,4 +101,4 @@ Mesmo contrato da CLI Kotlin. Testes: `cd host && python3 -m pytest -q`.
 
 Roteiro de teste em bancada: `docs/referencia/teste-de-bancada.md`. Guia de uso completo: `docs/referencia/uso.md`.
 
-Estado: o módulo `shared` e o `desktopApp` **compilam** e os testes passam; a janela abre em display virtual (`tools/gui_smoke.sh`). No Linux, a GUI gravou o firmware num Mega sem shield (D196 a D199); as leituras e gravações de cartucho na `16_bits` v1.0 (D244 a D247) foram feitas pela CLI. O diálogo de troca de firmware não tem teste automático. Falta conferir o `jSerialComm` a 1.000.000 baud no macOS e no Windows (CH340 e ATmega16U2). No Linux o usuário precisa estar no grupo `dialout`; no Windows/macOS antigo o CH340 pede driver.
+Estado: o módulo `shared` e o `desktopApp` **compilam** e os testes passam; a janela abre em display virtual (`tools/gui_smoke.sh`). No Linux, a GUI gravou o firmware num Mega sem shield (D196 a D199); as leituras e gravações de cartucho na `16_bits` v1.0 (D244 a D247) foram feitas pela CLI. O diálogo de troca de firmware tem teste automático, com a porta e o avrdude simulados (D310). Falta conferir o `jSerialComm` a 1.000.000 baud no macOS e no Windows (CH340 e ATmega16U2). No Linux o usuário precisa estar no grupo `dialout`; no Windows/macOS antigo o CH340 pede driver.

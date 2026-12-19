@@ -12,12 +12,13 @@
 
 ```
 ./gradlew :shared:jvmTest        # 测试（协议、带模拟设备的客户端、语言）
+./gradlew :desktopApp:test       # 窗口测试，无需屏幕（固件烧录对话框）
 ./gradlew :desktopApp:run        # 打开窗口
 ./gradlew :cliApp:installDist    # 命令行位于 cliApp/build/install/dumper/bin/dumper（--help；--simulate 无需板子即可使用）
 ./gradlew :desktopApp:packageDistributionForCurrentOS   # 为当前系统生成 .deb / .dmg / .msi
 ```
 
-**板子和固件（D162）：** **已连接的电路板**字段（“连接”卡片）会让程序在连接时检查 Arduino 固件、写入板子配置（`BOARD`），如缺少支持，在确认对话框之后烧录 `firmware/images/` 中的固件（由 `tools/build_images.py` 生成）。逻辑在 `shared/.../Boards.kt`（对应 `host/oscr_host/boards.py`）和 `desktopApp/.../Main.kt`（`applyBoard`、`actBoardConfirmed`）。图形界面中的对话框和烧录**没有自动测试**；Kotlin 命令行覆盖同样的流程（`BoardCliTest`）。`tools/gui_smoke.sh` 打开窗口并检查它不是空白的。
+**板子和固件（D162）：** **已连接的电路板**字段（“连接”卡片）会让程序在连接时检查 Arduino 固件、写入板子配置（`BOARD`），如缺少支持，在确认对话框之后烧录 `firmware/images/` 中的固件（由 `tools/build_images.py` 生成）。逻辑在 `shared/.../Boards.kt`（对应 `host/oscr_host/boards.py`）和 `desktopApp/.../Main.kt`（`applyBoard`、`actBoardConfirmed`）。对话框及其后的流程有自动测试，使用模拟的串口和 avrdude（`FirmwareDialogTest`，D310）；Kotlin 命令行覆盖同样的流程（`BoardCliTest`）。`tools/gui_smoke.sh` 打开窗口并检查它不是空白的。
 
 ## 如何运行程序
 
@@ -85,7 +86,7 @@ python3 dumper.py dump -s snes -o game
 ### 6. 测试和编译
 
 ```
-./gradlew --offline :shared:jvmTest :desktopApp:compileKotlin :cliApp:compileKotlin
+./gradlew --offline :shared:jvmTest :desktopApp:test :cliApp:compileKotlin
 ```
 
 ### 7. 出现问题时
@@ -100,4 +101,4 @@ python3 dumper.py dump -s snes -o game
 
 台架测试步骤：`docs/referencia/teste-de-bancada.md`。完整使用指南：`docs/referencia/uso.md`。
 
-状态：`shared` 模块和 `desktopApp` **可以编译**，测试通过；窗口可在虚拟显示器上打开（`tools/gui_smoke.sh`）。在 Linux 上，图形界面已给不带扩展板的 Mega 烧录过固件（D196 至 D199）；`16_bits` v1.0 上的卡带读写（D244 至 D247）是用命令行完成的。更换固件的对话框没有自动测试。还需要在 macOS 和 Windows 上检查 `jSerialComm` 在 1,000,000 波特下的表现（CH340 和 ATmega16U2）。Linux 用户必须在 `dialout` 组中；Windows/旧版 macOS 上的 CH340 需要驱动。
+状态：`shared` 模块和 `desktopApp` **可以编译**，测试通过；窗口可在虚拟显示器上打开（`tools/gui_smoke.sh`）。在 Linux 上，图形界面已给不带扩展板的 Mega 烧录过固件（D196 至 D199）；`16_bits` v1.0 上的卡带读写（D244 至 D247）是用命令行完成的。更换固件的对话框有自动测试，使用模拟的串口和 avrdude（D310）。还需要在 macOS 和 Windows 上检查 `jSerialComm` 在 1,000,000 波特下的表现（CH340 和 ATmega16U2）。Linux 用户必须在 `dialout` 组中；Windows/旧版 macOS 上的 CH340 需要驱动。
