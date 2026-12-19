@@ -43,7 +43,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | K-1, K-2, K-4 | `tools/check_all_boards.py`; ligações abertas; resumo das placas no `CLAUDE.md` | feito (D161) |
 | K-3 | Corrente do U3 com GBA e N64 | estimativa (D171, `docs/historico/pesquisas-2026-11.md#estimativa-corrente-u3`); medir na bancada |
 | K-5 | Pads de furo passante sobre a carcaça do USB-B do Mega (GND) | feito em todas as versões (D238, D251, D253, D307) |
-| K-6 | Pads de furo passante sob a cabeça de um M3 nos furos de fixação do Mega | feito em `megadrive_sms` v1.1, `gb_gba` v1.0 e v1.1, `megadrive` v1.2 e `16_bits` v1.3 (D312); falta a `16_bits` v1.0, abaixo |
+| K-6 | Pads de furo passante sob a cabeça de um M3 nos furos de fixação do Mega | feito em `megadrive_sms` v1.1, `gb_gba` v1.0 e v1.1, `megadrive` v1.2, `16_bits` v1.3 (D312) e na `16_bits` v1.0 (D313) |
 | D-1, D-2 | `continuacao.md` curto; registro da D159 | feito (D159, D161) |
 | D-3 | Diff do upstream `oscr-firmware` | feito (D168) |
 | D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | feito (D311): achados em `docs/historico/pesquisas-2026-11.md#pesquisa-d4`; Little Jammer e Little Jammer Pro continuam sem fonte além do OSCR |
@@ -57,7 +57,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **PC Engine, repro de HuCard (flash):** feito (D305): `rom-write -s pce`, chip `pce-flash`; falta só a bancada.
 - **WonderSwan, gravar o WonderWitch:** feito (D306): `rom-write -s ws`, chip `ww-os`; falta só a bancada.
 - **K-5:** feita em todas as versões (D307). Na `16_bits` v1.0 o R1 saiu também de perto do furo do Mega em (15,24; 50,8) (D309).
-- **K-6:** corrigida nas cinco versões achadas na D309 (D312). Falta a `16_bits` v1.0: o F1.1 fica a 2,47 mm do centro do furo do Mega em (66,04; 35,56) e a cabeça de um M3 tem 2,75 mm de raio; o `tools/check_all_boards.py` avisa. Enquanto isso, não usar parafuso nesse furo.
+- **K-6:** feita em todas as versões (D309, D312, D313); um pad sob a cabeça de um M3 nos furos do Mega agora é erro no `tools/check_all_boards.py` em qualquer placa.
 - **K-7, a conferir com a placa na mão (D312):** o furo M3 de canto MH4 do shield fica a menos de 6 mm, de centro a centro, do furo do Mega em (96,52; 2,54) em `famicom` (v1.0 3,4 mm; v1.1 3,8 mm; v1.2 3,6 mm), `famicom_nes` v1.1 (5,0 mm), `megadrive` (v1.0 4,3 mm; v1.1 e v1.2 5,3 mm), `n64` (v1.0 1,8 mm; v1.1 3,6 mm), `nes` (v1.0 3,4 mm; v1.1 3,8 mm) e `snes` (v1.0 4,3 mm; v1.1 5,3 mm). Um espaçador ali pode bater no Mega ou no parafuso dele. Não mudado.
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
 - dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).

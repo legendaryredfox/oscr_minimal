@@ -101,6 +101,6 @@ As versões abaixo foram **refeitas** com o PTC F1 (opcional; sem ele, fio ou po
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `ba32a24141d1feeb741039d6231ab3695489bdb56c88402513f8b63923ff3867` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 108,1 × 86,1 mm | `32f69cd3b6eb4600e637394945df7aedc5cb8bad002c9f9b7a1f6edac700d927` |
 | v1.2 | `dumper-v1.2-jlcpcb.zip` | 108,1 × 96,1 mm | `28f9a09541e4c9629319b0bb2e82c4ecddb5f6ad8a0812c56fc1963973963d6d` |
 | v1.3 | `dumper-v1.3-jlcpcb.zip` | 108,1 × 90,6 mm | `329a08b7a28b9b34aac09e8f0eb106eba71335c6a93b0fb918f2931f6982f61b` |

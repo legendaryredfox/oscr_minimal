@@ -129,7 +129,6 @@ def fab(board, ver):
     return errs, warns
 
 
-K6_PENDENTE = {"16_bits/hardware-v1.0"}      # F1.1 a 2,47 mm do centro do furo (D312): aviso, não erro
 PY_PCBNEW = "/usr/bin/python3"      # o Python do sistema traz o módulo pcbnew do KiCad
 
 
@@ -143,9 +142,8 @@ def usb_mega(hw):
         return [], [f"check_usb_mega.py falhou: {(r.stderr.strip().splitlines() or ['?'])[-1]}"]
     k6 = [l for l in achados if "furo do Mega" in l]
     k5 = [l for l in achados if l not in k6]
-    pendente = f"{hw.parent.name}/{hw.name}" in K6_PENDENTE
     msg = ["pad sob a cabeça de um M3 no furo do Mega (K-6): " + "; ".join(k6)] if k6 else []
-    return (["pad sobre o USB-B do Mega (K-5): " + "; ".join(k5)] if k5 else []) + ([] if pendente else msg), msg if pendente else []
+    return (["pad sobre o USB-B do Mega (K-5): " + "; ".join(k5)] if k5 else []) + msg, []
 
 
 def netlist(board):
