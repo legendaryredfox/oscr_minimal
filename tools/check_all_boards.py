@@ -6,7 +6,7 @@ Para cada boards/<placa>/hardware-<versão>/:
   - ERC e DRC (com paridade esquemático x PCB) pelo kicad-cli, em JSON;
   - falha se houver ligação aberta, curto, folga, trilhas cruzadas, via solta, furo, borda ou peça faltando;
   - silk obrigatório (CLAUDE.md seção 5): atribuição CC BY 4.0, versão da placa, lado da etiqueta do slot;
-  - nenhum pad de furo passante sobre o USB-B do Mega (K-5, tools/check_usb_mega.py).
+  - nenhum pad de furo passante sobre o USB-B do Mega (K-5) nem sob a cabeça de um parafuso M3 nos furos do Mega (K-6): tools/check_usb_mega.py.
 Para a versão atual de cada placa (boards/versoes.json):
   - tools/check_netlist.py --board <placa> (netlist x pinmap.md);
   - existência de README.md, renders, gerbers, BOM e zip da fab;
@@ -129,18 +129,23 @@ def fab(board, ver):
     return errs, warns
 
 
+K6_PENDENTE = {"16_bits/hardware-v1.0"}      # F1.1 a 2,47 mm do centro do furo (D312): aviso, não erro
 PY_PCBNEW = "/usr/bin/python3"      # o Python do sistema traz o módulo pcbnew do KiCad
 
 
 def usb_mega(hw):
-    """pads de furo passante sobre a carcaça do USB-B do Mega (tools/check_usb_mega.py)"""
+    """pads de furo passante sobre a carcaça do USB-B do Mega ou sob um parafuso dele (tools/check_usb_mega.py)"""
     r = run([PY_PCBNEW, "-I", str(ROOT / "tools/check_usb_mega.py"), str(hw / "dumper.kicad_pcb")])
     if r.returncode == 0:
         return [], []
     achados = [l for l in r.stdout.splitlines() if l.strip()]
     if not achados:
         return [], [f"check_usb_mega.py falhou: {(r.stderr.strip().splitlines() or ['?'])[-1]}"]
-    return ["pad sobre o USB-B do Mega (K-5): " + "; ".join(achados)], []
+    k6 = [l for l in achados if "furo do Mega" in l]
+    k5 = [l for l in achados if l not in k6]
+    pendente = f"{hw.parent.name}/{hw.name}" in K6_PENDENTE
+    msg = ["pad sob a cabeça de um M3 no furo do Mega (K-6): " + "; ".join(k6)] if k6 else []
+    return (["pad sobre o USB-B do Mega (K-5): " + "; ".join(k5)] if k5 else []) + ([] if pendente else msg), msg if pendente else []
 
 
 def netlist(board):

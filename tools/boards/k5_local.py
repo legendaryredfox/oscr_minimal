@@ -7,9 +7,11 @@ religa cada rede atingida, no ponto mais perto do cobre que ficou, com um rotead
 Os lugares novos ficam a mais de 4 mm dos furos de fixação do Mega (cabeça do parafuso M3). O GND volta pelas zonas, preenchidas no fim.
 Uso: /usr/bin/python3 tools/boards/k5_local.py <placa> <placa.kicad_pcb>      ex.: ... megadrive boards/megadrive/hardware-v1.1/dumper.kicad_pcb
 (a 16_bits v1.0 tem chave própria, "16_bits-v1.0")
+K-6 (D312): as chaves com versão de K6 tiram peças de perto dos furos de fixação do Mega, do mesmo jeito; depois, tools/check_usb_mega.py confere os dois defeitos.
 Sai com 1 se alguma rede não fechar (a placa não é salva). Depois: DRC, tools/check_usb_mega.py e tools/silk_mais.py."""
 import heapq
 import math
+import os
 import re
 import sys
 
@@ -29,14 +31,34 @@ TEXTO["snes"] = {**TEXTO["snes"], "R2": (19.2, 30.6, 0)}
 TEXTO["16_bits"] = {"R2": (19.2, 31.1, 0)}
 TEXTO["16_bits-v1.0"] = {"R1": (4.58, 51.77, 0)}
 TEXTO["n64"] = {**TEXTO["n64"], "D1": (23.25, 45.6, 0)}
+K6 = {                                                           # D312: peças que tinham pads sob a cabeça de um M3 nos furos do Mega
+    "megadrive_sms-v1.1": {"Q2": (70.0, 35.0, 0), "R2": (75.2, 37.5, 0), "R4": (59.4, 36.5, 0)},
+    "gb_gba-v1.0": {"F1": (70.75, 15.7, 90)},
+    "gb_gba-v1.1": {"F1": (70.75, 15.7, 90)},
+    "megadrive-v1.2": {"F1": (67.0, 12.0, 0)},
+    "16_bits-v1.3": {"Q5": (59.87, 8.93, 0), "C9": (70.45, 8.25, -90), "C8": (61.7, 37.0, -90)},
+}
+MOVER.update(K6)
+TEXTO["megadrive_sms-v1.1"] = {"Q2": (67.0, 35.3, 0), "R2": (80.0, 38.3, 0), "R4": (60.7, 34.5, 0)}
+TEXTO["gb_gba-v1.0"] = TEXTO["gb_gba-v1.1"] = {"F1": (66.55, 35.91, 90)}
+TEXTO["megadrive-v1.2"] = {"F1": (87.2, 16.2, 0)}
+TEXTO["16_bits-v1.3"] = {"Q5": (63.53, 12.49, 0), "C9": (70.45, 10.99, 0), "C8": (61.7, 32.26, 0)}
+DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy) em mm, y para cima
+    "gb_gba-v1.0": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
+    "gb_gba-v1.1": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
+    "megadrive-v1.2": {"FUSIVEL 5x20 500 mA": (3.3, 2.0), "Adaptado por: github.com/legendaryredfox/oscr_minimal": (-10, 0),
+                       "Baseado no Open Source Cartridge Reader de sanni — CC BY 4.0": (-10, 0), "Projeto original: github.com/sanni/cartreader": (-10, 0)},
+}
 LINHA = "Projeto original: github.com/sanni/cartreader"                 # nestas placas o texto passava onde o R1 ficou: (x, y) do centro
 LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (43.0, 48.1)}
-DATA = {"16_bits-v1.0": "2026-12-19"}.get(sys.argv[1], "2026-12-18")     # data do silk, para distinguir dos gerbers com o defeito
-PASSO, FOLGA, BORDA = 0.1, 0.23, 0.6
+DATA = "2026-12-19" if sys.argv[1] in ("16_bits-v1.0", *K6) else "2026-12-18"     # data do silk, para distinguir dos gerbers com o defeito
+PASSO, FOLGA, BORDA = 0.1, 0.27 if sys.argv[1] == "megadrive_sms-v1.1" else 0.23, 0.6      # a ponta fora da grade pode comer até 0,07 mm da folga
 FINO = 4                                                         # os obstáculos são desenhados numa grade FINO vezes mais fina e amostrados no centro da célula
 VIA_D, VIA_F = 0.6, 0.3
 CUSTO_VIA = 2.5                                                  # em mm de trilha
-FURO = {"16_bits-v1.0": (15.24, 50.8, 3.3)}.get(sys.argv[1])      # furo do Mega (x, y, raio) onde as redes refeitas não passam: a cabeça do M3 encosta ali
+# furos do Mega (x, y, raio) onde as redes refeitas não passam: a cabeça do M3 encosta ali. Nas placas de K6 o bloqueio vale para a face de baixo e
+# as vias: o shield não tem furo nesses pontos, então o parafuso fica todo do lado do Mega
+FUROS = [(15.24, 50.8, 3.3)] if sys.argv[1] == "16_bits-v1.0" else [(66.04, 7.62, 3.3), (66.04, 35.56, 3.3)] if sys.argv[1] in K6 else []
 CAMADAS = (pcbnew.F_Cu, pcbnew.B_Cu)
 POTENCIA = ("+5V", "+5V_CART", "VCC_CART", "+3V3")
 
@@ -101,8 +123,9 @@ def obstaculos(net, larg):
             if i.GetNetCode() != net or not net:
                 for im in trilha:
                     circulo(ImageDraw.Draw(im), i.GetPosition(), r + 0.27 + larg / 2)
-    for im in trilha + [via] if FURO else []:
-        circulo(ImageDraw.Draw(im), pcbnew.VECTOR2I(mm(OX + FURO[0]), mm(OY - FURO[1])), FURO[2] + larg / 2)
+    for im in [trilha[1], via] if placa in K6 else trilha + [via]:
+        for fx, fy, fr in FUROS:
+            circulo(ImageDraw.Draw(im), pcbnew.VECTOR2I(mm(OX + fx), mm(OY - fy)), fr + larg / 2)
     bb = b.GetBoardEdgesBoundingBox()
     bx = [(tomm(bb.GetLeft()) - X0) / PASSO, (tomm(bb.GetTop()) - Y0) / PASSO, (tomm(bb.GetRight()) - X0) / PASSO, (tomm(bb.GetBottom()) - Y0) / PASSO]
     out = []
@@ -260,17 +283,67 @@ def liga(net, larg):
     return True
 
 
+def com_pad(net):
+    return sum(1 for g in grupos(net) if any(i.GetClass() == "PAD" for i in g))
+
+
+def corta_encontros(net):
+    """Divide as trilhas da rede onde outra trilha ou via termina no meio delas: sem isso a poda tiraria a trilha inteira por causa de uma ponta solta.
+    O corte é no eixo da trilha (a projeção da ponta da outra), para não entortar o cobre."""
+    for o in itens_da_rede(net):
+        for v in [pcbnew.VECTOR2I(q) for q in ancoras(o)] if o.GetClass() != "PAD" else []:
+            for t in itens_da_rede(net):
+                if t.GetClass() != "PCB_TRACK" or t.m_Uuid.AsString() == o.m_Uuid.AsString() or not em(o, t.GetLayer()) or not t.HitTest(v):
+                    continue
+                s, e = pcbnew.VECTOR2I(t.GetStart()), pcbnew.VECTOR2I(t.GetEnd())
+                c = math.hypot(e.x - s.x, e.y - s.y)
+                k = ((v.x - s.x) * (e.x - s.x) + (v.y - s.y) * (e.y - s.y)) / c if c else 0
+                if mm(0.15) < k < c - mm(0.15):
+                    q = pcbnew.VECTOR2I(round(s.x + (e.x - s.x) * k / c), round(s.y + (e.y - s.y) * k / c))
+                    t.SetEnd(q)
+                    n = pcbnew.PCB_TRACK(b)
+                    n.SetStart(q); n.SetEnd(e); n.SetLayer(t.GetLayer()); n.SetWidth(t.GetWidth()); n.SetNetCode(net); b.Add(n)
+
+
+def junta_pontas(net):
+    """Toco de menos de 0,3 mm com uma ponta solta, que faz a ponte entre duas pontas de trilha quase no mesmo lugar: leva a ponta solta até a outra trilha.
+    O cobre fica dentro do que já existia, então a folga não muda."""
+    for t in itens_da_rede(net):
+        if t.GetClass() != "PCB_TRACK" or not 0 < t.GetLength() < mm(0.3):
+            continue
+        pontas = [(round(v.x), round(v.y)) for o in itens_da_rede(net) if em(o, t.GetLayer()) and o.m_Uuid.AsString() != t.m_Uuid.AsString() for v in ancoras(o)]
+        for fixa, solta, poe in ((t.GetStart(), t.GetEnd(), t.SetEnd), (t.GetEnd(), t.GetStart(), t.SetStart)):
+            fixa, solta = (fixa.x, fixa.y), (solta.x, solta.y)
+            if fixa not in pontas or solta in pontas:
+                continue
+            q = next((v for v in pontas if v != fixa and math.dist(v, fixa) < mm(0.2) and t.HitTest(pcbnew.VECTOR2I(*v))), None)
+            if q:
+                poe(pcbnew.VECTOR2I(*q))
+                break
+
+
 def poda(net):
     """Apaga as trilhas da rede com uma ponta solta (a ponta que chegava ao pad antigo), em cadeia; e vias sem trilha."""
-    n = 0
+    n, fica, inteira = 0, set(), com_pad(net)
     while True:
         its = itens_da_rede(net)
         fora = None
         for t in its:
+            if t.m_Uuid.AsString() in fica:
+                continue
             if t.GetClass() == "PCB_VIA":
-                if sum(1 for o in its if o.m_Uuid.AsString() != t.m_Uuid.AsString() and tocam(t, o)) < 2:
+                viz = [o for o in its if o.m_Uuid.AsString() != t.m_Uuid.AsString() and tocam(t, o)]
+                if len(viz) < 2:
                     fora = t
                     break
+                if placa in K6 and not all(any(em(o, l) for o in viz) for l in CAMADAS):      # cobre numa face só: sai se não une trilhas
+                    ng = len(grupos(net))
+                    b.RemoveNative(t)
+                    junto = len(grupos(net)) == ng
+                    b.Add(t)
+                    if junto:
+                        fora = t
+                        break
             elif t.GetClass() == "PCB_TRACK":
                 for p in (t.GetStart(), t.GetEnd()):
                     if not any(o.m_Uuid.AsString() != t.m_Uuid.AsString() and em(o, t.GetLayer()) and o.HitTest(p) for o in its):
@@ -281,7 +354,7 @@ def poda(net):
         if fora is None:                                          # toco curto com as duas pontas dentro de outro cobre da rede: sai se não ligava nada
             ng = len(grupos(net))
             for t in its:
-                if t.GetClass() == "PCB_TRACK" and t.GetLength() < mm(0.3):
+                if t.GetClass() == "PCB_TRACK" and t.GetLength() < mm(1.0 if placa in K6 else 0.3):
                     b.RemoveNative(t)
                     if len(grupos(net)) == ng:
                         n += 1
@@ -291,6 +364,10 @@ def poda(net):
                 return n
             continue
         b.RemoveNative(fora)
+        if placa in K6 and com_pad(net) > inteira:                # separaria pads: volta
+            b.Add(fora)
+            fica.add(fora.m_Uuid.AsString())
+            continue
         n += 1
 
 
@@ -299,8 +376,10 @@ movidos, redes, largura = [], {}, {}
 for t in b.GetTracks():
     if t.GetClass() == "PCB_TRACK":
         largura.setdefault(t.GetNetCode(), []).append(t.GetWidth())
+gnd_velho = []                                                   # onde estavam os pads de GND das peças movidas
 for ref, (xm, ym, rot) in MOVER[placa].items():
     f = b.FindFootprintByReference(ref)
+    gnd_velho += [pcbnew.VECTOR2I(p.GetPosition()) for p in f.Pads() if p.GetNetCode() == gnd]
     f.SetOrientationDegrees(rot)
     f.SetPosition(pcbnew.VECTOR2I(mm(OX + xm), mm(OY - ym)))
     movidos += list(f.Pads())
@@ -309,9 +388,9 @@ for p in movidos:
 apagadas = 0
 for t in list(b.GetTracks()):
     bate = any(t.GetNetCode() != p.GetNetCode() and p.GetEffectiveShape(pcbnew.F_Cu).Collide(t.GetEffectiveShape(), mm(0.21)) for p in movidos)
-    if FURO and t.GetNetCode() in redes and t.GetNetCode() != gnd:
-        bate |= t.GetEffectiveShape().Collide(pcbnew.VECTOR2I(mm(OX + FURO[0]), mm(OY - FURO[1])), mm(FURO[2]))
-    if bate or t.GetNetname() == "Net-(D1-K)":                   # a rede do LED é só R1 e D1: refeita inteira
+    if t.GetNetCode() in redes and t.GetNetCode() != gnd:
+        bate |= (placa not in K6 or t.IsOnLayer(pcbnew.B_Cu)) and any(t.GetEffectiveShape().Collide(pcbnew.VECTOR2I(mm(OX + fx), mm(OY - fy)), mm(fr)) for fx, fy, fr in FUROS)
+    if bate or (t.GetNetname() == "Net-(D1-K)" and "R1" in MOVER[placa]):      # a rede do LED é só R1 e D1: refeita inteira
         redes[t.GetNetCode()] = t.GetNetname()
         b.RemoveNative(t)
         apagadas += 1
@@ -324,6 +403,15 @@ for n in redes:
             for i in g:
                 b.RemoveNative(i)
                 apagadas += 1
+while placa in K6 and gnd_velho:                                 # trilha de GND que ia ao pad antigo: sai em cadeia até achar outro cobre
+    v = gnd_velho.pop()
+    its = itens_da_rede(gnd)
+    if sum(1 for i in its if i.HitTest(v)) == 1:
+        t = next(i for i in its if i.HitTest(v))
+        if t.GetClass() == "PCB_TRACK" and min(math.hypot(v.x - q.x, v.y - q.y) for q in (t.GetStart(), t.GetEnd())) < mm(0.6):
+            gnd_velho.append(pcbnew.VECTOR2I(max((t.GetStart(), t.GetEnd()), key=lambda q: math.hypot(v.x - q.x, v.y - q.y))))
+            b.RemoveNative(t)
+            apagadas += 1
 for ref, (xm, ym, rot) in TEXTO[placa].items():                  # a referência no silk, fora das peças vizinhas
     r = b.FindFootprintByReference(ref).Reference()
     r.SetPosition(pcbnew.VECTOR2I(mm(OX + xm), mm(OY - ym)))
@@ -331,11 +419,15 @@ for ref, (xm, ym, rot) in TEXTO[placa].items():                  # a referência
 for d in b.GetDrawings():
     if d.GetClass() == "PCB_TEXT" and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
         d.SetText(re.sub(r"\b20\d\d-\d\d-\d\d\b", DATA, d.GetText()))
+        dx, dy = DESLOCA.get(placa, {}).get(d.GetText(), (0, 0))
+        d.Move(pcbnew.VECTOR2I(mm(dx), mm(-dy)))
         if d.GetText() == LINHA and placa in LINHA_XY:
             d.SetPosition(pcbnew.VECTOR2I(mm(OX + LINHA_XY[placa][0]), mm(OY - LINHA_XY[placa][1])))
 print(f"{placa}: {apagadas} trilhas e vias apagadas; redes:", ", ".join(sorted(redes.values())))
 ok = True
-ordem = sorted((n for n in redes if n != gnd), key=lambda n: (redes[n] in POTENCIA, redes[n] == "Net-(D1-K)", redes[n]))
+primeiro = os.environ.get("PRIMEIRO", "").split()                   # redes que não fecharam na tentativa anterior: vão na frente
+falhou = []
+ordem = sorted((n for n in redes if n != gnd), key=lambda n: (primeiro.index(redes[n]) if redes[n] in primeiro else 99, redes[n] in POTENCIA, redes[n] == "Net-(D1-K)", redes[n]))
 for n in ordem:
     w = [0.8, 0.5, 0.3] if redes[n] in POTENCIA else [tomm(int(np.median(largura.get(n, [mm(0.3)]))))]
     while len(grupos(n)) > 1:
@@ -343,10 +435,20 @@ for n in ordem:
         if usada is None:
             print("  SEM CAMINHO:", redes[n], len(grupos(n)), "grupos")
             ok = False
+            falhou.append(redes[n])
             break
         print(f"  {redes[n]}: ligada com {usada:.2f} mm")
+    if placa in K6:
+        corta_encontros(n)
     print(f"  {redes[n]}: {poda(n)} pontas soltas apagadas")
+    if placa in K6:
+        junta_pontas(n)
 if not ok:
-    sys.exit(1)
+    tenta = falhou + [n for n in primeiro if n not in falhou]
+    if tenta == primeiro or int(os.environ.get("TENTATIVA", "1")) >= 12:
+        sys.exit(1)
+    print("  nova tentativa, primeiro:", *tenta, flush=True)
+    os.environ.update(PRIMEIRO=" ".join(tenta), TENTATIVA=str(int(os.environ.get("TENTATIVA", "1")) + 1))
+    os.execv(sys.executable, [sys.executable, *sys.argv])
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(path, b)
