@@ -42,7 +42,7 @@ Ver `boards/8_bits/docs/bom.md` (quantidades e referências). Resumo:
 2. **Capacitores cerâmicos de 100 nF**: C2, C3 e C4 (na v1.1, também C5).
 3. **LED (D1)**, respeitando a polaridade: o lado reto do LED é o cátodo e o quadrado do silkscreen marca o pino do cátodo (K, ligado ao resistor R1).
 4. **Capacitor eletrolítico de 470 µF (C1)**, respeitando a polaridade (o `+` está no silkscreen).
-5. **Header fêmea do Si5351 (U1)** (1x7), **na vertical**, ao lado do header duplo do Mega (borda direita da placa). O pino 1 (VIN, quadrado) fica em cima, sob o rótulo `Si5351`. **Ainda sem o módulo**, que fica em pé no header (sem furos de fixação nesta placa); confira que ele não encosta nos pinos do Mega nem no slot NES.
+5. **Header fêmea do Si5351 (U1)** (1x7), deitado entre os slots Famicom e NES, com o pino 1 (VIN, quadrado, `1` no silk) à esquerda (D316). **Ainda sem o módulo**, que fica em pé no header (sem furos de fixação nesta placa); confira, com um cartucho encaixado em cada slot (um de cada vez, placa desligada), que a carcaça não encosta nele.
 
 > <!-- si5351-aviso -->
 > **Aviso do módulo Si5351 (P-13, C-15), antes de encaixar o módulo:** (1) a orientação importa: o pino VIN (quadrado) vai no pino 1 do header; **ligar ao contrário pode queimar o módulo**. (2) O header da placa tem 7 pinos (VIN, GND, SDA, SCL, 2, 1, 0); se o seu módulo tiver o pino "3V BAT" ou 8 pinos, não force: nada pode ligar nesse pino. (3) Módulos baratos variam: o da Adafruit tem regulador e conversor de nível no I²C; os genéricos podem não ter, e o Mega põe 5 V em SDA e SCL. Confira no esquema do seu módulo antes de encaixar; na dúvida, não encaixe. (Fonte: wiki do OSCR, `Build-Guide`; não conferido com o seu módulo.)

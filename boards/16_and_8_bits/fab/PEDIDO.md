@@ -1,6 +1,6 @@
 # Pedido da placa 16_and_8_bits (JLCPCB)
 
-Envie `dumper-v1.1-jlcpcb.zip` (a versão mais nova; gerbers em `gerbers-v1.1/`) ou `dumper-v1.0-jlcpcb.zip` (a mínima, só com o fusível). **Nada encomendado.** O layout foi roteado por autoroteador e **ainda não foi revisado à mão no KiCad**: revise antes de pagar.
+Envie `dumper-v1.1-jlcpcb.zip` (a versão mais nova; gerbers em `gerbers-v1.1/`) ou `dumper-v1.0-jlcpcb.zip` (a mínima, só com o fusível). **Nada encomendado.** Use só zips com a data **2026-12-19** no silk: nos anteriores o módulo Si5351 ficava sob a carcaça do cartucho (D316). O layout foi roteado por autoroteador e **ainda não foi revisado à mão no KiCad**: revise antes de pagar.
 
 Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Silkscreen.gto`, `B_Silkscreen.gbo`, `Edge_Cuts.gm1`, `PTH.drl`, `NPTH.drl`.
 
@@ -22,7 +22,7 @@ Mudam a cada exportação; confira com `sha256sum`.
 
 | Versão | Arquivo | SHA-256 |
 |---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | `7a36b69ffc3cda09030f3c6303c2f9980a1236aca42c7ae65bf2f3d214d8551e` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | `738fc39fe38013c5e9c6ffcaf58407496f210151573c37dfcde21a0529ce506d` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | `ce3f29032c564310606913ba7795328fee2a43550291763835c0aee4a6ad926e` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | `e76c52c8c129512ddb1735dea7746a193dbf3c225a88f0a8776b03f78fa2953f` |
 
 Verificação: `python3 tools/check_netlist.py --board 16_and_8_bits` (v1.1) e `python3 tools/check_netlist.py --board 16_and_8_bits boards/16_and_8_bits/hardware-v1.0/dumper.kicad_sch` (v1.0); ERC e DRC com `kicad-cli` (ver `README.md` da placa).

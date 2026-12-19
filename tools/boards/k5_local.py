@@ -39,6 +39,10 @@ K6 = {                                                           # D312: peças 
     "16_bits-v1.3": {"Q5": (59.87, 8.93, 0), "C9": (70.45, 8.25, -90), "C8": (61.7, 37.0, -90)},
     "16_bits-v1.0-f1": {"F1": (68.87, 39.38, 0)},                # D313: a placa que a chave "16_bits-v1.0" (D309) já tinha mudado
     "famicom_nes-v1.0": {"U1": (64.76, 44.0, 90)},               # D315: o módulo Si5351, em pé, ficava sob a carcaça do cartucho de NES
+    "famicom_nes-v1.1": {"U1": (48.0, 47.2, 90)},                # D316: o mesmo nas outras placas com slot NES
+    "8_bits-v1.0": {"U1": (66.0, 43.4, 90)},
+    "8_bits-v1.1": {"U1": (46.0, 44.0, 90)},
+    **{f"{p}-{v}": {"U1": (128.0, 79.0, 0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")},      # também estava sob a do SNES
 }
 MOVER.update(K6)
 TEXTO["megadrive_sms-v1.1"] = {"Q2": (67.0, 35.3, 0), "R2": (80.0, 38.3, 0), "R4": (60.7, 34.5, 0)}
@@ -47,8 +51,16 @@ TEXTO["megadrive-v1.2"] = {"F1": (87.2, 16.2, 0)}
 TEXTO["16_bits-v1.3"] = {"Q5": (63.53, 12.49, 0), "C9": (70.45, 10.99, 0), "C8": (61.7, 32.26, 0)}
 TEXTO["16_bits-v1.0-f1"] = {"F1": (70.0, 43.9, 0)}
 TEXTO["famicom_nes-v1.0"] = {"U1": (61.6, 44.0, 0)}
+TEXTO["famicom_nes-v1.1"] = {"U1": (44.8, 47.2, 0), "F1": (62.5, 41.2, 0)}
+TEXTO["8_bits-v1.0"] = {"U1": (62.8, 43.4, 0)}
+TEXTO["8_bits-v1.1"] = {"U1": (42.8, 44.0, 0)}
+TEXTO.update({f"{p}-{v}": {"U1": (128.0, 82.1, 0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")})
 DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy[, ângulo]) em mm, y para cima
     "famicom_nes-v1.0": {"Si5351": (-19.12, 2.1, 0)},
+    "famicom_nes-v1.1": {"Si5351": (-23.5, 8.2, 0), "FUSIVEL 5x20 500 mA": (-1.0, -9.8)},
+    "8_bits-v1.0": {"Si5351": (-17.88, 1.5, 0)},
+    "8_bits-v1.1": {"Si5351": (-37.88, 2.1, 0)},
+    **{f"{p}-{v}": {"Si5351  pino 1 = VIN": (2.0, 5.0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")},
     "gb_gba-v1.0": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
     "gb_gba-v1.1": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
     "megadrive-v1.2": {"FUSIVEL 5x20 500 mA": (3.3, 2.0), "Adaptado por: github.com/legendaryredfox/oscr_minimal": (-10, 0),
