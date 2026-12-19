@@ -27,7 +27,7 @@ TEXTO["snes"] = {**TEXTO["snes"], "R2": (19.2, 30.6, 0)}
 TEXTO["16_bits"] = {"R2": (19.2, 31.1, 0)}
 TEXTO["n64"] = {**TEXTO["n64"], "D1": (23.25, 45.6, 0)}
 LINHA = "Projeto original: github.com/sanni/cartreader"                 # nestas placas o texto passava onde o R1 ficou: (x, y) do centro
-LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (32.0, 47.9)}
+LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (43.0, 48.1)}
 DATA = "2026-12-18"                                              # data do silk, para distinguir dos gerbers com o defeito
 PASSO, FOLGA, BORDA = 0.1, 0.23, 0.6
 FINO = 4                                                         # os obstáculos são desenhados numa grade FINO vezes mais fina e amostrados no centro da célula
@@ -272,8 +272,18 @@ def poda(net):
                         break
                 if fora:
                     break
-        if fora is None:
-            return n
+        if fora is None:                                          # toco curto com as duas pontas dentro de outro cobre da rede: sai se não ligava nada
+            ng = len(grupos(net))
+            for t in its:
+                if t.GetClass() == "PCB_TRACK" and t.GetLength() < mm(0.3):
+                    b.RemoveNative(t)
+                    if len(grupos(net)) == ng:
+                        n += 1
+                        break
+                    b.Add(t)
+            else:
+                return n
+            continue
         b.RemoveNative(fora)
         n += 1
 

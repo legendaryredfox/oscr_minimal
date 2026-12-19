@@ -112,7 +112,7 @@ Measured coverage (Python 90 %, Kotlin 91.7 % of lines, plain C++ on the PC) and
 - Assembled `16_bits` v1.0 (2026-11-27 and 28, D233 to D247): fit on the Mega and slot footprints checked; self-test with no findings; Si5351 present (the first module was faulty, the second works in the same header).
   - **SNES:** Super Star Wars - Return of the Jedi read twice, CRC32 `4A5F30D8` matching No-Intro.
   - **Mega Drive:** Rolling Thunder 2 and Metal Gear read (the dump runs in an emulator); rewritable cartridges of the md rewriter and KY Technology kinds (S29GL064N) **written**, ROM and save verified.
-  - Design flaw found: parts above the Mega's USB-B connector (K-5, D238); fixed on the `16_bits` v1.0 and the `famicom_nes`, still pending on the others.
+  - Design flaw found: parts above the Mega's USB-B connector (K-5, D238); fixed on every board (D307).
 - Five PIC12F629 programmed and verified by read-back; none tested with an SA-1 cartridge (D214, D220; test request in issue #28).
 
 **Missing:** hardware tests of NES, Famicom, Master System, N64, GB/GBC/GBA and the adapter systems (*help wanted* issues #1 to #26 on GitHub; procedure in section 7 of `docs/referencia/uso.md` and in `docs/referencia/teste-de-bancada.md`); writing SNES SRAM; assembling the other boards and checking slot measurements, label side and standoffs against the real parts; reviewing the autorouter layouts by hand in KiCad; designing the F-20 adapters; serial at 1,000,000 baud on macOS and Windows; review of the ru and zh translations; dmg and msi. The only board ordered is the original `16_bits` v1.0; the next one will be the `famicom_nes` v1.0 (D251). Full list and what is missing from the OSCR: `docs/planos/pendencias.md` and `docs/referencia/funcoes-oscr.md`.

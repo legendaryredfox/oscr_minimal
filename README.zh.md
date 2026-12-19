@@ -112,7 +112,7 @@
 - 组装好的 `16_bits` v1.0（2026-11-27 和 28，D233 至 D247）：已确认与 Mega 的配合以及卡槽封装；自检无问题；Si5351 存在（第一个模块有故障，第二个在同一排母上工作正常）。
   - **SNES：** Super Star Wars - Return of the Jedi 读取两次，CRC32 `4A5F30D8` 与 No-Intro 一致。
   - **Mega Drive：** 读取了 Rolling Thunder 2 和 Metal Gear（dump 可在模拟器中运行）；md rewriter 类和 KY Technology 类（S29GL064N）可重写卡带**已写入**，ROM 和存档校验通过。
-  - 发现的设计缺陷：元件位于 Mega 的 USB-B 接口上方（K-5，D238）；已在 `16_bits` v1.0 和 `famicom_nes` 上修复，其他板子尚待修复。
+  - 发现的设计缺陷：元件位于 Mega 的 USB-B 接口上方（K-5，D238）；已在所有板子上修复（D307）。
 - 五片 PIC12F629 已烧录并回读校验；都未用 SA-1 卡带测试（D214、D220；测试请求见 issue #28）。
 
 **尚缺：** NES、Famicom、Master System、N64、GB/GBC/GBA 以及适配器系统的硬件测试（GitHub 上的 *help wanted* issue #1 至 #26；步骤见 `docs/referencia/uso.md` 第 7 节和 `docs/referencia/teste-de-bancada.md`）；写入 SNES SRAM；组装其他板子，并用实物核对卡槽尺寸、标签朝向和支撑柱；在 KiCad 中手工检查自动布线的结果；设计 F-20 适配器；在 macOS 和 Windows 上测试 1,000,000 波特串口；审校 ru 和 zh 翻译；dmg 和 msi 安装包。目前只下单了最初的 `16_bits` v1.0；下一块将是 `famicom_nes` v1.0（D251）。完整清单和尚缺的 OSCR 功能：`docs/planos/pendencias.md` 和 `docs/referencia/funcoes-oscr.md`。

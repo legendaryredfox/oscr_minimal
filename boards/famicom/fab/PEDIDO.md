@@ -23,7 +23,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
 | v1.0 | `dumper-v1.0-jlcpcb.zip` (até 100 × 100 mm, lote mais barato; D293) | 99,9 × 62,6 mm | `5f3fd56631b9b1f867510eb522183efced0dad50473254a4be24f59b4040988b` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 61,1 mm | `d890f1d71a3cb7ed0dc77d31512fea76038e513922b9d87e55687a860eb2c407` |
-| v1.2 | `dumper-v1.2-jlcpcb.zip` | 107,1 × 60,6 mm | `22a7c85309005d5ff0fe8f241df7bcc5a7be6bc2ac472c9ee4b10b129b785568` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | 107,1 × 61,1 mm | `1f3e71dd0e65453f3f5682a6fe6fea6f85e017040a2249edd6b3a33949d48754` |
+| v1.2 | `dumper-v1.2-jlcpcb.zip` | 107,1 × 60,6 mm | `f64a055550fbf98d2adb61e40d87a271c0d0d8b8fb3c315f6feacdaec382e3ef` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom v1.2`.

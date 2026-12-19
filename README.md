@@ -112,7 +112,7 @@ Cobertura medida (Python 90 %, Kotlin 91,7 % das linhas, C++ puro no PC) e o que
 - `16_bits` v1.0 montada (2026-11-27 e 28, D233 a D247): encaixe no Mega e footprints dos slots conferidos; autoteste sem achados; Si5351 presente (o primeiro módulo veio com defeito, o segundo funciona no mesmo header).
   - **SNES:** Super Star Wars - Return of the Jedi lido duas vezes, CRC32 `4A5F30D8` igual ao No-Intro.
   - **Mega Drive:** Rolling Thunder 2 e Metal Gear lidos (o dump roda no emulador); cartuchos regraváveis tipo md rewriter e KY Technology (S29GL064N) **gravados**, ROM e save conferidos.
-  - Achado de projeto: peças sobre o conector USB-B do Mega (K-5, D238); corrigido na `16_bits` v1.0 e na `famicom_nes`, falta nas outras.
+  - Achado de projeto: peças sobre o conector USB-B do Mega (K-5, D238); corrigido em todas as placas (D307).
 - Cinco PIC12F629 gravados e conferidos por leitura; nenhum testado num cartucho SA-1 (D214, D220; pedido de teste na issue #28).
 
 **Falta:** testar em hardware NES, Famicom, Master System, N64, GB/GBC/GBA e os sistemas por adaptador (issues *help wanted* #1 a #26 no GitHub; roteiro na seção 7 de `docs/referencia/uso.md` e em `docs/referencia/teste-de-bancada.md`); gravar SRAM do SNES; montar as outras placas e conferir as medidas dos slots, o lado da etiqueta e os espaçadores com as peças reais; revisar à mão no KiCad os layouts do autoroteador; desenhar os adaptadores da F-20; serial a 1.000.000 baud em macOS e Windows; revisão das traduções ru e zh; dmg e msi. A única placa encomendada é a `16_bits` v1.0 original; a próxima será a `famicom_nes` v1.0 (D251). Lista completa e o que falta do OSCR: `docs/planos/pendencias.md` e `docs/referencia/funcoes-oscr.md`.

@@ -44,4 +44,4 @@ boards/<版本>/
 
 所有新板子（`megadrive`、`snes`、`nes`、`famicom`、`famicom_nes`、`gb_gba`、`n64`）和带电压选择器的版本都由自动布线器布线（后者的布线全部重做），**没有在 KiCad 中手工检查过**；都没有下单、组装或用卡带测试过。
 
-**已知缺陷（K-5，D238）：** 在多个版本中，R1（LED）以及某些版本中的一个 +5V 引脚（R2 或 C4）位于 Mega 的 USB-B 接口上方，而该接口外壳是 GND。已在 `famicom_nes`（v1.0 和 v1.1）和 `16_bits` v1.0 上修复；`16_bits` v1.2 和 v1.3、`8_bits`、`famicom`、`megadrive`、`megadrive_sms` 和 `n64` 尚未修复。组装这些板子之前，请用胶带把 USB-B 外壳绝缘。`tools/check_all_boards.py` 会发出警告（`tools/check_usb_mega.py`）。
+**K-5 已在所有板子上修复（D238、D307）：** 在多个版本中，R1（LED）以及某些版本中的一个 +5V 引脚（R2 或 C4）曾位于 Mega 的 USB-B 接口上方，而该接口外壳是 GND。如果板子使用修复前的 Gerber 制作（已下单的 `16_bits` v1.0，或 D307 所列 14 个版本中丝印日期早于 2026-12-18 的板子），组装前请用胶带把 USB-B 外壳绝缘。如果该缺陷再次出现，`tools/check_all_boards.py` 会报错（`tools/check_usb_mega.py`）。

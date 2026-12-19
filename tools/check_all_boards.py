@@ -6,7 +6,7 @@ Para cada boards/<placa>/hardware-<versão>/:
   - ERC e DRC (com paridade esquemático x PCB) pelo kicad-cli, em JSON;
   - falha se houver ligação aberta, curto, folga, trilhas cruzadas, via solta, furo, borda ou peça faltando;
   - silk obrigatório (CLAUDE.md seção 5): atribuição CC BY 4.0, versão da placa, lado da etiqueta do slot;
-  - nenhum pad de furo passante sobre o USB-B do Mega (K-5, tools/check_usb_mega.py; aviso nas placas de K5_PENDENTE).
+  - nenhum pad de furo passante sobre o USB-B do Mega (K-5, tools/check_usb_mega.py).
 Para a versão atual de cada placa (boards/versoes.json):
   - tools/check_netlist.py --board <placa> (netlist x pinmap.md);
   - existência de README.md, renders, gerbers, BOM e zip da fab;
@@ -129,12 +129,10 @@ def fab(board, ver):
     return errs, warns
 
 
-# K-5 (D238): placas que ainda têm pad sobre o USB-B do Mega; nelas é aviso, nas outras é erro (para não voltar).
-K5_PENDENTE = {"16_bits", "8_bits", "famicom", "megadrive", "megadrive_sms", "n64", "nes", "snes"}
 PY_PCBNEW = "/usr/bin/python3"      # o Python do sistema traz o módulo pcbnew do KiCad
 
 
-def usb_mega(board, hw):
+def usb_mega(hw):
     """pads de furo passante sobre a carcaça do USB-B do Mega (tools/check_usb_mega.py)"""
     r = run([PY_PCBNEW, "-I", str(ROOT / "tools/check_usb_mega.py"), str(hw / "dumper.kicad_pcb")])
     if r.returncode == 0:
@@ -142,8 +140,7 @@ def usb_mega(board, hw):
     achados = [l for l in r.stdout.splitlines() if l.strip()]
     if not achados:
         return [], [f"check_usb_mega.py falhou: {(r.stderr.strip().splitlines() or ['?'])[-1]}"]
-    msg = "pad sobre o USB-B do Mega (K-5): " + "; ".join(achados)
-    return ([], [msg]) if board in K5_PENDENTE else ([msg], [])
+    return ["pad sobre o USB-B do Mega (K-5): " + "; ".join(achados)], []
 
 
 def netlist(board):
@@ -162,7 +159,7 @@ def one(args):
             res["errors"].append(f"falta {need}")
             return res
     res["errors"] += silk(hw, ver)
-    e, w = usb_mega(board, hw)
+    e, w = usb_mega(hw)
     res["errors"] += e
     res["warnings"] += w
     if do_drc:
