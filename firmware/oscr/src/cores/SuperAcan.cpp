@@ -151,6 +151,35 @@ namespace OSCR::Cores::SuperAcan
     OSCR::UI::printHeader(FS(OSCR::Strings::Cores::SuperAcan));
   }
 
+# if OSCR_DUMPER
+  /**
+   * fork oscr_minimal (D311): nos cartuchos originais (PCCAR 16003-1B) o /CARTIN está ligado ao GND; pôr o PG5 em nível alto ali é um curto no pino.
+   * Devolve true, com o PG5 em saída alta, só se o cartucho deixa o pino subir: solto, com pull-up ou com pull-down fraco (o pino lido logo depois
+   * de acionado, com as interrupções paradas, limita o curto a menos de 1 us). Senão devolve false, com o PG5 em entrada.
+   */
+  bool driveCartIn()
+  {
+    DDRG &= ~(1 << 5);
+    PORTG |= (1 << 5);                      // pull-up interno
+    delayMicroseconds(10);
+
+    uint8_t sreg = SREG;
+    cli();
+    bool high = PING & (1 << 5);
+    DDRG |= (1 << 5);
+    NOP;
+    NOP;
+    if (!high) high = PING & (1 << 5);      // pull-down fraco: a saída vence
+    if (!high)
+    {
+      PORTG &= ~(1 << 5);                   // 0 V contra o GND: sem corrente
+      DDRG &= ~(1 << 5);
+    }
+    SREG = sreg;
+    return high;
+  }
+# endif
+
   void cartOn()
   {
     // Request 5V
@@ -179,9 +208,19 @@ namespace OSCR::Cores::SuperAcan
     DDRE &= ~(1 << 4);
 
     // detect if flash chip exists
+# if OSCR_DUMPER   // fork oscr_minimal (D311): cartucho original (/CARTIN no GND) não tem flash, e escrever nele põe o barramento contra a ROM
+    if (!driveCartIn())
+    {
+      eepbit[0] = 0;
+      eepbit[1] = 0;
+    }
+    else
+    {
+# else
     PORTG |= (1 << 5);
     DDRG |= (1 << 5);
     PORTG |= (1 << 5);
+# endif
 
     writeCommand(0, 0x9090);
 
@@ -189,6 +228,9 @@ namespace OSCR::Cores::SuperAcan
     eepbit[1] = readWord(0x0);
 
     writeWord(0x0, 0xF0F0);
+# if OSCR_DUMPER
+    }
+# endif
 
     dataIn();
 

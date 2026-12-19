@@ -1881,11 +1881,12 @@ Ligações tiradas dos gerbers de cobre do PCB da comunidade (`toplayer.ger` e `
 
 ### Pontos a conferir com o cartucho na mão
 
-- **Alimentação:** medir +5V nas posições 6A e 31B e GND nas 6B e 31A antes do primeiro cartucho (a leitura dos planos é a parte menos direta da conferência).
+- **Alimentação:** medir +5V nas posições 6A e 31B e GND nas 6B e 31A antes do primeiro cartucho. O esquemático do cartucho (segunda fonte, abaixo) confirma as quatro posições.
+- **Segunda fonte (D311):** o esquemático do cartucho original PCCAR 16003-1B em [splash5/superacan-notes](https://github.com/splash5/superacan-notes) (MIT) bate com todas as linhas da tabela, fora o CLK0 (33A), que fica além dos 52 contatos do cartucho. Contatos 5 a 30 = posições 6B a 31B; 39 a 64 = 6A a 31A. O autor é o mesmo do PCB, mas o esquemático é do cartucho, não do adaptador. `tools/check_adaptador_supercan.py` confere as duas.
 - **Si5351:** o CLK1 (pino 57 do slot) tem que estar presente; sem o módulo o `cartOn` segue sem relógio e a leitura falha.
 - **Tamanho:** a ROM é achada pela assinatura em $2000 (CRC32 0xA2BC9D7A) e pelo espelho dela a cada 512 KB; sem assinatura, `status` 4 e `--prg`.
 - **Save:** a SRAM (32 KB, byte baixo de cada palavra em $EC0000) e o UM6650 (256 bytes) são partes separadas (`--mapper 0` e `1`). Um cartucho sem SRAM lê lixo: o núcleo não detecta se ela existe.
-- **Gravação da flash (D277):** o /CARTIN (pino 2 do slot, PG5) fica em nível alto durante a identificação e a gravação; num repro, conferir que ele chega ao cartucho antes do primeiro `rom-write`.
+- **Gravação da flash (D277):** o /CARTIN (pino 2 do slot, PG5) fica em nível alto durante a identificação e a gravação; num repro, conferir que ele chega ao cartucho antes do primeiro `rom-write`. **No cartucho original ele está ligado ao GND** (D311): o firmware testa o pino antes e, preso ao GND, não procura flash. Se um repro tiver o /CARTIN direto no GND, a gravação responde que não há flash.
 
 <a id="adaptador-leapster"></a>
 

@@ -3,6 +3,7 @@
 Pesquisas datadas, guardadas como registro: o que se achou, de onde veio e o que se decidiu na hora. O que virou trabalho está em `docs/decisoes.md` e nos planos; a pesquisa da comunidade (P-01 a P-17), que o `tools/check_adaptadores.py` confere, fica em `docs/historico/pesquisa-comunidade.md`.
 
 - [Repositórios de referência baixados e o que aprender deles (2026-11-13)](#pesquisa-repos-referencia)
+- [Seis sistemas sem informação: nova busca, D-4 (2026-12-19)](#pesquisa-d4)
 - [Placas de cartucho open source e ROMs especiais (pendências futuras)](#placas-cartuchos-open-source)
 - [Upstream `oscartreader/oscr-firmware`: o que mudou desde `d9cb26a` (D-3, P-15)](#upstream-oscr-firmware)
 - [Corrente do regulador de 3,3 V (MCP1700) com GBA e N64 (K-3)](#estimativa-corrente-u3)
@@ -318,3 +319,18 @@ Conclusão para este projeto:
 - O OSCR (e este firmware) lê pelo barramento com o 68000 desligado. **Não há como reproduzir a "execução da ROM"** que o cartucho exige, nem se sabe qual sequência de acessos em `0x18010` desbloqueia. Implementar `Pier Solar` agora seria código sem como testar e provavelmente devolveria 32 KiB espelhados.
 - O que **falta saber** para tentar: a sequência exata de leituras/escritas em `0x18010` (e o tempo antes de religar o espelhamento). Só se obtém com analisador lógico no barramento de um cartucho rodando no console, ou com os fontes do MAME/PicoDrive (`t5740.cpp` só tem um *hack* para `$018100` a `$0181FF`).
 - Pier Solar fica **fora do alcance** do hardware atual até alguém medir essa sequência. Cartuchos de flash repro (Everdrive) só emulam o mapper do cartucho original.
+
+<a id="pesquisa-d4"></a>
+
+## Seis sistemas sem informação: nova busca, D-4 (2026-12-19)
+
+Busca na web e no GitHub (repositórios e código), com leitura dos arquivos dos repositórios achados. As páginas da `obscure.nesdev.org` e da `ws.nesdev.org` barram acesso automático e **não foram lidas**: a pinagem do PV-1000 de lá continua por comparar, à mão, com a nossa.
+
+| Sistema | O que se achou | Fonte e licença | Uso aqui |
+|---|---|---|---|
+| **Super A'can** | Esquemático do cartucho original PCCAR 16003-1B (duas ROMs de 2 MB escolhidas pelo A21, SRAM de 32 KB em $EC0000, UM6650), fotos da placa e o teste que o console faz no UM6650. Há também um núcleo de FPGA com o mesmo cartucho modelado | [splash5/superacan-notes](https://github.com/splash5/superacan-notes) (MIT, 63731a2); [MiSTer-devel/SuperACan_MiSTer](https://github.com/MiSTer-devel/SuperACan_MiSTer) (GPL-2.0, 59ba275) | Confirma a tabela do adaptador, o tamanho do save e o máximo de 4 MB. **Mostrou um curto no /CARTIN, corrigido na D311** |
+| **PV-1000** | Lista de software do MAME: só cartuchos de 8 KB e de 16 KB, sem outro mapeamento. Nada sobre /CS1 e /CS2 | [MAME, `hash/pv1000.xml` e `src/mame/casio/pv1000.cpp`](https://github.com/mamedev/mame) | Confirma os dois tamanhos que o firmware aceita; a escolha do /CS continua só com o OSCR como fonte |
+| **Pocket Challenge W** | Cartuchos de 1, 2 e 4 MB (comentário do HBMAME); os da lista do MAME que foram vistos têm 2 e 4 MB. CPU Toshiba TMP90C845A (família TLCS-90), **não** a do WonderSwan: a nota "compatível com WonderSwan" da tabela de 2026-11-13 está errada para o W | [MAME, `hash/pockchalw.xml`](https://github.com/mamedev/mame); [HBMAME, `src/mame/benesse/pockchal.cpp`](https://github.com/Robbbert/hbmame) (BSD-3-Clause) | Confirma os tamanhos single-pack do núcleo do OSCR. Nada sobre a SRAM |
+| **SF Memory** | SF Memory Binary Maker: monta no PC o `.bin` de 4 MB (menu de 512 KB mais jogos, até 3,5 MB) e o mapa de 512 bytes, ou só o mapa para um jogo único | [moldov/SF-Memory-Binary-Maker](https://github.com/moldov/SF-Memory-Binary-Maker) (GPL-3.0, 8a89dc6), recomendado pela [wiki do OSCR](https://github.com/sanni/cartreader/wiki/Reflashing-NP-carts) | Os arquivos têm o tamanho que o `rom-write --chip sfm-flash` e `sfm-map` esperam (4 MiB e 512 bytes); não testado |
+| **Little Jammer e Little Jammer Pro** | Só os núcleos do OSCR e as listas do No-Intro. Nenhum esquemático, foto de placa ou outro leitor | — | Nada muda; só fotos e medidas de um cartucho resolvem |
+

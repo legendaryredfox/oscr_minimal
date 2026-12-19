@@ -5,7 +5,9 @@
    no `cartOn` (/RST, /CS, C27, R/W, /AS no PH; 6619_124 no PE4; /CARTIN no PG5) e os relógios do Si5351 (CLK1 = CPU, CLK0 = mestre);
 2. o pinmap do slot SNES (pino do slot -> net e porta AVR).
 O conector (coluna e fileira do slot de NES de 72 pinos) vem dos gerbers do PCB da comunidade (PR #715 do OSCR), lidos uma vez com tools/gerber_net.py
-(ver o documento). Sai com 1 se algo divergir."""
+(ver o documento).
+3. a pinagem do cartucho original (PCCAR 16003-1B) tirada do esquemático de splash5/superacan-notes (D311): contatos 5 a 30 = posições 6B a 31B,
+   39 a 64 = 6A a 31A. É uma segunda fonte, independente do PCB. Sai com 1 se algo divergir."""
 from __future__ import annotations
 
 import re
@@ -19,6 +21,15 @@ from check_adaptador_ngp import snes_pins  # noqa: E402
 
 DOC = secao_doc("supercan")
 CORE = ROOT / "firmware/oscr/src/cores/SuperAcan.cpp"
+
+# net do conector CN1 em schematics/PCCAR_16003-1B.sch (https://github.com/splash5/superacan-notes, 63731a2, MIT), por contato do cartucho
+CART = {5: "GND", **{16 - i: f"A{i}" for i in range(1, 11)}, **{16 + i: f"D{i}" for i in range(8)}, 24: "R/W", 25: "/AS", 26: "/CS", 27: "C27", 28: "/CARTIN",
+        29: "6619_124", 30: "+5V", 39: "+5V", **{29 + i: f"A{i}" for i in range(11, 24)}, **{68 - i: f"D{i}" for i in range(8, 16)}, 61: "CLK1", 62: "/RST", 64: "GND"}
+
+
+def contato(pos: str) -> int:
+    """Posição no slot de 72 pinos do PCB (ex.: 16B) -> contato do cartucho (15)."""
+    return int(pos[:-1]) - 1 + (0 if pos[-1] == "B" else 34)
 
 
 def core_signals(text: str) -> dict[str, str]:
@@ -61,6 +72,15 @@ def main() -> int:
         net, p = pins.get(slot, ("?", "?"))
         if (p if port.startswith("P") else net) != port:
             errs.append(f"{s}: pino {slot} do slot SNES é {net}/{p} no pinmap (tabela diz {port})")
+    for s, _, _, conn in rows:
+        if s != "CLK0" and CART.get(contato(conn)) != s:              # CLK0 (33A) fica fora dos 52 contatos do cartucho
+            errs.append(f"{s}: posição {conn} é {CART.get(contato(conn))} no esquemático do cartucho")
+    faltam = set(CART.values()) - {"GND", "+5V"} - {r[0] for r in rows}
+    if faltam:
+        errs.append(f"sinais do cartucho sem linha na tabela: {sorted(faltam)}")
+    for pos, net in (("6A", "+5V"), ("31B", "+5V"), ("6B", "GND"), ("31A", "GND")):
+        if CART[contato(pos)] != net:
+            errs.append(f"alimentação: posição {pos} não é {net} no esquemático do cartucho")
     usados = {v for k, v in sig.items() if k != "A0"}                 # A0 (PF0) fica sem ligação: barramento de 16 bits
     if {r[2] for r in rows} != usados:
         errs.append(f"portas da tabela diferentes das do núcleo: {sorted({r[2] for r in rows} ^ usados)}")

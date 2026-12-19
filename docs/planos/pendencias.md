@@ -45,7 +45,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | K-5 | Pads de furo passante sobre a carcaça do USB-B do Mega (GND) | feito em todas as versões (D238, D251, D253, D307) |
 | D-1, D-2 | `continuacao.md` curto; registro da D159 | feito (D159, D161) |
 | D-3 | Diff do upstream `oscr-firmware` | feito (D168) |
-| D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | **pendente** (trabalho de rede e leitura longa) |
+| D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | feito (D311): achados em `docs/historico/pesquisas-2026-11.md#pesquisa-d4`; Little Jammer e Little Jammer Pro continuam sem fonte além do OSCR |
 | D-5, D-6 | P-09 do Mega Drive contra o código; aviso do Si5351 na montagem | feito (D170) |
 | P-01 a P-17 | Achados da pesquisa da comunidade | `docs/historico/pesquisa-comunidade.md` |
 | MD-1 a MD-15, HW-MD-1 a HW-MD-8 | Mega Drive: flash, mapeadores, 8 MiB e hardware | `docs/planos/melhorias-megadrive.md` |
@@ -58,7 +58,6 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **K-5:** feita em todas as versões (D307). Na `16_bits` v1.0 o R1 saiu também de perto do furo do Mega em (15,24; 50,8) (D309).
 - **K-6, a decidir com o usuário (D309):** outras versões têm pads de furo passante a menos de 2 mm de um furo de fixação do Mega, onde a cabeça de um M3 encostaria na solda: `megadrive_sms` v1.1 (Q2, em cima do furo em 66,04; 35,56), `gb_gba` v1.0 e v1.1 (F1.2, mesmo furo, 0,9 mm), `megadrive` v1.2 (F1.1, furo em 66,04; 7,62, 1,3 mm) e `16_bits` v1.3 (Q5.3, furo em 66,04; 7,62, 1,3 mm; C8, furo em 66,04; 35,56, 1,6 mm). Distância do centro do furo à borda do pad. Enquanto isso, não usar parafuso nesses furos.
 - **F-16, resto:** dois chips no mesmo cartucho. O limite de 2 MiB passou a ser medido (D308; falta rodar nos dois cartuchos S29GL064N do usuário: `detect -s md --flash-id` tem que dar `reach` 2097152 no KY Technology).
-- **D-4** (acima).
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
 - dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
 

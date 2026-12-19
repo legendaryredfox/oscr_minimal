@@ -47,7 +47,14 @@ def test_id_igual_ao_do_firmware():
 def test_nucleo_so_o_flashcart_muda_e_tamanhos():
     core = CORE.read_text()
     flash = core[core.index("void flashCart()"):core.index("bool checkROM()")]
-    assert core.count("OSCR_DUMPER") == flash.count("OSCR_DUMPER")      # D277: as costuras ficam só no `flashCart` e logo depois dele
+    liga = core[core.index("# if OSCR_DUMPER"):core.index("void cartOff()")]
+    assert liga.startswith("# if OSCR_DUMPER\n  /**\n   * fork oscr_minimal (D311)") and "bool driveCartIn()" in liga
+    assert core.count("OSCR_DUMPER") == flash.count("OSCR_DUMPER") + liga.count("OSCR_DUMPER")      # as costuras ficam só no `flashCart` e logo depois dele (D277) e no `cartOn` (D311)
+    # D311: o /CARTIN do cartucho original está no GND; nada é escrito no barramento nem o PG5 fica em nível alto antes do teste do pino
+    on = liga[liga.index("void cartOn()"):]
+    fork = on[on.index("if (!driveCartIn())"):on.index("# else")]
+    assert "DDRG" not in fork and "writeCommand" not in fork and "eepbit[0] = 0;" in fork
+    assert on.index("driveCartIn()") < on.index("writeCommand(0, 0x9090);") < on.index("DDRG &= ~(1 << 5);")
     assert "while (readWord(i + j + k) != data);" in flash and "waitWord(i + j + k, data, kProgramMs)" in flash
     assert "for (uint32_t i = 0; i < 0x10000; i += 1024)" in core and "buffer[(j >> 1)] = readWord(0xEC0000 + i + j);" in core   # 64 x 512 = 32 KB
     assert "for (uint16_t i = 0; i < 256; i++)" in core                # UM6650: 256 bytes
