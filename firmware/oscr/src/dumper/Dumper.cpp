@@ -1928,10 +1928,11 @@ namespace OSCR::Dumper
             // Flash do cartucho de Mega Drive: o nome é "CHIP FFDD" (fabricante e dispositivo). Status 0 = chip da tabela; 1 = ID desconhecido
             // (o nome traz "?" e o ID lido, para o PC mostrar). A sondagem escreve comandos de ID no cartucho (ROM de máscara os ignora).
             uint16_t rc = oscr::E_FLASH;
-            bool ranMd = runCore([&] { rc = MdFlash::identify(out.name, size); MD::cartOff(); });
+            uint32_t reach = 0;                                    // até onde a flash responde (MD-13); 0 = não sondado
+            bool ranMd = runCore([&] { rc = MdFlash::identify(out.name, size, reach); MD::cartOff(); });
             out.status = (ranMd && rc == 0) ? 0 : 1;
             out.rom_size = size;
-            out.save_size = 0; out.save_type = 0;
+            out.save_size = reach; out.save_type = 0;
             return;
           }
           bool ran = runCore([&] { st = FlashProg::detect(chip, prg, chr, out.name, size); OSCR::Cores::SNES::cartOff(); });

@@ -15,6 +15,15 @@ class MdBoardLimitTest {
         assertEquals(2L shl 20, MdFlashChip(true, "S29GL-7E 017E1A00", "S29GL-7E", 4L shl 20).boardLimitBytes)
     }
 
+    /** MD-13: com a medida do firmware, ela vale no lugar da regra pelo chip, com qualquer chip. */
+    @Test
+    fun aMedidaDoFirmwareValeNoLugarDaRegraPeloChip() {
+        assertNull(MdFlashChip(true, "S29GL064N 017E1001", "S29GL064N", 8L shl 20, 8L shl 20).boardLimitBytes)
+        assertEquals(2L shl 20, MdFlashChip(true, "S29GL064N 017E1000", "S29GL064N", 8L shl 20, 2L shl 20).boardLimitBytes)
+        assertEquals(4L shl 20, MdFlashChip(true, "S29GL064N 017E1001", "S29GL064N", 8L shl 20, 4L shl 20).boardLimitBytes)
+        assertEquals(2L shl 20, MdFlashChip(true, "MX29LV640EB C2CB", "MX29LV640EB", 8L shl 20, 2L shl 20).boardLimitBytes)
+    }
+
     @Test
     fun outrosChipsEChipDesconhecidoNaoTemLimite() {
         assertNull(MdFlashChip(true, "MX29F1610 C2F1", "MX29F1610", 2L shl 20).boardLimitBytes)

@@ -779,6 +779,23 @@ def test_rom_write_md_limite_so_acima_de_2mib_e_so_no_s29gl(monkeypatch, capsys,
     assert code == 0 and len(fake.writes) == 1                                          # outro chip: sem limite
 
 
+def test_rom_write_md_a_medida_do_firmware_vale_no_lugar_da_regra_pelo_chip(monkeypatch, capsys, tmp_path):
+    """MD-13: o `save_size` do DETECT do sistema 7 diz até onde a flash responde; com ele, o limite não depende do nome do chip."""
+    f = tmp_path / "jogo.md"
+    f.write_bytes(md_rom(4 << 20))
+    argv = ("rom-write", "-s", "md", "-i", str(f), "--chip", "md-flash", "--yes", "--no-verify")
+    fw = {"flash_prog": True, "write_rom": True}
+    code, o, fake = _md(monkeypatch, capsys, fw, *argv, resp={**_GL, "save_size": 8 << 20})
+    assert code == 0 and len(fake.writes) == 1 and o["flash_chip"]["reach"] == 8 << 20   # S29GL numa placa que liga os 8 MiB: grava
+    outro = {**_GL, "name": "MX29LV640EB C2CB", "save_size": 2 << 20}
+    code, o, fake = _md(monkeypatch, capsys, fw, *argv, resp=outro)
+    assert code == 4 and fake.writes == [] and "2 MiB" in json.dumps(o)                  # outro chip, só 2 MiB ligados: recusa
+    code, o, fake = _md(monkeypatch, capsys, fw, *argv, "--ignore-cart-limit", resp=outro)
+    assert code == 0 and len(fake.writes) == 1
+    from oscr_host.cli.md_chip import md_chip_line
+    assert "2048 KB" in md_chip_line(o["flash_chip"])
+
+
 # ---------------------------------------------------------------- dump --raw (NES: PRG e CHR em arquivos separados)
 class _FakeNes:
     def __init__(self, prg_kb, chr_kb):

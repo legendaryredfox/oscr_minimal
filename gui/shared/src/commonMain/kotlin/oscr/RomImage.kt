@@ -480,15 +480,19 @@ fun splitInesRaw(d: ByteArray): NesRaw? {
 }
 
 /** Chip de flash de um cartucho de Mega Drive, como o firmware o identifica (DETECT do sistema 7, chip 5). Igual a _md_flash_chip em cli.py. */
-class MdFlashChip(val known: Boolean, val ids: String, val chip: String?, val sizeBytes: Long) {
+class MdFlashChip(val known: Boolean, val ids: String, val chip: String?, val sizeBytes: Long, /** Até onde a flash responde no slot (MD-13); 0 = não sondado ou firmware antigo. */ val reachBytes: Long = 0) {
     /** Códigos do autoselect (ciclos 1 a 4, ex. 017E1000): o ID de 16 bits não diz o layout dos setores do S29GL064N. */
     val codes: String get() = if (' ' in ids) ids.substringAfterLast(' ') else ""
 
     /**
-     * Limite de ROM da placa do cartucho: os cartuchos KY / FlashKit com S29GL selecionam a flash só nos 2 MiB de baixo (74HC139 sem registrador) e o resto é a SRAM
+     * Limite de ROM da placa do cartucho. Se o firmware mediu até onde a flash responde (`reachBytes`), vale a medida; sem ela, a regra é pelo chip: os cartuchos KY / FlashKit com S29GL selecionam a flash só nos 2 MiB de baixo (74HC139 sem registrador) e o resto é a SRAM
      * de save (bancada do md_rewriter, 2026-11-13). Só um aviso: outra placa com o mesmo chip pode ligar os 8 MiB. Igual a board_limit_bytes em md_chip.py.
      */
-    val boardLimitBytes: Long? get() = if (known && chip in BOARD_LIMITED_CHIPS) BOARD_LIMIT_BYTES else null
+    val boardLimitBytes: Long? get() = when {
+        known && reachBytes > 0 -> reachBytes.takeIf { it < sizeBytes }
+        known && chip in BOARD_LIMITED_CHIPS -> BOARD_LIMIT_BYTES
+        else -> null
+    }
 
     companion object {
         val BOARD_LIMITED_CHIPS = setOf("S29GL064N", "S29GL-7E")
@@ -504,7 +508,7 @@ fun identifyMdFlash(client: OscrClient, info: DeviceInfo): MdFlashChip? {
     if (!info.flashProg) return null
     val r = client.detect(CartSystem.FLASH, FlashProg.BUS.getValue("md"), 0, 0)
     val known = r.status == 0
-    return MdFlashChip(known, r.name, if (known) r.name.substringBeforeLast(' ') else null, if (known || r.name.startsWith("CFI ")) r.romSize else 0L)
+    return MdFlashChip(known, r.name, if (known) r.name.substringBeforeLast(' ') else null, if (known || r.name.startsWith("CFI ")) r.romSize else 0L, if (known) r.saveSize else 0L)
 }
 
 class VerifyResult(val ok: Boolean, val readCrc: Int, val expectedCrc: Int, val firstDiff: Int?, val readBytes: Int)

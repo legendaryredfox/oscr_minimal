@@ -82,7 +82,7 @@ namespace OSCR::Dumper::MdFlash
     return 0;
   }
 
-  uint16_t identify(char * text, uint32_t & sizeBytes)
+  uint16_t identify(char * text, uint32_t & sizeBytes, uint32_t & reachBytes)
   {
     OscrBus bus;
     MD::cartOn();
@@ -91,6 +91,7 @@ namespace OSCR::Dumper::MdFlash
     finish();
 
     sizeBytes = probed.known ? probed.chip.words * 2UL : (probed.cfi ? probed.cfiWords * 2UL : 0);
+    reachBytes = probed.reachWords * 2UL;
     if (!text) return probed.known ? 0 : oscr::E_FLASH;
     static char const hex[] = "0123456789ABCDEF";
     if (probed.known) strlcpy(text, probed.chip.name, 32);

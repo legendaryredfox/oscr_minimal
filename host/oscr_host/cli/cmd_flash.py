@@ -49,7 +49,7 @@ def cmd_flash_id(args) -> int:
         known = r["status"] == 0
         label = tr("fp.label.md")
         if known:
-            emit(args, {"ok": True, "known": True, "ids": r["name"], "chip": r["name"].rsplit(" ", 1)[0], "size": r["rom_size"], "status": 0},
+            emit(args, {"ok": True, "known": True, "ids": r["name"], "chip": r["name"].rsplit(" ", 1)[0], "size": r["rom_size"], "reach": r.get("save_size") or None, "status": 0},
                  [tr("fid.md_known", label=label, name=r["name"], kb=r["rom_size"] // 1024)])
             return EXIT_OK
         cfi = r["name"].startswith("CFI ")

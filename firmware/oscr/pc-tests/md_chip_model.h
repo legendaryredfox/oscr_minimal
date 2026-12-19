@@ -75,6 +75,13 @@ namespace mdmodel
     bool unlockBroken = false;  // Sharp: o chip ignora 60h + D0h (bloco continua travado)
     bool sharpLocks = false;    // Sharp: blocos travados na partida; só 60h + D0h no bloco libera (apagar ou gravar travado dá erro de status)
 
+    // placa do cartucho: a flash só é selecionada abaixo de `selWords` (0 = sempre); acima fica a SRAM de save (KY / FlashKit: byte FFh intercalado) ou nada
+    enum Above { SRAM, FLOAT_BUS };
+    uint32_t selWords = 0;
+    Above above = SRAM;
+    uint8_t sramByte = 0x01;
+    uint16_t lastBus = 0xFFFF;
+
     // contadores
     int errors = 0;             // contenção de barramento, escrita com o barramento como entrada
     std::string firstError;
@@ -91,6 +98,7 @@ namespace mdmodel
     void write(uint32_t addr, uint16_t data)
     {
       writeCycles++;
+      if (selWords && (addr & 0xFFFFFF) >= selWords) return;       // não chega à flash
       addr = (addr & 0xFFFFFF) % cfg.words;           // endereço acima do chip: espelha
       if (romOnly) return;
       if (cfg.family == INTEL) { intelWrite(addr, data); return; }
@@ -100,9 +108,10 @@ namespace mdmodel
     uint16_t read(uint32_t addr)
     {
       addr &= 0xFFFFFF;
+      if (selWords && addr >= selWords) return above == SRAM ? uint16_t(0xFF00 | sramByte) : lastBus;
       addr %= cfg.words;
-      if (romOnly) return mem[addr];
-      return cfg.family == INTEL ? intelRead(addr) : amdRead(addr);
+      lastBus = romOnly ? mem[addr] : cfg.family == INTEL ? intelRead(addr) : amdRead(addr);
+      return lastBus;
     }
 
   private:

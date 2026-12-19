@@ -56,7 +56,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **PC Engine, repro de HuCard (flash):** feito (D305): `rom-write -s pce`, chip `pce-flash`; falta só a bancada.
 - **WonderSwan, gravar o WonderWitch:** feito (D306): `rom-write -s ws`, chip `ww-os`; falta só a bancada.
 - **K-5:** feita em todas as versões (D307). Um ponto a ver com o usuário: na `16_bits` v1.0 (D253) o R1.2 ficou a cerca de 1,8 mm do centro de um furo de fixação do Mega, onde entraria a cabeça de um parafuso M3.
-- **F-16, resto:** dois chips no mesmo cartucho e detectar o limite de 2 MiB pelo padrão de leitura (resto do MD-13).
+- **F-16, resto:** dois chips no mesmo cartucho. O limite de 2 MiB passou a ser medido (D308; falta rodar nos dois cartuchos S29GL064N do usuário: `detect -s md --flash-id` tem que dar `reach` 2097152 no KY Technology).
 - **D-4** (acima).
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
 - Teste automático do diálogo de troca de firmware da GUI; dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).

@@ -15,7 +15,7 @@ Origem: o levantamento de 2026-11-04 no projeto irmão `md_rewriter` (dumper STM
 | MD-10 | Suíte de bancada **só leitura** (fases `host`, `nocart`, `cart`; a `host` roda no pytest). Falta rodá-la com a placa | `tools/boards/megadrive/hwtest_md.py` |
 | MD-11 | 8 MiB em todas as camadas (`MdFlash.cpp`, `MD_MAX_BYTES` do host Python e Kotlin, protocolo); `test_mdflash` grava e lê 64 Mbit inteiros nos chips nativos. O S29GL (funções do OSCR, apaga o chip inteiro) não tem modelo no PC | |
 | MD-12 | Apagar e gravar acima de 2 MiB com limite de tempo por setor; `blankRange` confere `FFFFh` depois de apagar (nativos e S29GL) | `MdFlashCore.h` |
-| MD-13 | Aviso do limite de 2 MiB dos cartuchos KY / FlashKit pelo ID do chip (S29GL): as CLIs recusam antes de apagar (`--ignore-cart-limit` força, saída 4), a GUI avisa na confirmação. Detectar pelo padrão de leitura (SRAM de save a partir de `0x200000`) **não** foi feito | host, `gui/` |
+| MD-13 | Aviso do limite de 2 MiB dos cartuchos KY / FlashKit pelo ID do chip (S29GL): as CLIs recusam antes de apagar (`--ignore-cart-limit` força, saída 4), a GUI avisa na confirmação. Desde a D308 o firmware mede até onde a flash responde (o ID do chip lido em `0x200000` e `0x400000`), e a medida vale no lugar da regra pelo chip; **falta conferir em cartucho** | `MdFlashCore.h`, host, `gui/` |
 | MD-9 (parte) | Leitura por banco do Lion King 3, Pokémon Stadium (`--mapper 1\|2`, D181) e Star Odyssey (`--mapper 3`, D183) | `MdBank.h` |
 | HW-MD-2, 5, 6, 7 | `/CART` (B32) no D50 (o firmware só o lê no `DETECT`, D88), C5 e C6 junto ao A31 e ao A2, seis pontos de teste, `/UWR` e `/CAS2` conferidos no slot | `boards/16_bits` v1.2 e v1.3 |
 

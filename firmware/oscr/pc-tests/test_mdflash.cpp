@@ -514,10 +514,47 @@ static void testIdentifyTable()
   CHECK(!C::identify(none, c));
 }
 
+// MD-13: até onde a placa do cartucho liga a flash (2, 4 ou 8 MiB), pelo ID lido em cima.
+static void testReach()
+{
+  struct { Cfg const * cfg; uint32_t sel; Chip::Above above; uint32_t reach; } rows[] = {
+    { &S29GL064N, 0, Chip::SRAM, 0x400000 },              // placa que liga os 8 MiB
+    { &S29GL064N, 0x100000, Chip::SRAM, 0x100000 },       // KY / FlashKit: SRAM de save em cima
+    { &S29GL064N, 0x100000, Chip::FLOAT_BUS, 0x100000 },  // nada em cima: o barramento guarda a última leitura
+    { &S29GL064N, 0x200000, Chip::SRAM, 0x200000 },       // 4 MiB
+    { &MX29LV640EB, 0x100000, Chip::SRAM, 0x100000 },
+    { &M29W320EB, 0, Chip::SRAM, 0x200000 },
+    { &MX29L3211, 0x100000, Chip::FLOAT_BUS, 0x100000 },  // desbloqueio 5555h
+    { &M29W320EB_EXACT, 0x100000, Chip::SRAM, 0x100000 }, // desbloqueio 555h exato
+    { &LH28F320BJE_B, 0, Chip::SRAM, 0x200000 },          // comandos Intel
+    { &LH28F320BJE_B, 0x100000, Chip::FLOAT_BUS, 0x100000 },
+    { &MX29F1610, 0, Chip::SRAM, 0 },                     // chip de 2 MiB: não há o que sondar
+    { &UNKNOWN_CHIP, 0, Chip::SRAM, 0 },
+  };
+  for (auto & t : rows)
+  {
+    for (int sram = 0; sram < 256; sram += 5)             // o conteúdo da SRAM não pode parecer o ID
+    {
+      Chip chip(*t.cfg);
+      dirty(chip, 0x1234);
+      chip.selWords = t.sel; chip.above = t.above; chip.sramByte = uint8_t(sram);
+      Bus bus(chip);
+      C::Probe p;
+      C::probe(bus, p);
+      CHECKM(p.reachWords == t.reach, t.cfg->name);
+      CHECKM(chip.errors == 0, chip.firstError.c_str());
+      CHECKM(chip.programs == 0 && chip.sectorErases == 0 && chip.blockErases == 0, t.cfg->name);
+      CHECKM(chip.read(0) == 0x1234, t.cfg->name);        // voltou ao modo leitura
+      if (!t.sel || t.above == Chip::FLOAT_BUS) break;
+    }
+  }
+}
+
 int main()
 {
   testIdentifyTable();
   testProbe();
+  testReach();
   testRoundTrips();
   testLayouts();
   testFfSkipped();

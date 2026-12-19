@@ -42,7 +42,7 @@ enum Result : uint8_t { kOk = 0, kNoChip, kTooBig, kEraseFail, kProgramFail, kSh
 
 constexpr uint32_t kPollMax = 2000;             ///< leituras de DQ7 por palavra antes de desistir (cada uma leva alguns µs)
 constexpr uint32_t kEraseTimeoutMs = 15000;     ///< por setor ou bloco; o pior caso dos datasheets é bem menor
-constexpr uint32_t kW64 = 0x400000UL, kW32 = 0x200000UL;     ///< tamanho do chip em palavras
+constexpr uint32_t kW64 = 0x400000UL, kW32 = 0x200000UL, kW16 = 0x100000UL;     ///< tamanho do chip em palavras
 
 struct Chip
 {
@@ -118,6 +118,7 @@ struct Probe
   uint32_t cfiWords = 0;                 ///< capacidade dita pelo CFI, em palavras
   bool cfiWritable = false;              ///< CFI com conjunto de comandos AMD e mapa de setores que fecha com o tamanho: o chip entra em `chip` e grava (D183)
   uint32_t cfiSmall = 0, cfiLarge = 0, cfiSpan = 0;   ///< setor menor e maior, em palavras, e o trecho de cada ponta que não é de setores grandes
+  uint32_t reachWords = 0;               ///< até que palavra a flash responde no slot (2, 4 ou 8 MiB); 0 = não deu para saber ou o chip tem até 2 MiB
   Probe() { memset(&chip, 0, sizeof(chip)); }
 };
 
@@ -213,6 +214,30 @@ template <class B> void queryCfi(B & b, Probe & p)
   }
 }
 
+/// Até onde a placa do cartucho liga a flash (MD-13): em autoselect o chip devolve o ID no começo de qualquer setor, e nos cartuchos KY / FlashKit os 2 MiB de
+/// cima selecionam a SRAM de save, que não devolve. Só lê. As palavras têm que ser iguais às do endereço 0 nos 16 bits (a SRAM deixa FFh num dos bytes), e a
+/// leitura de antes é sempre a do dispositivo: um barramento solto que guarda o último valor não passa por fabricante.
+/// Não separa a flash ligada inteira da que se repete (linha de endereço solta): nos dois casos o ID aparece; a leitura de volta depois de gravar pega o erro.
+template <class B> void probeReach(B & b, Probe & p)
+{
+  p.reachWords = 0;
+  if (!p.known || p.chip.words <= kW16) return;
+  b.out();
+  if (p.chip.cmd == kIntel) { b.w(0, 0xFF); b.w(0, 0x90); }
+  else { b.w(p.u1, 0xAA); b.w(p.u2, 0x55); b.w(p.u1, 0x90); }
+  b.in();
+  uint16_t mfr = b.r(0), dev = b.r(1);
+  if (uint8_t(mfr) == p.id[0] && uint8_t(dev) == p.id[1] && mfr != dev)
+  {
+    uint32_t top = kW16;
+    while (top < p.chip.words && b.r(top) == mfr && b.r(top + 1) == dev) top <<= 1;
+    p.reachWords = top;
+  }
+  b.out();
+  if (p.chip.cmd == kIntel) b.w(0, 0xFF);
+  else { b.w(p.u1, 0xAA); b.w(p.u2, 0x55); b.w(p.u1, 0xF0); }
+}
+
 /// Descobre o conjunto de comandos. Ordem: o desbloqueio 5555h/2AAAh que o OSCR já usa (os chips de 11 bits de decodificação respondem
 /// igual), depois 555h/2AAh exato, depois Intel. O ID do primeiro acerto vale. Chip fora da tabela: `known` = false e `id` = a primeira leitura.
 template <class B> void probe(B & b, Probe & p)
@@ -239,6 +264,7 @@ template <class B> void probe(B & b, Probe & p)
     queryCfi(b, p);
     if (p.cfiWritable) p.known = true;                // chip fora da tabela, mas o CFI deu comandos, tamanho e setores (D183); `chip.name` = "CFI"
   }
+  probeReach(b, p);
 }
 
 // ---------- apagar ----------

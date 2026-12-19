@@ -813,7 +813,7 @@ fun App(fontPercent: Int = 100, onFontPercent: (Int) -> Unit = {}) {
             val chip = withContext(Dispatchers.IO) { identifyMdFlash(c, inf) } ?: return null
             val limit = chip.boardLimitBytes ?: return null
             if (bytes <= limit) null
-            else f(S.MD_LIMIT_WARN, if (bytes % (1 shl 20) == 0) (bytes shr 20).toString() else String.format(Locale.ROOT, "%.2f", bytes / 1048576.0), chip.chip ?: "", limit shr 20)
+            else f(if (chip.reachBytes > 0) S.MD_REACH_WARN else S.MD_LIMIT_WARN, if (bytes % (1 shl 20) == 0) (bytes shr 20).toString() else String.format(Locale.ROOT, "%.2f", bytes / 1048576.0), chip.chip ?: "", limit shr 20)
         } catch (e: Exception) { null }
     }
 

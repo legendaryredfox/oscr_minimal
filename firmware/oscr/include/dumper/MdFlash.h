@@ -14,9 +14,9 @@ namespace OSCR::Dumper::MdFlash
   uint16_t check(uint8_t chip, uint32_t sizeBytes);
 
   /// Com o cartucho ligado: identifica o chip, sem apagar nada. `text` (32 bytes, pode ser nulo) recebe "NOME FFDD" (fabricante e dispositivo em hexa);
-  /// `sizeBytes` = capacidade do chip. 0 = chip da tabela; E_FLASH = ID desconhecido (o texto tem "?" e o ID lido).
+  /// `sizeBytes` = capacidade do chip; `reachBytes` = até onde a flash responde no slot (MD-13; 0 = não sondado ou chip de até 2 MiB). 0 = chip da tabela; E_FLASH = ID desconhecido (o texto tem "?" e o ID lido).
   /// Atenção: a sondagem ESCREVE comandos de ID no cartucho (ignorados por ROM de máscara).
-  uint16_t identify(char * text, uint32_t & sizeBytes);
+  uint16_t identify(char * text, uint32_t & sizeBytes, uint32_t & reachBytes);
 
   /// Com o cartucho ligado: identifica o chip (E_FLASH se não estiver na tabela), confere que a ROM cabe (E_ARGUMENTO) e apaga o que a ROM ocupa
   /// (chip inteiro nos dois chips do OSCR; setores ou blocos, por layout, nos demais). E_CARTUCHO_IO se o apagamento estourou o limite de tempo. 0 = ok.

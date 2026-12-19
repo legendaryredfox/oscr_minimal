@@ -21,7 +21,7 @@ class FlashIdReport(val ok: Boolean, val exit: Int, val json: Map<String, Any?>,
                 val known = r.status == 0
                 val cfi = !known && r.name.startsWith("CFI ")
                 val json = Json.obj("ok" to known, "known" to known, "ids" to r.name, "chip" to (if (known) r.name.substringBeforeLast(' ') else null),
-                    "size" to (if (known || cfi) r.romSize else 0L), "cfi" to cfi, "status" to r.status)
+                    "size" to (if (known || cfi) r.romSize else 0L), "reach" to (if (known && r.saveSize > 0) r.saveSize else null), "cfi" to cfi, "status" to r.status)
                 val line = if (known) t("fid.md_known", "label" to label, "name" to r.name, "kb" to r.romSize / 1024)
                     else t("fid.md_unknown", "label" to label, "ids" to r.name) + (if (cfi) t("fid.md_cfi", "kb" to r.romSize / 1024) else "") + t("fid.nothing_written")
                 return FlashIdReport(known, if (known) EXIT_OK else EXIT_ERROR, json, listOf(line))
