@@ -57,12 +57,12 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **WonderSwan, gravar o WonderWitch:** feito (D306): `rom-write -s ws`, chip `ww-os`; falta só a bancada.
 - **K-5:** feita em todas as versões (D307). Na `16_bits` v1.0 o R1 saiu também de perto do furo do Mega em (15,24; 50,8) (D309).
 - **K-6, a decidir com o usuário (D309):** outras versões têm pads de furo passante a menos de 2 mm de um furo de fixação do Mega, onde a cabeça de um M3 encostaria na solda: `megadrive_sms` v1.1 (Q2, em cima do furo em 66,04; 35,56), `gb_gba` v1.0 e v1.1 (F1.2, mesmo furo, 0,9 mm), `megadrive` v1.2 (F1.1, furo em 66,04; 7,62, 1,3 mm) e `16_bits` v1.3 (Q5.3, furo em 66,04; 7,62, 1,3 mm; C8, furo em 66,04; 35,56, 1,6 mm). Distância do centro do furo à borda do pad. Enquanto isso, não usar parafuso nesses furos.
-- **F-16, resto:** dois chips no mesmo cartucho. O limite de 2 MiB passou a ser medido (D308; falta rodar nos dois cartuchos S29GL064N do usuário: `detect -s md --flash-id` tem que dar `reach` 2097152 no KY Technology).
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
 - dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
 
 ## Só com hardware, cartucho, medição, pessoa ou CI
 
+- **F-16, resto (Mega Drive):** (1) rodar `detect -s md --flash-id` nos dois cartuchos S29GL064N do usuário (D308; o KY Technology tem que dar `reach` 2097152); (2) cartucho com **dois chips de flash**: não se conhece nenhum para medir. O firmware só identifica o chip em `0x000000`; um segundo chip em `0x200000` não entra em autoselect junto com ele, então o `reach` daria 2 MiB e uma ROM maior seria recusada antes de apagar. Escrever o suporte só com um cartucho desses na mão.
 - **Bancada da `16_bits` v1.0 (D242 a D245), o que ficou aberto:**
   - `detect -s md` com o slot vazio: corrigido na D246 (sonda de barramento solto), falta rodar com o slot vazio de verdade (`tools/hwtest/hwtest.py nocart --system md`) e com um repro de MD apagado (tem que dar "detectado", 128 KB).
   - Chip do DKC2 regravável de SNES: o `rom-write` responde "chip não reconhecido". Falta a marcação do chip, que o usuário vai ler.
