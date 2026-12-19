@@ -1,13 +1,13 @@
 # Pedido da placa famicom_nes (JLCPCB)
 
-**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim.
+**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** Use só o zip com a data **2026-12-19** no silk: nos anteriores o módulo Si5351 ficava sob a carcaça do cartucho de NES (D315). O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim.
 
 Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Silkscreen.gto`, `B_Silkscreen.gbo`, `Edge_Cuts.gm1`, `PTH.drl`, `NPTH.drl`.
 
 | Item | Valor esperado |
 |---|---|
 | Camadas | 2 |
-| Dimensões | 117,1 × 79,1 mm (v1.0, D266); 117,1 × 109,1 mm (v1.1) |
+| Dimensões | 117,1 × 79,1 mm (v1.0, D266); 117,1 × 77,1 mm (v1.1, D296) |
 | Espessura / acabamento | 1,6 mm, HASL |
 | Quantidade | 5 |
 | Furos não metalizados | 4 (M3 de canto, 3,2 mm) |
@@ -22,7 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `2d3cec36315f8c84170d09c9bc86788e8e065b14a4133598e351b4f39c8090cf` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `607310cc758e26a867cd7460363c77e55b0017d9b109c88034eefdd4479650c1` |
 | v1.1 | `dumper-v1.1-jlcpcb.zip` | 117,1 × 77,1 mm | `d1dc27e60e2e2501d2d9e77be8aaef6fc5465427c751bc5673e870484e0b1f89` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom_nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom_nes v1.1`.

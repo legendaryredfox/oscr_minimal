@@ -38,6 +38,7 @@ K6 = {                                                           # D312: peças 
     "megadrive-v1.2": {"F1": (67.0, 12.0, 0)},
     "16_bits-v1.3": {"Q5": (59.87, 8.93, 0), "C9": (70.45, 8.25, -90), "C8": (61.7, 37.0, -90)},
     "16_bits-v1.0-f1": {"F1": (68.87, 39.38, 0)},                # D313: a placa que a chave "16_bits-v1.0" (D309) já tinha mudado
+    "famicom_nes-v1.0": {"U1": (64.76, 44.0, 90)},               # D315: o módulo Si5351, em pé, ficava sob a carcaça do cartucho de NES
 }
 MOVER.update(K6)
 TEXTO["megadrive_sms-v1.1"] = {"Q2": (67.0, 35.3, 0), "R2": (80.0, 38.3, 0), "R4": (60.7, 34.5, 0)}
@@ -45,7 +46,9 @@ TEXTO["gb_gba-v1.0"] = TEXTO["gb_gba-v1.1"] = {"F1": (66.55, 35.91, 90)}
 TEXTO["megadrive-v1.2"] = {"F1": (87.2, 16.2, 0)}
 TEXTO["16_bits-v1.3"] = {"Q5": (63.53, 12.49, 0), "C9": (70.45, 10.99, 0), "C8": (61.7, 32.26, 0)}
 TEXTO["16_bits-v1.0-f1"] = {"F1": (70.0, 43.9, 0)}
-DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy) em mm, y para cima
+TEXTO["famicom_nes-v1.0"] = {"U1": (61.6, 44.0, 0)}
+DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy[, ângulo]) em mm, y para cima
+    "famicom_nes-v1.0": {"Si5351": (-19.12, 2.1, 0)},
     "gb_gba-v1.0": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
     "gb_gba-v1.1": {"FUSIVEL 5x20 500 mA": (2.8, 0)},
     "megadrive-v1.2": {"FUSIVEL 5x20 500 mA": (3.3, 2.0), "Adaptado por: github.com/legendaryredfox/oscr_minimal": (-10, 0),
@@ -421,8 +424,10 @@ for ref, (xm, ym, rot) in TEXTO[placa].items():                  # a referência
 for d in b.GetDrawings():
     if d.GetClass() == "PCB_TEXT" and d.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
         d.SetText(re.sub(r"\b20\d\d-\d\d-\d\d\b", DATA, d.GetText()))
-        dx, dy = DESLOCA.get(placa, {}).get(d.GetText(), (0, 0))
+        dx, dy, *ang = DESLOCA.get(placa, {}).get(d.GetText(), (0, 0))
         d.Move(pcbnew.VECTOR2I(mm(dx), mm(-dy)))
+        if ang:
+            d.SetTextAngleDegrees(ang[0])
         if d.GetText() == LINHA and placa in LINHA_XY:
             d.SetPosition(pcbnew.VECTOR2I(mm(OX + LINHA_XY[placa][0]), mm(OY - LINHA_XY[placa][1])))
 print(f"{placa}: {apagadas} trilhas e vias apagadas; redes:", ", ".join(sorted(redes.values())))

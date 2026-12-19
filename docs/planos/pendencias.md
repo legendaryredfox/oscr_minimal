@@ -44,6 +44,7 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 | K-3 | Corrente do U3 com GBA e N64 | estimativa (D171, `docs/historico/pesquisas-2026-11.md#estimativa-corrente-u3`); medir na bancada |
 | K-5 | Pads de furo passante sobre a carcaça do USB-B do Mega (GND) | feito em todas as versões (D238, D251, D253, D307) |
 | K-6 | Pads de furo passante sob a cabeça de um M3 nos furos de fixação do Mega | feito em `megadrive_sms` v1.1, `gb_gba` v1.0 e v1.1, `megadrive` v1.2, `16_bits` v1.3 (D312) e na `16_bits` v1.0 (D313) |
+| K-8 | Módulo Si5351 (U1) sob a carcaça do cartucho de NES | feito na `famicom_nes` v1.0 (D315); falta em `famicom_nes` v1.1, `8_bits`, `16_and_8_bits` e `completa` (seção abaixo) |
 | D-1, D-2 | `continuacao.md` curto; registro da D159 | feito (D159, D161) |
 | D-3 | Diff do upstream `oscr-firmware` e do OSCR legado | feito (D168; de novo em 2026-12-19, D314: cinco correções do legado trazidas) |
 | D-4 | Pesquisar de novo Little Jammer, Little Jammer Pro, Super A'Can, SF Memory, Pocket Challenge W e PV-1000 nos repositórios | feito (D311): achados em `docs/historico/pesquisas-2026-11.md#pesquisa-d4`; Little Jammer e Little Jammer Pro continuam sem fonte além do OSCR |
@@ -60,6 +61,8 @@ A spec e o plano de 2026-11-14 ("pendências que não precisam de placa", D161) 
 - **K-6:** feita em todas as versões (D309, D312, D313); um pad sob a cabeça de um M3 nos furos do Mega agora é erro no `tools/check_all_boards.py` em qualquer placa.
 - **N64, repro 18-em-1 (D314):** o OSCR legado lê esse cartucho (escolha do jogo por comando no barramento) e o `oscr-firmware` não. Função nova, não escrita aqui; só vale com um cartucho desses para testar.
 - **K-7, a conferir com a placa na mão (D312):** o furo M3 de canto MH4 do shield fica a menos de 6 mm, de centro a centro, do furo do Mega em (96,52; 2,54) em `famicom` (v1.0 3,4 mm; v1.1 3,8 mm; v1.2 3,6 mm), `famicom_nes` v1.1 (5,0 mm), `megadrive` (v1.0 4,3 mm; v1.1 e v1.2 5,3 mm), `n64` (v1.0 1,8 mm; v1.1 3,6 mm), `nes` (v1.0 3,4 mm; v1.1 3,8 mm) e `snes` (v1.0 4,3 mm; v1.1 5,3 mm). Um espaçador ali pode bater no Mega ou no parafuso dele. Não mudado.
+- **K-8, módulo Si5351 sob a carcaça do cartucho de NES (D315):** o cartucho tem ~120 mm de largura (D17), ~60 mm para cada lado do centro do slot, e ~10 mm para cada lado na espessura. Na `famicom_nes` v1.1 e na `8_bits` (v1.0 e v1.1) o U1 está a 55,2 mm do centro, de 10,1 mm acima a 5,1 mm abaixo dele: a carcaça deve bater no módulo em pé. Na `16_and_8_bits` e na `completa` (v1.0 e v1.1) está a 53,5 mm, de 20,6 a 5,4 mm acima: sobreposição parcial. Não mudado; **não encomendar essas versões antes de corrigir**. Medidas da carcaça e do slot são de pesquisa, não da peça.
+- **A medir na `famicom_nes` (D315):** F1 e C4 ficam sob as pontas da carcaça do cartucho de Famicom (~108 mm de largura); falta a altura em que a carcaça para acima da placa.
 - H-8 feito na D282, H-9 na D283, H-10 na D284 (falta chip real).
 - dmg e msi (precisam de CI com runner macOS e Windows; o GitHub está bloqueado por cobrança).
 

@@ -8,7 +8,7 @@ Versão mínima de duas funções: um slot **Famicom** (60p, 2,54 mm) e um slot 
 
 **Si5351, sem PIC:** o NES usa o `CLK0` do Si5351 no pino 37; o Famicom não tem pino de clock. Sem PIC (CIC do SNES), sem R2 e sem regulador de 3,3 V.
 
-**Estado:** v1.0 (117,1 × 79,1 mm; F1 na faixa da esquerda, D266) e v1.1 (117,1 × 77,1 mm, D296); **a v1.0 é a que vai ser encomendada** (D251). Placa alongada 5 mm à esquerda e com o slot NES 5 mm mais à esquerda, para dar folga ao U1 (D124); R1 fora de cima do USB-B do Mega nas duas (K-5, D251). ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm. Footprints dos slots NES e Famicom idênticos aos do OSCR (D251). Nada encomendado nem montado. Montagem: `docs/montagem.md`.
+**Estado:** v1.0 (117,1 × 79,1 mm; F1 na faixa da esquerda, D266) e v1.1 (117,1 × 77,1 mm, D296); **a v1.0 é a que vai ser encomendada** (D251). Placa alongada 5 mm à esquerda e com o slot NES 5 mm mais à esquerda, para dar folga ao U1 (D124); R1 fora de cima do USB-B do Mega nas duas (K-5, D251). Na v1.0 o U1 fica deitado entre os dois slots, fora da carcaça do cartucho de NES (D315); **na v1.1 ele ainda está ao lado do slot NES, onde a carcaça deve bater no módulo (K-8): não encomende a v1.1 assim**. ERC 0 violações; DRC sem erros nem ligações abertas (só 4 avisos de biblioteca e os de paridade das outras placas); netlist confere com `docs/pinmap.md`; gerbers em `fab/`. Roteada pelo Freerouting (MCP) com GND roteado junto e costurado com vias; alimentação (`+5V`) com 0,8 mm. Footprints dos slots NES e Famicom idênticos aos do OSCR (D251). Nada encomendado nem montado. Montagem: `docs/montagem.md`.
 
 ## Diferenças em relação à `16_and_8_bits`
 
@@ -19,7 +19,7 @@ Versão mínima de duas funções: um slot **Famicom** (60p, 2,54 mm) e um slot 
 | Removido | SNES1, MD1, GBA1, PIC (U2), R2, regulador U3 e C7, C8, C9, C2, C5, C6, furos M2 | |
 | Placa | 144 × 108 mm | 117,1 × 79,1 mm |
 
-**Layout:** o NES fica entre as fileiras de pinos do Mega, deslocado 12 mm para a esquerda do centro; o Famicom fica acima do cabeçalho do Mega (a placa cresce para cima); o soquete do Si5351 fica na vertical, ao lado do header duplo do Mega, com o módulo em pé. Os 6 furos não metalizados do Mega e os 4 de canto existem na v1.1; **a v1.0 não tem os 6 do Mega** (D149), só os 4 de canto.
+**Layout:** o NES fica entre as fileiras de pinos do Mega, deslocado 12 mm para a esquerda do centro; o Famicom fica acima do cabeçalho do Mega (a placa cresce para cima); o soquete do Si5351 fica deitado entre os dois slots na v1.0 (D315) e na vertical, ao lado do header duplo do Mega, na v1.1; o módulo fica em pé nas duas. Os 6 furos não metalizados do Mega e os 4 de canto existem na v1.1; **a v1.0 não tem os 6 do Mega** (D149), só os 4 de canto.
 
 **Rótulo:** nos dois slots o rótulo do cartucho fica para baixo (lado do USB). Conferido com a [página Cartridge connector da NESdev](https://www.nesdev.org/wiki/Cartridge_connector): os pinos 1–36 do NES e 1–30 do Famicom estão no lado do rótulo, e nos dois footprints essa é a fileira de baixo. A orientação do corpo do slot continua a confirmar com a peça (D27).
 

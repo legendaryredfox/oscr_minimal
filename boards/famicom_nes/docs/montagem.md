@@ -19,8 +19,9 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 | Grupo | Referências |
 |---|---|
 | Resistor | R1 (220 Ω) |
-| Capacitores cerâmicos 100 nF | C2 (slot NES, junto ao pino 36), C3 (slot Famicom, junto aos pinos 30 e 31) |
+| Capacitores cerâmicos 100 nF | C2 (slot NES, junto ao pino 36), C3 (slot Famicom, junto ao pino 30) e, na v1.0, C4 (slot Famicom, junto ao pino 31). Na v1.1: ver [`bom.md`](bom.md) |
 | Capacitor eletrolítico 470 µF/16 V | C1 |
+| Capacitor eletrolítico 10 µF/16 V | C5 na v1.0 (depois do fusível, perto do slot NES). Na v1.1: ver [`bom.md`](bom.md) |
 | LED 3 mm | D1 |
 | Header fêmea 1x7 (Si5351) e módulo | U1 |
 | Slots | NES1 (72 pinos), FC1 (Famicom, 60 pinos) |
@@ -38,10 +39,10 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 ## 3. Ordem de solda (do mais baixo para o mais alto)
 
 1. **Resistor** R1 (deitado, na vertical entre C1 e D1, como no silkscreen; D251).
-2. **Capacitores cerâmicos de 100 nF**: C2 e C3.
+2. **Capacitores cerâmicos de 100 nF**: C2, C3 e, na v1.0, C4 (na v1.1, também os da [`bom.md`](bom.md)).
 3. **LED (D1)**, respeitando a polaridade: o lado reto do LED é o cátodo e o quadrado do silkscreen marca o pino do cátodo (K, ligado ao resistor R1); o `+` do silk marca o anodo (D251).
-4. **Capacitor eletrolítico de 470 µF (C1)**, respeitando a polaridade (o `+` está no silkscreen).
-5. **Header fêmea do Si5351 (U1)** (1x7), **na vertical**, ao lado do header duplo do Mega (borda direita da placa). O pino 1 (VIN, quadrado) fica em cima, sob o rótulo `Si5351`. **Ainda sem o módulo**, que fica em pé no header (sem furos de fixação nesta placa); confira que ele não encosta nos pinos do Mega nem no slot NES.
+4. **Capacitores eletrolíticos**: 10 µF (C5 na v1.0) e depois 470 µF (C1), respeitando a polaridade (o `+` está no silkscreen).
+5. **Header fêmea do Si5351 (U1)** (1x7). Na **v1.0**, deitado entre os dois slots, com o pino 1 (VIN, quadrado, `1` no silk) à esquerda (D315). Na **v1.1**, na vertical, ao lado do header duplo do Mega, com o pino 1 em cima; nessa posição a carcaça do cartucho de NES deve bater no módulo (K-8). **Ainda sem o módulo**, que fica em pé no header (sem furos de fixação nesta placa); confira, com um cartucho encaixado em cada slot (um de cada vez, placa desligada), que a carcaça não encosta nele.
 
 > <!-- si5351-aviso -->
 > **Aviso do módulo Si5351 (P-13, C-15), antes de encaixar o módulo:** (1) a orientação importa: o pino VIN (quadrado) vai no pino 1 do header; **ligar ao contrário pode queimar o módulo**. (2) O header da placa tem 7 pinos (VIN, GND, SDA, SCL, 2, 1, 0); se o seu módulo tiver o pino "3V BAT" ou 8 pinos, não force: nada pode ligar nesse pino. (3) Módulos baratos variam: o da Adafruit tem regulador e conversor de nível no I²C; os genéricos podem não ter, e o Mega põe 5 V em SDA e SCL. Confira no esquema do seu módulo antes de encaixar; na dúvida, não encaixe. (Fonte: wiki do OSCR, `Build-Guide`; não conferido com o seu módulo.)
@@ -57,7 +58,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 
 - Pontes de solda entre pinos dos slots (NES com passo de 2,5 mm, Famicom com 2,54 mm).
 - Juntas frias (solda sem formar cone).
-- Polaridade: C1 e D1.
+- Polaridade: C1, C5 (v1.0) e D1.
 - Pernas cortadas rente e fita isolante no lugar (passo 6): com o shield encaixado, nada do lado de baixo pode tocar o Mega.
 
 ## 5. Testes antes de ligar (multímetro, sem energia e sem módulos)
