@@ -8,6 +8,7 @@ import oscr.*
  * Master System, e o NES por último (o `DETECT` dele aceita qualquer dado que não seja um valor só). Para no primeiro que responde "detectado". Só vale em detect, dump
  * e save-read; gravar exige o sistema explícito. O Mega Drive sem a marca "SEGA" em $100 responde status 4 (H-11): pirata ou outro cartucho no barramento compartilhado
  * (um SNES no slot dele dava "Mega Drive"); fica como candidato fraco: a busca segue e só volta a ele, antes do NES (que aceita quase tudo), se nenhum der status 0.
+ * Se o SNES também responde status 4 (dados sem cabeçalho válido), os dois estão em dúvida: não escolhe nenhum (D319; um SNES com mau contato dava "Mega Drive").
  */
 val AUTO_ORDER = listOf(CartSystem.N64, CartSystem.GBA, CartSystem.GB, CartSystem.MD, CartSystem.SNES, CartSystem.SMS, CartSystem.NES)
 /** Sistemas cujo status 4 vale como candidato fraco (H-11). */
@@ -19,14 +20,16 @@ data class AutoFound(val system: CartSystem, val weak: Boolean)
 /** A busca, separada da porta: `probe` devolve o status do `DETECT` do sistema, ou null se a resposta falhou. `supported` = ids que o firmware informa (null = todos). */
 fun autoPick(supported: Set<Int>?, probe: (CartSystem) -> Int?): AutoFound? {
     var weak: CartSystem? = null
+    var snesDoubt = false
     for (s in AUTO_ORDER) {
         if (!supported.isNullOrEmpty() && s.id !in supported) continue      // lista vazia = o firmware não informa (simulador): tenta todos
-        if (s == CartSystem.NES && weak != null) return AutoFound(weak, true)
+        if (s == CartSystem.NES && weak != null) break
         val st = probe(s) ?: continue
         if (st == 0) return AutoFound(s, false)
         if (st == 4 && s in AUTO_WEAK_OK && weak == null) weak = s
+        if (st == 4 && s == CartSystem.SNES) snesDoubt = true
     }
-    return weak?.let { AutoFound(it, true) }
+    return if (snesDoubt) null else weak?.let { AutoFound(it, true) }
 }
 
 /** O sistema achado, ou null. `supported` = ids que o firmware informa (null = todos). */

@@ -47,4 +47,11 @@ class AutoDetectTest {
             assertEquals(64, code, out); assertTrue("auto" in out, out)
         }
     }
+
+    /** D319: SNES com mau contato; Mega Drive e SNES em status 4, não escolhe nenhum (nem o NES, que aceita quase tudo). */
+    @Test fun mdESnesEmDuvidaNaoEscolheNenhum() {
+        val calls = mutableListOf<CartSystem>()
+        assertNull(autoPick(null) { s -> calls += s; when (s) { CartSystem.MD, CartSystem.SNES -> 4; CartSystem.NES -> 0; else -> 1 } })
+        assertFalse(CartSystem.NES in calls)
+    }
 }

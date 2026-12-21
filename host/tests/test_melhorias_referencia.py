@@ -224,6 +224,8 @@ def test_auto_md_sem_sega_e_candidato_fraco(monkeypatch, capsys, tmp_path):
     assert name == "md" and r["status"] == 4 and "nes" not in f.chamadas and f.chamadas[-1] == "sms"
     f = _FakeAuto(None, fracos=("md",))
     assert AUTO.autodetect(f, ["md", "snes"])[0] == "md"                        # sem o NES no firmware: volta ao MD no fim
+    f = _FakeAuto(None, nes_pega_tudo=True, fracos=("md", "snes"))               # D319: SNES com mau contato; os dois em dúvida, não escolhe nenhum (nem o NES)
+    assert AUTO.autodetect(f) is None and "nes" not in f.chamadas
     f = _FakeAuto(None, fracos=("snes", "gb"))                                   # status 4 de outro sistema não vale como candidato (só o MD)
     assert AUTO.autodetect(f, ["gb", "snes"]) is None
     f = _FakeAuto(None, fracos=("md",))
