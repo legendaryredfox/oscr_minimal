@@ -69,7 +69,7 @@ def cmd_dump(args) -> int:
             print(tr("dump.game_base", name=g.name, mapper=o["mapper"], prg=o["prg"], chr=o["chr"], source=g.source), file=sys.stderr)
     c, t, info = common.connect(args)
     if auto:                                              # P5 (D160): descobre o sistema só com leituras
-        found = AUTO.autodetect(c, info.get("systems"))
+        found = AUTO.autodetect(c, AUTO.candidates(info.get("systems"), args.board))
         if not found:
             t.close()
             raise CliError("no_cartridge", tr("auto.none"), P_EXIT_NO_CART)

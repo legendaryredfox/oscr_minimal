@@ -213,6 +213,15 @@ def test_auto_deixa_o_nes_por_ultimo_e_ele_nao_rouba_os_outros(monkeypatch, caps
     assert o["system"] == 2 and f.chamadas[-1] == "nes"
 
 
+def test_auto_sonda_so_os_sistemas_da_placa():
+    """D321: com a placa escolhida, a busca não sonda sistema que ela não tem (GBA na 16_bits, por exemplo)."""
+    from oscr_host import autodetect as AUTO
+    f = _FakeAuto(None)
+    assert AUTO.autodetect(f, AUTO.candidates(None, "16_bits")) is None and f.chamadas == ["md", "snes", "sms"]
+    assert AUTO.candidates(["gba", "snes"], "16_bits") == ["snes"] and AUTO.candidates(["n64"], "16_bits") == []
+    assert AUTO.candidates(None, "famicom") == ["nes"] and AUTO.candidates([], None) is None and AUTO.candidates(["gb"], None) == ["gb"]
+
+
 def test_auto_md_sem_sega_e_candidato_fraco(monkeypatch, capsys, tmp_path):
     """H-11: cartucho de SNES no slot dele; o DETECT do MD lê dados do barramento compartilhado, sem "SEGA" (status 4). O SNES tem que ganhar."""
     from oscr_host import autodetect as AUTO

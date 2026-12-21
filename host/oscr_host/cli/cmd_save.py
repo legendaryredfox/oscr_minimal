@@ -57,7 +57,7 @@ def cmd_save_read(args) -> int:
     _msx_game(args)
     c, t, info = common.connect(args)
     if args.system == "auto":                             # P5 (D160): descobre o sistema só com leituras (só na leitura; gravar exige o sistema explícito)
-        found = AUTO.autodetect(c, info.get("systems"))
+        found = AUTO.autodetect(c, AUTO.candidates(info.get("systems"), args.board))
         if not found:
             t.close()
             raise CliError("no_cartridge", tr("auto.none"), 2)

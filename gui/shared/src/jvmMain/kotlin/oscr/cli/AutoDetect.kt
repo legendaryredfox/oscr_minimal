@@ -22,7 +22,7 @@ fun autoPick(supported: Set<Int>?, probe: (CartSystem) -> Int?): AutoFound? {
     var weak: CartSystem? = null
     var snesDoubt = false
     for (s in AUTO_ORDER) {
-        if (!supported.isNullOrEmpty() && s.id !in supported) continue      // lista vazia = o firmware não informa (simulador): tenta todos
+        if (supported != null && s.id !in supported) continue               // [autoCandidates] já troca a lista vazia do firmware (simulador) por null
         if (s == CartSystem.NES && weak != null) break
         val st = probe(s) ?: continue
         if (st == 0) return AutoFound(s, false)
@@ -32,6 +32,15 @@ fun autoPick(supported: Set<Int>?, probe: (CartSystem) -> Int?): AutoFound? {
     return if (snesDoubt) null else weak?.let { AutoFound(it, true) }
 }
 
+/** Sistemas a sondar: os do firmware que a placa escolhida também tem (D321). Sem placa, os do firmware (null ou vazio = todos). */
+fun autoCandidates(supported: Set<Int>?, board: String?): Set<Int>? {
+    val fw = supported?.takeIf { it.isNotEmpty() }
+    if (board.isNullOrEmpty()) return fw
+    var ids = BoardPlanner.resolve(board).systems
+    if (CartSystem.FAMICOM.id in ids) ids = ids + CartSystem.NES.id              // o Famicom é lido pelo mesmo DETECT do NES
+    return AUTO_ORDER.map { it.id }.filter { it in ids && (fw == null || it in fw) }.toSet()
+}
+
 /** O sistema achado, ou null. `supported` = ids que o firmware informa (null = todos). */
 fun autoDetect(client: OscrClient, supported: Set<Int>? = null): AutoFound? = autoPick(supported) { s ->
     try { client.detect(s).status } catch (e: Exception) { if (e is DeviceError || e is ProtocolError || e is TimeoutError) null else throw e }
@@ -39,7 +48,7 @@ fun autoDetect(client: OscrClient, supported: Set<Int>? = null): AutoFound? = au
 
 /** Resolve `-s auto` com a conexão já aberta: devolve os argumentos com o sistema achado; sem cartucho fecha a porta e sai com "nenhum cartucho". */
 internal fun resolveAuto(io: CliIo, c: Conn, a: Args): Args {
-    val found = autoDetect(c.client, c.info.supportedIds()) ?: run { c.transport.close(); throw CliError("no_cartridge", Msg.t("auto.none"), EXIT_NO_CART) }
+    val found = autoDetect(c.client, autoCandidates(c.info.supportedIds(), a.opts["board"])) ?: run { c.transport.close(); throw CliError("no_cartridge", Msg.t("auto.none"), EXIT_NO_CART) }
     val s = found.system
     if (!a.json) io.err(Msg.t("auto.found", "system" to s.name.lowercase()))
     if (!a.json && found.weak) io.err(Msg.t("auto.weak"))                    // candidato fraco (H-11)

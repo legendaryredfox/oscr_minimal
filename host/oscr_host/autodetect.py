@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from typing import Iterable, Optional
 
+from . import boards as B
 from . import protocol as P
 from .client import TimeoutError_
 
@@ -21,9 +22,20 @@ AUTO_ORDER = ("n64", "gba", "gb", "md", "snes", "sms", "nes")
 WEAK_OK = ("md",)                 # sistemas cujo status 4 vale como candidato fraco (H-11)
 
 
+def candidates(info_systems: Optional[Iterable[str]], board: Optional[str]) -> Optional[list[str]]:
+    """Sistemas a sondar: os do firmware que a placa escolhida (`--board`) também tem (D321). Sem placa, os do firmware (None ou vazio = todos)."""
+    fw = list(info_systems) if info_systems else None
+    if not board:
+        return fw
+    ids = B.resolve(board).systems
+    # o Famicom é lido pelo mesmo DETECT do NES: uma placa só com o slot dele também sonda "nes"
+    fits = [n for n in AUTO_ORDER if P.SYSTEMS[n][0] in ids or (n == "nes" and P.SYSTEMS["famicom"][0] in ids)]
+    return [n for n in fits if fw is None or n in fw]
+
+
 def autodetect(client, supported: Optional[Iterable[str]] = None) -> Optional[tuple[str, dict]]:
     """-> (nome do sistema, resposta do DETECT) do primeiro sistema detectado, ou None. `supported` = os sistemas que o firmware informa (None = todos)."""
-    ok = set(supported) if supported else None                   # lista vazia = o firmware não informa (simulador): tenta todos
+    ok = set(supported) if supported is not None else None       # `candidates` já troca a lista vazia do firmware (simulador) por None
     weak = None                                                  # Mega Drive com status 4 (sem "SEGA"): só se nenhum outro antes do NES der status 0 (H-11)
     snes_doubt = False
     for name in AUTO_ORDER:

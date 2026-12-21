@@ -19,7 +19,7 @@ from .output import emit
 def cmd_detect(args) -> int:
     c, t, info = common.connect(args)
     if args.system == "auto":                              # P5 (D160): descobre o sistema só com leituras e segue como se tivesse sido pedido
-        found = AUTO.autodetect(c, info.get("systems"))
+        found = AUTO.autodetect(c, AUTO.candidates(info.get("systems"), args.board))
         if not found:
             t.close()
             raise CliError("no_cartridge", tr("auto.none"), EXIT_NO_CART)

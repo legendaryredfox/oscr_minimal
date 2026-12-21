@@ -54,4 +54,15 @@ class AutoDetectTest {
         assertNull(autoPick(null) { s -> calls += s; when (s) { CartSystem.MD, CartSystem.SNES -> 4; CartSystem.NES -> 0; else -> 1 } })
         assertFalse(CartSystem.NES in calls)
     }
+
+    /** D321: com a placa escolhida, a busca não sonda sistema que ela não tem. Igual a test_auto_sonda_so_os_sistemas_da_placa do host. */
+    @Test fun sondaSoOsSistemasDaPlaca() {
+        val calls = mutableListOf<CartSystem>()
+        assertNull(autoPick(autoCandidates(null, "16_bits")) { s -> calls += s; 1 })
+        assertEquals(listOf(CartSystem.MD, CartSystem.SNES, CartSystem.SMS), calls)
+        assertEquals(setOf(CartSystem.SNES.id), autoCandidates(setOf(CartSystem.GBA.id, CartSystem.SNES.id), "16_bits"))
+        assertEquals(emptySet(), autoCandidates(setOf(CartSystem.N64.id), "16_bits"))
+        assertEquals(setOf(CartSystem.NES.id), autoCandidates(null, "famicom"))
+        assertNull(autoCandidates(emptySet(), null)); assertEquals(setOf(CartSystem.GB.id), autoCandidates(setOf(CartSystem.GB.id), null))
+    }
 }

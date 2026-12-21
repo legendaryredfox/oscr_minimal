@@ -38,6 +38,7 @@ import java.awt.Frame
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import oscr.cli.FlashIdReport
+import oscr.cli.autoCandidates
 import oscr.cli.autoDetect
 import oscr.cli.supportedIds
 import java.io.File
@@ -630,7 +631,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     /** P5 (D160): descobre o sistema do cartucho só com leituras (N64, GBA, GB, Mega Drive, SNES, Master System e, por último, NES) e escolhe o sistema na lista. */
     fun actAutoDetect() {
         val c = client ?: return
-        val ids = info?.supportedIds()
+        val ids = autoCandidates(info?.supportedIds(), boardSpec)       // só os sistemas da placa escolhida (D321)
         run(S.STAGE_DETECTING) {
             val auto = withContext(Dispatchers.IO) { autoDetect(c, ids) }
             if (auto == null) { say(t(S.AUTO_NONE)); return@run }

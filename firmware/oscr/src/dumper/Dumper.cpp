@@ -1651,6 +1651,38 @@ namespace OSCR::Dumper
     }
 
     /**
+     * O cartucho está preso (D320): $00:FFC0-$00:FFFF e $C0:0000-$C0:003F devolvem o mesmo byte, diferente de $FF (slot vazio ou flash apagada, pelos pull-ups).
+     * Chamar com o cartucho ainda ligado pelo núcleo do SNES.
+     */
+    __attribute__((noinline)) bool snesStuck()
+    {
+      SN::dataIn();
+      SN::controlIn();
+      uint8_t first = SN::readBank(0, 0xFFC0);
+      if (first == 0xFF) return false;
+      for (uint8_t i = 0; i < 64; i++)
+        if (SN::readBank(0, 0xFFC0 + i) != first || SN::readBank(0xC0, i) != first) return false;
+      return true;
+    }
+
+    /**
+     * Solta o cartucho regravável que devolve o mesmo byte em todo endereço depois de o Mega reiniciar (D320). Medido num DKC2 regravável: precisa de um pulso baixo em /WR e
+     * outro em /RD, com o clock parado e /CART e /RESET altos; um só dos dois não solta, nem /RESET, nem o comando F0. A saída é ligada antes do nível alto de propósito:
+     * é isso que faz o pulso (o `setROM` do núcleo de GBA faz igual). Com /CART alto, nada é gravado nem apagado.
+     */
+    __attribute__((noinline)) void snesRelease()
+    {
+      SN::cartOff();                                              // para o clock e solta os pinos
+      PORTH |= _BV(PH0) | _BV(PH3);
+      DDRH |= _BV(PH0) | _BV(PH3);
+      DDRH |= _BV(PH5); PORTH |= _BV(PH5);
+      DDRH |= _BV(PH6); PORTH |= _BV(PH6);
+      DDRF = 0xFF; DDRK = 0xFF;
+      delay(500);
+      SN::cartOff();
+    }
+
+    /**
      * SNES: o `getCartInfo` do OSCR lê o cabeçalho ($FFB0) e preenche romSize (Mbit), numBanks, sramSize (Kbit), romChips, romType e checksum
      * (sem a base de dados: tamanhos fora do padrão, como 6 MB, vêm do PC pela opção `prg_kb`). `sizeKb` > 0 troca o tamanho da ROM.
      * `forcedType` (F-2, D164; códigos de SnesType.h, 0 = pelo cabeçalho) impõe o tipo de ROM e recalcula os bancos. Com tipo e tamanho informados, um cabeçalho
@@ -1663,6 +1695,13 @@ namespace OSCR::Dumper
       abortHit = false;
       checksum = 0; romSize = 0; numBanks = 0; sramSize = 0;
       SN::getCartInfo();
+      if (abortHit && snesStuck())                                // sem cabeçalho e preso: solta e tenta de novo, uma vez (D320)
+      {
+        snesRelease();
+        abortHit = false;
+        checksum = 0; romSize = 0; numBanks = 0; sramSize = 0;
+        SN::getCartInfo();
+      }
       SN::cartOff();
       bool forced = forcedType != 0 && sizeKb != 0;                 // o PC disse tipo e tamanho: o cabeçalho não decide mais nada
       if (abortHit && !forced) return (checksum == 0 || checksum == 0xFFFF) ? 1 : 4;
