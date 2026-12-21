@@ -34,6 +34,10 @@ namespace OSCR::Dumper::GbFlash
   /// Com o cartucho ligado: lê o ID (E_FLASH se o chip não responde; no kCfi, se não responde ao CFI ou se a ROM não cabe) e apaga (menos no kCamSecond). 0 = ok.
   uint16_t prepare(uint8_t chip, uint32_t sizeBytes);
 
+  /// Descobre a variante do cartucho sem apagar nem gravar (D318): CFI, depois o ID pelos dois pinos de WE e pelos dois conjuntos de comandos.
+  /// Devolve um valor de GbProbe.h; `id` = ID lido (0 no CFI) e `bytes` = capacidade dita pelo CFI (0 nos outros).
+  uint8_t probe(uint16_t & id, uint32_t & bytes);
+
   /// Grava o que vem de [in] banco a banco. 0 = ok; E_CARTUCHO_IO se um byte não grava dentro do limite de tempo.
   uint16_t program(uint8_t chip, uint32_t sizeBytes, oscr::StreamSource & in);
 }

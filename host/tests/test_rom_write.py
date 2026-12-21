@@ -230,11 +230,11 @@ def test_rom_write_snes_simulado(tmp_path, capsys):
     assert code == 0 and o["ok"] and o["chip"] == "snes-lorom" and (o["prg_kb"], o["flash_kb"], o["bytes"]) == (1024, 2048, 1024 * 1024)
 
 
-def test_rom_write_snes_exige_chip(tmp_path, capsys):
+def test_rom_write_snes_sem_chip_le_o_cartucho(tmp_path, capsys):
     f = tmp_path / "jogo.sfc"
     f.write_bytes(snes_rom(512))
     code, out = run(capsys, "--simulate", "--json", "rom-write", "-s", "snes", "-i", str(f), "--yes")
-    assert code == 64 and "snes-lorom" in json.loads(out)["error"]["message"]
+    assert code not in (0, 64) and not json.loads(out)["ok"]            # sem --chip mede o cartucho (D317); o simulador não tem cartucho de SNES
 
 
 def test_rom_write_chip_de_nes_no_snes(tmp_path, capsys):
@@ -574,7 +574,8 @@ def test_rom_write_gb_simulado(tmp_path, capsys):
     o = json.loads(out)
     assert code == 0 and o["ok"] and o["chip"] == "gb-diy-mbc5" and (o["prg_kb"], o["bytes"]) == (256, 256 * 1024)
     code, out = run(capsys, "--simulate", "--json", "rom-write", "-s", "gb", "-i", str(f), "--yes")
-    assert code == 64 and "gb-cfi" in json.loads(out)["error"]["message"]
+    e = json.loads(out)["error"]                                  # sem --chip o firmware identifica (D318); o simulador não sabe, como um firmware antigo
+    assert code == 1 and e["kind"] == "unsupported_firmware" and "gb-cfi" in e["message"]
     code, out = run(capsys, "--simulate", "--json", "rom-write", "-s", "gb", "-i", str(f), "--chip", "md-flash", "--yes")
     assert code == 64
 

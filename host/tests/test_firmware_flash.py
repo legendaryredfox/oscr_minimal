@@ -107,3 +107,11 @@ def test_simulador_nao_chama_o_avrdude(fake, capsys):
     code, out, _ = _run(capsys, "--json", "--simulate", "firmware-flash", "--hex", str(hexf), "--yes")
     r = json.loads(out)
     assert code == 0 and r["simulated"] is True and not log.exists() and r["firmware_after"] == r["firmware_before"] != None
+
+
+def test_usa_o_conf_ao_lado_do_avrdude(tmp_path):
+    from oscr_host.cli.cmd_firmware import avrdude_cmd
+    exe = tmp_path / "avrdude"
+    assert avrdude_cmd(str(exe), "/dev/ttyX", tmp_path / "f.hex", True)[1] == "-p"
+    (tmp_path / "avrdude.conf").write_text("")
+    assert avrdude_cmd(str(exe), "/dev/ttyX", tmp_path / "f.hex", True)[1:4] == ["-C", str(tmp_path / "avrdude.conf"), "-p"]

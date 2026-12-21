@@ -817,15 +817,45 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         } catch (e: Exception) { null }
     }
 
+    /** SNES em automático (D317): mede a fiação do cartucho (só lê) e abre a confirmação com o resultado; com a flash vazia, usa o mapeamento do arquivo. */
+    fun actSnesAutoWiring(file: File, img: RomImage) {
+        val c = client ?: return
+        run(S.STAGE_DETECTING) {
+            val cart = withContext(Dispatchers.IO) { SnesWiring.probe(c, ticker()) }
+            val wanted = SnesWiring.ofFile(img.rom ?: img.body)
+            val found = if (cart == SnesWiring.BLANK) wanted else cart
+            val chip = found?.chip
+            if (chip == null) { say(t(S.ERR_PREFIX) + ": " + t(S.SNES_AUTO_FAILED)); return@run }
+            val note = f(if (cart == SnesWiring.BLANK) S.SNES_AUTO_FILE else S.SNES_AUTO_CART, chip.label) +
+                (if (wanted != null && wanted != found) "\n\n" + f(S.SNES_AUTO_MISMATCH, wanted.name, found.name) else "")
+            say(note.replace("\n\n", " "))
+            romReq = RomWriteRequest(file, chip, img, note)
+        }
+    }
+
+    /** Game Boy em automático (D318): o firmware identifica a variante sem apagar nada e a confirmação mostra o resultado. */
+    fun actGbAutoVariant(file: File, img: RomImage) {
+        val c = client ?: return
+        run(S.STAGE_DETECTING) {
+            val r = withContext(Dispatchers.IO) { GbVariant.probe(c, img.body) }
+            val chip = r.chip
+            if (chip == null) { say(t(S.ERR_PREFIX) + ": " + t(if (r.oldFirmware) S.GB_AUTO_OLD_FW else S.RIMG_GB_NEEDS_CHIP)); return@run }
+            val note = f(if (r.fromFile) S.GB_AUTO_FILE else S.GB_AUTO_CART, chip.label)
+            say(note)
+            try { romReq = RomWriteRequest(file, chip, RomImages.splitGb(img.body, chip), note) }       // o Orange FM só aceita 32 KB
+            catch (e: RomImageException) { say(t(S.ERR_PREFIX) + ": " + describeRomImage(e)) }
+        }
+    }
+
     fun actRomWriteChoose() {
         if (planned != null || !canWriteRom) return
-        if (isGb && chipChoice == null) { say(t(S.ERR_PREFIX) + ": " + t(S.RIMG_GB_NEEDS_CHIP)); return }
-        if (isSnes && chipChoice == null) { say(t(S.ERR_PREFIX) + ": " + t(S.RIMG_SNES_NEEDS_CHIP)); return }
         val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
         try {
-            val (chip, img) = RomImages.prepare(file.readBytes(), if (isMd) FlashChip.MD_FLASH else if (isGba) FlashChip.GBA_FLASH else if (isAcan) FlashChip.ACAN_FLASH else if (isPce) FlashChip.PCE_FLASH else if (isWs) FlashChip.WW_OS else if (isCps3) FlashChip.forSystem(CartSystem.CPS3).first { it.code == mapN } else if (isN64) (chipChoice ?: FlashChip.N64_FLASH) else chipChoice,
+            val (chip, img) = RomImages.prepare(file.readBytes(), if (isMd) FlashChip.MD_FLASH else if (isGba) FlashChip.GBA_FLASH else if (isAcan) FlashChip.ACAN_FLASH else if (isPce) FlashChip.PCE_FLASH else if (isWs) FlashChip.WW_OS else if (isCps3) FlashChip.forSystem(CartSystem.CPS3).first { it.code == mapN } else if (isN64) (chipChoice ?: FlashChip.N64_FLASH) else if (isSnes) (chipChoice ?: FlashChip.SNES_LOROM) else if (isGb) (chipChoice ?: FlashChip.GB_DIY_MBC5) else chipChoice,
                 if (snesLayout == "1x") snesCapacity.toIntOrNull() else null, snesLayout, flashMb.toIntOrNull(), flashType, sectorKb.toIntOrNull(), bufferBytes.toIntOrNull(), block369.toIntOrNull() ?: 0, if (isNes) nesFill.toIntOrNull() else null)
             if (isMd) scope.launch { romReq = RomWriteRequest(file, chip, img, mdBoardLimitWarning(img.body.size)) }      // a sondagem do chip sai da thread da interface
+            else if (isSnes && chipChoice == null) actSnesAutoWiring(file, img)
+            else if (isGb && chipChoice == null) actGbAutoVariant(file, img)
             else romReq = RomWriteRequest(file, chip, img)
         } catch (e: RomImageException) { say(t(S.ERR_PREFIX) + ": " + describeRomImage(e)) }
     }
@@ -1471,8 +1501,8 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
                 OutlinedButton(enabled = canRun && canWriteRom && info?.writeRom == true, onClick = { actRomWriteChoose() }, border = dangerBorder, colors = dangerColors) { Text(t(S.WRITE_ROM)) }
             }
             if (stub == null && canWriteRom && !isMd && !isGba && !isAcan && !isCps3 && !isPce && !isWs && !isFlash) LabeledField(t(S.FLASH_CHIP)) {
-                ComboBox(value = chipChoice?.label ?: (if (isSnes || isGb) "—" else t(S.FLASH_CHIP_AUTO)), modifier = Modifier.fillMaxWidth()) { close ->
-                    if (isNes || isN64) DropdownMenuItem(text = { Text(t(S.FLASH_CHIP_AUTO)) }, onClick = { close(); romChip = null })
+                ComboBox(value = chipChoice?.label ?: t(if (isSnes) S.SNES_CHIP_AUTO else if (isGb) S.GB_CHIP_AUTO else S.FLASH_CHIP_AUTO), modifier = Modifier.fillMaxWidth()) { close ->
+                    DropdownMenuItem(text = { Text(t(if (isSnes) S.SNES_CHIP_AUTO else if (isGb) S.GB_CHIP_AUTO else S.FLASH_CHIP_AUTO)) }, onClick = { close(); romChip = null })
                     FlashChip.forSystem(system).forEach { ch -> DropdownMenuItem(text = { Text(ch.label) }, onClick = { close(); romChip = ch }) }
                 }
             }
@@ -1488,8 +1518,8 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
                 OutlinedTextField(size369, { size369 = it.filter(Char::isDigit).take(3) }, label = { Text(t(S.LBL_SIZE369)) }, singleLine = true, isError = problem != null, modifier = Modifier.width(200.dp))
                 problem?.let { Callout(describeProblem(lang, it), Tone.ERROR) }
             }
-            if (stub == null && isSnes && chipChoice != null) {
-                if (chipChoice.generic) {
+            if (stub == null && isSnes) {
+                if (chipChoice?.generic == true) {
                     LabeledField(t(S.LBL_FLASH_TYPE)) {
                         ComboBox(value = flashType, modifier = Modifier.fillMaxWidth()) { close ->
                             SnesLayouts.FLASH_TYPES.keys.forEach { k -> DropdownMenuItem(text = { Text(k) }, onClick = { close(); flashType = k }) }

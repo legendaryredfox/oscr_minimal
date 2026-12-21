@@ -19,6 +19,7 @@
 # include "cores/GameBoySmart.h"
 # include "cores/Flash.h"
 # include "dumper/GbFlash.h"
+# include "dumper/GbProbe.h"
 
 namespace OSCR::Dumper::GbFlash
 {
@@ -614,6 +615,52 @@ namespace OSCR::Dumper::GbFlash
     }
     GB::cartOff();
     return 0;
+  }
+
+  uint8_t probe(uint16_t & id, uint32_t & bytes)
+  {
+    id = 0; bytes = 0;
+
+    // CFI primeiro: esses chips também podem responder ao ID comum, mas a gravação certa é a do menu CFI. (Não achar é um "erro suave" do OSCR.)
+    GB::audioWE = false;
+    F::flashBanks = 0;
+    if (GB::identifyCFI())
+    {
+      bytes = uint32_t(F::flashBanks) * 16384UL;
+      return GbProbe::kCfi;
+    }
+
+    // O 29F ignora os bits altos do endereço e responde também ao conjunto do 39SF: o de 555h/2AAh vem antes.
+    for (uint8_t pass = 0; pass < 4; pass++)
+    {
+      bool audio = pass & 2, set39 = pass & 1;
+      GB::audioWE = audio;
+      GB::cartOn();
+      if (audio || !set39) selectBank0(5);                 // como o `prepare`; a variante sem MBC (39SF pelo WR) não troca de banco
+      GB::sendFlashCommand(0xF0, set39);
+      delay(100);
+      uint16_t normal = id2(0, 1);
+      GB::sendFlashCommand(0x90, set39);
+      id = id2(0, 1);
+      GB::sendFlashCommand(0xF0, set39);
+      delay(100);
+      if (!GbProbe::answered(normal, id) || id2(0, 1) != normal) { GB::cartOff(); continue; }     // sem resposta, ou contato ruim
+
+      uint8_t mbc = GbProbe::kMbcUnknown;
+      if (!audio && !set39)
+      {
+        uint8_t * buf = OSCR::Storage::Shared::buffer;     // 512 bytes: 256 do banco 0 e 256 da janela $4000 (com o cabeçalho do jogo)
+        selectBank0(5);
+        for (uint16_t i = 0; i < 256; i++) { buf[i] = GB::readByte(0x100 + i); buf[256 + i] = GB::readByte(0x4100 + i); }
+        mbc = GbProbe::mbcOf(buf, buf + 256, 256);
+      }
+      GB::cartOff();
+      GB::audioWE = false;
+      return GbProbe::variant(audio, set39, mbc);
+    }
+    GB::audioWE = false;
+    id = 0;
+    return GbProbe::kNone;
   }
 
   uint16_t program(uint8_t chip, uint32_t sizeBytes, oscr::StreamSource & in)

@@ -52,7 +52,8 @@ def find_avrdude(args) -> str:
 
 
 def avrdude_cmd(exe: str, port: str, hex_path: Path, verify: bool) -> list[str]:
-    cmd = [exe, "-p", "atmega2560", "-c", "wiring", "-P", port, "-b", str(BOOTLOADER_BAUD), "-D"]
+    conf = Path(exe).with_name("avrdude.conf")               # o avrdude do PlatformIO traz o .conf ao lado e não o acha sozinho
+    cmd = [exe] + (["-C", str(conf)] if conf.is_file() else []) + ["-p", "atmega2560", "-c", "wiring", "-P", port, "-b", str(BOOTLOADER_BAUD), "-D"]
     if not verify:
         cmd.append("-V")
     return cmd + ["-U", f"flash:w:{hex_path}:i"]

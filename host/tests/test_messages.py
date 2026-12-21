@@ -123,9 +123,9 @@ def test_save_write_em_ingles(capsys, tmp_path):
 
 def test_rom_write_erro_de_uso_traduzido(capsys, tmp_path):
     f = tmp_path / "r.bin"; f.write_bytes(bytes(0x8000))
-    code, out, err = _run(capsys, "--lang", "en", "--simulate", "rom-write", "-s", "snes", "-i", str(f), "--yes")
+    code, out, err = _run(capsys, "--lang", "en", "--simulate", "rom-write", "-s", "snes", "-i", str(f), "--flash-type", "29f032", "--yes")
     assert code == 64 and "on SNES choose the cartridge with --chip" in out + err
-    code, out, err = _run(capsys, "--lang", "pt-BR", "--simulate", "rom-write", "-s", "snes", "-i", str(f), "--yes")
+    code, out, err = _run(capsys, "--lang", "pt-BR", "--simulate", "rom-write", "-s", "snes", "-i", str(f), "--flash-type", "29f032", "--yes")
     assert code == 64 and "no SNES escolha o cartucho com --chip" in out + err
 
 

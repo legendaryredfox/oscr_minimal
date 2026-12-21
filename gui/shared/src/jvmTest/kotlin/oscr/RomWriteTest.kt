@@ -157,7 +157,7 @@ class RomWriteTest {
 
     @Test fun romWriteSnesExigeChipDoSnes() {
         val d = tmp(); val f = File(d, "jogo.sfc").also { it.writeBytes(snesRom(512)) }
-        assertEquals(64, run("--simulate", "--json", "rom-write", "-s", "snes", "-i", f.path, "--yes").first)
+        assertTrue(run("--simulate", "--json", "rom-write", "-s", "snes", "-i", f.path, "--yes").first !in listOf(0, 64))      // sem --chip mede o cartucho (D317); o simulador não tem cartucho de SNES
         assertEquals(64, run("--simulate", "--json", "rom-write", "-s", "snes", "-i", f.path, "--chip", "nesmaker", "--yes").first)
     }
 
@@ -330,7 +330,7 @@ class RomWriteTest {
         val d = tmp(); val f = File(d, "jogo.gb").also { it.writeBytes(gbRom(256)) }
         val r = run("--simulate", "--json", "rom-write", "-s", "mock", "-i", f.path, "--chip", "gb-diy-mbc5", "--yes")
         assertEquals(0, r.first, r.second); assertTrue("\"chip\":\"gb-diy-mbc5\"" in r.second); assertTrue("\"bytes\":262144" in r.second)
-        assertEquals(64, run("--simulate", "--json", "rom-write", "-s", "gb", "-i", f.path, "--yes").first)
+        assertTrue("unsupported_firmware" in run("--simulate", "--json", "rom-write", "-s", "gb", "-i", f.path, "--yes").second)      // sem --chip o firmware identifica (D318); o simulador não sabe, como um firmware antigo
         assertEquals(64, run("--simulate", "--json", "rom-write", "-s", "gb", "-i", f.path, "--chip", "md-flash", "--yes").first)
     }
 

@@ -53,7 +53,8 @@ object FirmwareFlash {
     fun avrdudePort(port: String): String = if (!port.startsWith("/") && File("/dev/$port").exists()) "/dev/$port" else port
 
     fun command(exe: String, port: String, hex: File, verify: Boolean): List<String> =
-        listOf(exe, "-p", "atmega2560", "-c", "wiring", "-P", avrdudePort(port), "-b", "115200", "-D") + (if (verify) emptyList() else listOf("-V")) + listOf("-U", "flash:w:${hex.path}:i")
+        listOf(exe) + (File(exe).absoluteFile.resolveSibling("avrdude.conf").takeIf { it.isFile }?.let { listOf("-C", it.path) } ?: emptyList()) +      // o avrdude do PlatformIO traz o .conf ao lado e não o acha sozinho
+            listOf("-p", "atmega2560", "-c", "wiring", "-P", avrdudePort(port), "-b", "115200", "-D") + (if (verify) emptyList() else listOf("-V")) + listOf("-U", "flash:w:${hex.path}:i")
 
     /** Roda o avrdude e traduz as barras dele ("Writing | ### | 45%") em `onProgress("writing" ou "verifying", percentual)`. Devolve (código, últimas linhas de mensagem). */
     fun run(cmd: List<String>, onProgress: (label: String, percent: Int) -> Unit): Pair<Int, String> {

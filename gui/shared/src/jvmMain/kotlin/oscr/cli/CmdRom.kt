@@ -7,6 +7,29 @@ import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/** Sem --chip no SNES (D317): mede a fiação do cartucho; com a flash vazia, usa o mapeamento do arquivo. Só lê. */
+private fun autoSnesChip(io: CliIo, a: Args, rom: ByteArray): FlashChip {
+    val c = connect(io, a)
+    val cart = try { SnesWiring.probe(c.client, progress(io, a, "detect")) } finally { c.transport.close() }
+    val wanted = SnesWiring.ofFile(rom)
+    val found = if (cart == SnesWiring.BLANK) wanted else cart
+    val chip = found?.chip ?: throw CliError("no_wiring", Msg.t("rom.snes_auto_failed"), EXIT_ERROR)
+    if (!a.json) io.err(Msg.t(if (cart == SnesWiring.BLANK) "rom.snes_auto_file" else "rom.snes_auto_cart", "chip" to chip.label))
+    if (wanted != null && wanted != found) io.err(Msg.t("rom.snes_mismatch", "file" to wanted.name.lowercase(), "cart" to found.name.lowercase()))
+    return chip
+}
+
+/** Sem --chip no Game Boy (D318): o firmware sonda a flash (só identificação); com ela vazia, o MBC vem do arquivo. */
+private fun autoGbChip(io: CliIo, a: Args, rom: ByteArray): FlashChip {
+    val c = connect(io, a)
+    val r = try { GbVariant.probe(c.client, rom) } finally { c.transport.close() }
+    val chips = FlashChip.forSystem(CartSystem.GB).joinToString(", ") { it.key }
+    if (r.oldFirmware) throw CliError("unsupported_firmware", Msg.t("rom.gb_auto_old_fw", "chips" to chips), EXIT_ERROR, Msg.t("fw.unsupported.hint"))
+    val chip = r.chip ?: throw CliError("no_wiring", Msg.t("rom.gb_auto_failed", "chips" to chips), EXIT_ERROR)
+    if (!a.json) io.err(Msg.t(if (r.fromFile) "rom.gb_auto_file" else "rom.gb_auto_cart", "chip" to chip.label))
+    return chip
+}
+
 /** Comando rom-write (gravação de ROM em cartucho de flash). */
 internal fun cmdRomWrite(io: CliIo, a: Args): Int {
     val input = a.opts["input"] ?: throw CliError("usage", Msg.t("args.needs_input", "cmd" to "rom-write"), EXIT_USAGE)
@@ -16,18 +39,20 @@ internal fun cmdRomWrite(io: CliIo, a: Args): Int {
     val chipOpt0 = a.opts["chip"]?.let { FlashChip.byKey(it) ?: throw CliError("usage", Msg.t("args.chip_unknown", "chip" to it, "chips" to FlashChip.entries.joinToString(", ") { c -> c.key }), EXIT_USAGE) }
     val chipOpt = if (sys == CartSystem.MD && chipOpt0 == null) FlashChip.MD_FLASH else if (sys == CartSystem.GBA && chipOpt0 == null) FlashChip.GBA_FLASH else if (sys == CartSystem.N64 && chipOpt0 == null) FlashChip.N64_FLASH else if (sys == CartSystem.SUPERCAN && chipOpt0 == null) FlashChip.ACAN_FLASH else if (sys == CartSystem.PCE && chipOpt0 == null) FlashChip.PCE_FLASH else if (sys == CartSystem.WS && chipOpt0 == null) FlashChip.WW_OS else chipOpt0
     if (chipOpt != null && sys != CartSystem.MOCK && chipOpt !in FlashChip.forSystem(sys)) throw CliError("usage", Msg.t("rom.usage.chip_not_system", "chip" to chipOpt.key, "system" to (a.opts["system"] ?: "nes")), EXIT_USAGE)
-    if (sys == CartSystem.SNES && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.snes_wiring"), EXIT_USAGE)
+    if (sys == CartSystem.SNES && chipOpt == null && a.opts["flash-type"] != null) throw CliError("usage", Msg.t("rom.usage.snes_wiring"), EXIT_USAGE)
     if (sys == CartSystem.CPS3 && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.cps3_chip", "chips" to FlashChip.forSystem(CartSystem.CPS3).joinToString(", ") { it.key }), EXIT_USAGE)   // D280: a parte é obrigatória
-    if (sys == CartSystem.GB && chipOpt == null) throw CliError("usage", Msg.t("rom.usage.gb_chip", "chips" to FlashChip.forSystem(CartSystem.GB).joinToString(", ") { it.key }), EXIT_USAGE)
     val capacityOpt = a.opts["capacity"]?.let { it.toIntOrNull() ?: throw CliError("usage", Msg.t("args.capacity"), EXIT_USAGE) }
     fun optInt(k: String) = a.opts[k]?.let { it.toIntOrNull() ?: throw CliError("usage", Msg.t("args.needs_number", "name" to k), EXIT_USAGE) }
-    val (chip, img) = try {
-        RomImages.prepare(File(input).readBytes(), chipOpt, capacityOpt, a.opts["layout"] ?: "1x", optInt("flash-mb"), a.opts["flash-type"], optInt("sector-kb"), optInt("buffer"), optInt("block369") ?: 0, optInt("fill-kb"))
+    val (prepared, img) = try {
+        val bytes = File(input).readBytes()
+        val gbAuto = if (sys == CartSystem.GB && chipOpt == null) { RomImages.splitGb(bytes, FlashChip.GB_DIY_MBC5); autoGbChip(io, a, bytes) } else null      // tamanho inválido: recusa antes de falar com o cartucho
+        RomImages.prepare(bytes, chipOpt ?: if (sys == CartSystem.SNES) FlashChip.SNES_LOROM else gbAuto, capacityOpt, a.opts["layout"] ?: "1x", optInt("flash-mb"), a.opts["flash-type"], optInt("sector-kb"), optInt("buffer"), optInt("block369") ?: 0, optInt("fill-kb"))
     }
     catch (e: RomImageException) {
         val msg = imageMessage(e, a)
         throw CliError(if (e.problem in setOf(RomImageProblem.CHIP_UNKNOWN, RomImageProblem.GEN_TYPE, RomImageProblem.GEN_MB)) "usage" else "bad_rom", msg, EXIT_USAGE)
     }
+    val chip = if (sys == CartSystem.SNES && chipOpt == null) autoSnesChip(io, a, img.rom ?: img.body) else prepared      // o preparo do arquivo é igual nas duas fiações
     if (img.mapper != null && img.mapper != chip.mapper && !a.json) io.err(Msg.t("rom.mapper_warn", "file" to img.mapper, "chip" to chip.key, "chipmapper" to chip.mapper))
     if (chip == FlashChip.NESMAKER && optInt("fill-kb") == null && img.prgKb < 512 && !a.json) io.err(Msg.t("rom.nes_small", "kb" to img.prgKb))
     val layoutName = if (img.layout == SnesLayouts.GENERIC) "8-bit flash of chosen type" else SnesLayouts.NAMES.entries.firstOrNull { it.value == img.layout }?.key ?: "?"

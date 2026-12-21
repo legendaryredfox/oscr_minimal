@@ -80,6 +80,7 @@
 # include "dumper/GbaFlash.h"
 # include "dumper/N64Flash.h"
 # include "dumper/GbFlash.h"
+# include "dumper/GbProbe.h"
 # include "dumper/FlashProg.h"
 # include "dumper/VoltCore.h"
 # include "dumper/SmsCore.h"
@@ -2532,6 +2533,17 @@ namespace OSCR::Dumper
           out.save_type = out.save_size ? 1 : 0;
           memcpy(out.name, gbsGame.title, sizeof gbsGame.title < sizeof(out.name) ? sizeof gbsGame.title : sizeof(out.name));
           out.name[sizeof(out.name) - 1] = 0;                       // título que o `getOneGame` do OSCR leu (só letras e números)
+          return;
+        }
+
+        if (system == oscr::SYS_GB && optMapper == GbProbe::kRequest)
+        {
+          // Variante da flash do repro (D318): só comandos de identificação, nada é apagado. O nome fixo separa esta resposta da de um firmware antigo.
+          uint8_t v = GbProbe::kNone; uint16_t id = 0; uint32_t bytes = 0;
+          bool ran = runCore([&] { v = GbFlash::probe(id, bytes); GB::cartOff(); }, true);
+          strlcpy_P(out.name, PSTR("GBFLASH"), sizeof(out.name));
+          out.status = (ran && v != GbProbe::kNone) ? 0 : 1;
+          out.rom_size = bytes; out.save_size = id; out.save_type = v;
           return;
         }
 

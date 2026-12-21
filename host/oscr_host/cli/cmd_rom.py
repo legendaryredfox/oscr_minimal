@@ -6,8 +6,10 @@ import sys
 import time
 from pathlib import Path
 
+from .. import gbvariant as GV
 from .. import protocol as P
 from .. import romimage as RI
+from .. import sneswiring as SW
 from . import common
 from .common import system_id
 from .messages import tr
@@ -26,6 +28,42 @@ def _layout_name(img) -> str:
     if img.layout == RI.SNES_GENERIC:
         return "flash de 8 bits de tipo informado"
     return next((k for k, v in RI.SNES_LAYOUTS.items() if v == img.layout), "?")
+
+
+def _auto_snes_chip(args, rom: bytes) -> str:
+    """Sem --chip no SNES (D317): mede a fiação do cartucho; com a flash vazia, usa o mapeamento do arquivo. Só lê."""
+    c, t, _ = common.connect(args)
+    try:
+        cart = SW.probe(c, progress("detect", args.progress))
+    finally:
+        t.close()
+    wanted = SW.file_wiring(rom)
+    found = wanted if cart == SW.BLANK else cart
+    if found not in SW.CHIP:
+        raise CliError("no_wiring", tr("rom.snes_auto_failed"), EXIT_ERROR)
+    chip = SW.CHIP[found]
+    if not args.json:
+        print(tr("rom.snes_auto_file" if cart == SW.BLANK else "rom.snes_auto_cart", chip=RI.CHIP_LABEL[chip]), file=sys.stderr)
+    if wanted and wanted != found:
+        print(tr("rom.snes_mismatch", file=wanted, cart=found), file=sys.stderr)
+    return chip
+
+
+def _auto_gb_chip(args, rom: bytes) -> str:
+    """Sem --chip no Game Boy (D318): o firmware sonda a flash (só identificação); com ela vazia, o MBC vem do arquivo."""
+    c, t, _ = common.connect(args)
+    chips = ", ".join(RI.GB_CHIPS)
+    try:
+        chip, from_file = GV.probe(c, rom)
+    except GV.OldFirmware:
+        raise CliError("unsupported_firmware", tr("rom.gb_auto_old_fw", chips=chips), EXIT_ERROR, tr("fw.unsupported.hint")) from None
+    finally:
+        t.close()
+    if chip is None:
+        raise CliError("no_wiring", tr("rom.gb_auto_failed", chips=chips), EXIT_ERROR)
+    if not args.json:
+        print(tr("rom.gb_auto_file" if from_file else "rom.gb_auto_cart", chip=RI.CHIP_LABEL[chip]), file=sys.stderr)
+    return chip
 
 
 def begin_timeout_for(system: str, chip: str) -> float:
@@ -55,9 +93,9 @@ def cmd_rom_write(args) -> int:
         if snes_acc and args.system in ("snes", "mock"):     # F-11 (D190): Memory Pack do BS-X, flash e mapeamento do SFM
             img = RI.split_snes_accessory(data, chip)
         elif args.system == "snes" or (args.system == "mock" and snes_chip):       # no simulador (mock) o chip decide
-            if chip is None:
+            if chip is None and args.flash_type:                 # flash de 8 bits (P0/P1): só o usuário sabe qual
                 raise CliError("usage", tr("rom.usage.snes_chip"), EXIT_USAGE)
-            if not snes_chip:
+            if chip is not None and not snes_chip:
                 raise CliError("usage", tr("rom.usage.not_snes", chip=chip), EXIT_USAGE)
             if chip in RI.SNES_GENERIC_CHIPS:
                 if not args.flash_type or not args.flash_mb:
@@ -65,6 +103,8 @@ def cmd_rom_write(args) -> int:
                 img = RI.split_snes_generic(data, args.flash_mb, args.flash_type, args.sector_kb, args.buffer)
             else:
                 img = RI.split_snes(data, args.capacity, args.layout)
+                if chip is None:
+                    chip = _auto_snes_chip(args, img.rom)
         elif args.system == "md" or (args.system == "mock" and chip == "md-flash"):
             if chip not in (None, "md-flash"):
                 raise CliError("usage", tr("rom.usage.not_md", chip=chip), EXIT_USAGE)
@@ -100,6 +140,9 @@ def cmd_rom_write(args) -> int:
             chip = chip or "n64-flash"
             img = RI.split_gameshark(data) if chip == "gameshark" else RI.split_xplorer(data) if chip == "xplorer64" else RI.split_n64(data)
         elif args.system == "gb" or (args.system == "mock" and chip in RI.GB_CHIPS):
+            if chip is None:
+                RI.split_gb(data, "gb-diy-mbc5")                # tamanho inválido: recusa antes de falar com o cartucho
+                chip = _auto_gb_chip(args, data)
             if chip not in RI.GB_CHIPS:
                 raise CliError("usage", tr("rom.usage.gb_chip", chips=", ".join(RI.GB_CHIPS)), EXIT_USAGE)
             img = RI.split_gb(data, chip)
