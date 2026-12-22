@@ -48,7 +48,7 @@ import java.util.Locale
 
 const val APP_VERSION = "0.1.0"
 
-private fun pickFile(title: String, save: Boolean, name: String = ""): File? {
+internal fun pickFile(title: String, save: Boolean, name: String = ""): File? {
     val d = FileDialog(null as Frame?, title, if (save) FileDialog.SAVE else FileDialog.LOAD)
     if (name.isNotEmpty()) d.file = name
     if (Prefs.lastDir.isNotEmpty() && File(Prefs.lastDir).isDirectory) d.directory = Prefs.lastDir
@@ -132,8 +132,10 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     var chrKb by remember { mutableStateOf("0") }
     var snesTypeSel by remember { mutableStateOf(0) }                 // tipo de ROM do SNES forçado (F-2, D164); 0 = pelo cabeçalho
     var ramKb by remember { mutableStateOf("0") }
-    var progress by remember { mutableStateOf(0f) }
-    var stage by remember { mutableStateOf<S?>(null) }
+    var progress by remember { mutableStateOf<Float?>(null) }          // null = sem porcentagem: a barra fica em movimento enquanto o programa trabalha
+    var stage by remember { mutableStateOf<S?>(null) }                 // etapa na tela
+    var opStage by remember { mutableStateOf<S?>(null) }               // etapa da operação, para onde a tela volta depois do aviso "apagando" do firmware
+    var elapsed by remember { mutableStateOf(0) }                      // segundos desde o começo da operação
     var speed by remember { mutableStateOf("") }
     var slowNote by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Pending?>(null) }
@@ -240,6 +242,9 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         if (msg != null) say(t(msg))
     }
 
+    /** Muda a etapa da operação; a porcentagem e a velocidade da anterior não valem mais. */
+    fun enter(s: S) { opStage = s; stage = s; progress = null; speed = "" }
+
     /** Placa com o seletor: a placa sobe em 3,3 V (estado seguro); antes de uma ação que precisa do cartucho o programa passa a 5 V (padrão, D138),
      *  a menos que o usuário tenha escolhido 3,3 V. O 5V dos slots fica sempre ligado (D139). */
     suspend fun ensureVoltage(back: S) {
@@ -247,31 +252,45 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         val st = voltSt ?: return
         if (!st.voltageSelect || st.voltage != "3v3" || st.chosen) return
         stage = S.STAGE_VOLT
-        voltSt = withContext(Dispatchers.IO) { c.voltage(Volt.V5V) }; stage = back; progress = 0f
+        voltSt = withContext(Dispatchers.IO) { c.voltage(Volt.V5V) }; enter(back)
+    }
+
+    LaunchedEffect(busy) {                                       // relógio da operação: mostra que o programa não travou, mesmo sem porcentagem
+        val t0 = System.nanoTime()
+        while (busy) { elapsed = ((System.nanoTime() - t0) / 1_000_000_000L).toInt(); delay(250) }
     }
 
     fun run(stageKey: S, needsCart: Boolean = true, block: suspend () -> Unit) {
         scope.launch {
             val started = System.currentTimeMillis()
-            busy = true; progress = 0f; speed = ""; stage = stageKey
-            client?.onStage = { st, _, _ -> if (st == Proto.STAGE_ERASE) stage = S.STAGE_ERASING else if (st == Proto.STAGE_WRITE || st == Proto.STAGE_READ) stage = stageKey }     // F-1: o firmware avisa que apaga antes de bloquear; depois volta à etapa da operação
-            try { if (needsCart && stageKey != S.STAGE_IDLE) ensureVoltage(stageKey); block() } catch (e: Exception) {
-                say(describeError(lang, e))
+            elapsed = 0; busy = true; enter(stageKey)
+            client?.onStage = { st, _, _ ->                       // F-1: o firmware avisa que apaga antes de bloquear; depois volta à etapa da operação
+                stage = if (st == Proto.STAGE_ERASE && opStage != S.STAGE_RAMTEST) S.STAGE_ERASING else opStage      // o Test RAM usa o comando ERASE, mas não apaga chip
+                progress = null; speed = ""
+            }
+            try { if (needsCart && stageKey != S.STAGE_IDLE) ensureVoltage(stageKey); block() } catch (e: Throwable) {      // Throwable: um Error que escapasse daqui fecharia a janela, com a leitura ainda não salva junto
+                say(if (e is LinkageError) t(S.ERR_PREFIX) + ": " + t(S.ERR_APP_REPLACED) else describeError(lang, e))
                 if ((e is ProtocolError && e.fail == Fail.DISCONNECTED) || transport?.isOpen == false) { dropConnection(null); say(t(S.STATUS_DISCONNECTED)) }
             } finally {
-                busy = false; stage = null; speed = ""; slowNote = false; client?.onStage = null
+                busy = false; opStage = null; stage = null; progress = null; speed = ""; slowNote = false; client?.onStage = null
                 if (beepDone && System.currentTimeMillis() - started > 3000) try { Toolkit.getDefaultToolkit().beep() } catch (_: Throwable) { }      // P4 (D160): operação longa terminou
             }
         }
     }
 
-    fun ticker(): Progress {
-        val start = System.nanoTime()
-        return { done, total ->
-            progress = if (total > 0) done.toFloat() / total else 0f
-            val secs = (System.nanoTime() - start) / 1e9
-            if (secs > 1.0 && done > 0 && total > 0) {   // total 0 = tamanho desconhecido (modo fluxo): sem estimativa
-                val bps = done / secs
+    /** [expected]: tamanho esperado, usado quando o firmware só diz o tamanho no fim. Sem nenhum dos dois, a barra fica em movimento, sem porcentagem. */
+    fun ticker(expected: Int = 0): Progress {
+        var start = 0L; var first = 0L                          // conta a partir do primeiro bloco: antes dele o firmware pode ter passado minutos apagando
+        return { done, told ->
+            val total = if (told > 0) told else expected.toLong()
+            val known = total > 0 && done <= total
+            progress = if (known) done.toFloat() / total else null
+            val now = System.nanoTime()
+            if (start == 0L) { start = now; first = done }
+            val secs = (now - start) / 1e9
+            if (!known) speed = ""
+            else if (secs > 1.0 && done > first) {
+                val bps = (done - first) / secs
                 speed = f(S.SPEED_ETA, String.format(Locale.ROOT, "%.1f", bps / 1024.0), ((total - done) / bps).toInt())
             }
         }
@@ -306,7 +325,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
 
     fun offerSave(p: Pending) {
         pending = p
-        val f = pickFile(t(S.CHOOSE_FILE), true, p.defaultName)
+        val f = deps.pickSave(t(S.CHOOSE_FILE), p.defaultName)
         if (f != null) savePending(f)          // se cancelar, a leitura continua na memória, com o botão "Salvar como..."
     }
 
@@ -352,7 +371,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
                 deps.flash(FirmwareFlash.command(exe, req.port, img.hex, true)) { label, pct -> stage = if (label == "writing") S.STAGE_FLASHING_FW else S.STAGE_VERIFYING_FW; progress = pct / 100f }
             }
             if (code != 0) { say(t(S.ERR_PREFIX) + ": " + f(S.FW_FAILED, err.ifEmpty { "código $code" })); return@run }
-            stage = S.STAGE_BOARD; progress = 0f
+            enter(S.STAGE_BOARD)
             var opened: Triple<Transport, OscrClient, DeviceInfo>? = null
             for (attempt in 1..12) {                                              // o Mega reinicia: a porta some por um instante
                 delay(1000)
@@ -551,7 +570,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     fun actFpWriteChoose() {
         val job0 = fpJob(needType = true) ?: return
         if (!fpNeedFw()) return
-        val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
+        val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
         try {
             val job = FlashProg.split(file.readBytes(), fpBus, job0.prgKb.takeIf { fpBus != "eprom" }, flashType.takeIf { fpBus == "8" || fpBus == "plcc32" }, sectorKb.toIntOrNull(), bufferBytes.toIntOrNull())
             fpReq = FlashRequest(file, job)
@@ -572,8 +591,8 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
             val crc = withContext(Dispatchers.IO) { c.writeRom(system, job.body, job.chip, job.prgKb, job.chrWord, Proto.DEFAULT_BLOCK, ticker()) }
             say("${t(S.ROM_WRITTEN)}: ${job.rom.size} ${t(S.BYTES)}, CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
             if (verifyRom) {
-                stage = S.STAGE_VERIFYING_ROM; progress = 0f
-                val back = withContext(Dispatchers.IO) { c.dumpRom(system, 0, job.chip, job.prgKb, job.chrWord, ticker()).data }
+                enter(S.STAGE_VERIFYING_ROM)
+                val back = withContext(Dispatchers.IO) { c.dumpRom(system, 0, job.chip, job.prgKb, job.chrWord, ticker(job.rom.size)).data }
                 val n = job.rom.size
                 val diff = (0 until minOf(back.size, n)).firstOrNull { back[it] != job.rom[it] } ?: (if (back.size >= n) null else back.size)
                 say(if (diff == null) f(S.ROM_VERIFY_OK, back.size, "") else t(S.ERR_PREFIX) + ": " + f(S.ROM_VERIFY_BAD, diff, "", ""))
@@ -606,7 +625,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
 
     /** P9 (D160): extrai as fotos de um save do Game Boy Camera (128 KB) para PNG, numa pasta ao lado do save. Não usa o dispositivo. */
     fun actGbCamera() {
-        val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
+        val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
         val scale = gbcScale.toIntOrNull() ?: 0
         if (scale !in 1..8) { say(t(S.ERR_PREFIX) + ": " + t(S.GBCAM_SCALE_RANGE)); return }
         scope.launch {
@@ -775,7 +794,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         if (planned != null) return
         if (ramProblem != null) { say(describeProblem(lang, ramProblem)); return }
         if (accSufami) { say(t(S.ERR_PREFIX) + ": " + t(S.ACC_SUFAMI_IS_ROM)); return }
-        val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
+        val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
         if (accGpc) { val want = Proto.SNES_SAVE_ACCESSORIES.getValue(Proto.SNES_ACCESSORIES.entries.first { it.value == snesTypeSel }.key); if (file.length() != want.toLong()) { say(t(S.ERR_PREFIX) + ": " + f(S.ACC_GPC_SIZE, file.length(), want)); return } }
         writeReq = WriteRequest(file, file.readBytes())
     }
@@ -786,20 +805,20 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         run(S.STAGE_WRITING_SAVE) {
             val mapUse = if (system == CartSystem.N64) (n64Resolve(c, false, true)?.second ?: return@run) else mapperArg()
             if (backupFirst) {                                   // lê o save atual e guarda uma cópia ANTES de sobrescrever
-                stage = S.BACKUP_SAVED
+                enter(S.BACKUP_SAVED)
                 val cur = withContext(Dispatchers.IO) { c.readSave(system, 0, mapUse, ramArg(), ticker(), snesTypeArg()) }
                 val dir = File(System.getProperty("user.home"), "oscr_backups").also { it.mkdirs() }
                 val bf = File(dir, "${system.name.lowercase()}_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.sav")
                 bf.writeBytes(cur.data)
                 say("${t(S.BACKUP_SAVED)}: $bf — CRC32 ${cur.crcHex}")
-                stage = S.STAGE_WRITING_SAVE; progress = 0f
+                enter(S.STAGE_WRITING_SAVE)
             }
             val (wBlock, wTimeout) = Proto.saveWriteTiming(system.id, mapUse, 0)     // Leapster: EEPROM lenta (D278)
             val crc = withContext(Dispatchers.IO) { c.writeSave(system, req.data, wBlock, mapUse, ramArg(), ticker(), snesTypeArg(), wTimeout) }
             say("${t(S.DONE)}: ${req.data.size} ${t(S.BYTES)}, CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
             if (verifySave) {                                    // o WRITE_SAVE não relê: lê o save de volta e compara
-                stage = S.STAGE_VERIFYING_SAVE; progress = 0f
-                val v = withContext(Dispatchers.IO) { verifySaveWritten(c, system, req.data, mapUse, ramArg(), ticker(), snesTypeArg()) }
+                enter(S.STAGE_VERIFYING_SAVE)
+                val v = withContext(Dispatchers.IO) { verifySaveWritten(c, system, req.data, mapUse, ramArg(), ticker(req.data.size), snesTypeArg()) }
                 fun hex(x: Int) = (x.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')
                 say(if (v.ok) f(S.SAVE_VERIFY_OK, v.readBytes, hex(v.readCrc)) else t(S.ERR_PREFIX) + ": " + f(S.SAVE_VERIFY_BAD, v.firstDiff ?: 0, hex(v.readCrc), hex(v.expectedCrc)))
             }
@@ -837,7 +856,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     /** Game Boy em automático (D318): o firmware identifica a variante sem apagar nada e a confirmação mostra o resultado. */
     fun actGbAutoVariant(file: File, img: RomImage) {
         val c = client ?: return
-        run(S.STAGE_DETECTING) {
+        run(S.STAGE_IDENT_CHIP) {
             val r = withContext(Dispatchers.IO) { GbVariant.probe(c, img.body) }
             val chip = r.chip
             if (chip == null) { say(t(S.ERR_PREFIX) + ": " + t(if (r.oldFirmware) S.GB_AUTO_OLD_FW else S.RIMG_GB_NEEDS_CHIP)); return@run }
@@ -850,11 +869,11 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
 
     fun actRomWriteChoose() {
         if (planned != null || !canWriteRom) return
-        val file = pickFile(t(S.CHOOSE_FILE), false) ?: return
+        val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
         try {
             val (chip, img) = RomImages.prepare(file.readBytes(), if (isMd) FlashChip.MD_FLASH else if (isGba) FlashChip.GBA_FLASH else if (isAcan) FlashChip.ACAN_FLASH else if (isPce) FlashChip.PCE_FLASH else if (isWs) FlashChip.WW_OS else if (isCps3) FlashChip.forSystem(CartSystem.CPS3).first { it.code == mapN } else if (isN64) (chipChoice ?: FlashChip.N64_FLASH) else if (isSnes) (chipChoice ?: FlashChip.SNES_LOROM) else if (isGb) (chipChoice ?: FlashChip.GB_DIY_MBC5) else chipChoice,
                 if (snesLayout == "1x") snesCapacity.toIntOrNull() else null, snesLayout, flashMb.toIntOrNull(), flashType, sectorKb.toIntOrNull(), bufferBytes.toIntOrNull(), block369.toIntOrNull() ?: 0, if (isNes) nesFill.toIntOrNull() else null)
-            if (isMd) scope.launch { romReq = RomWriteRequest(file, chip, img, mdBoardLimitWarning(img.body.size)) }      // a sondagem do chip sai da thread da interface
+            if (isMd) run(S.STAGE_IDENT_CHIP) { romReq = RomWriteRequest(file, chip, img, mdBoardLimitWarning(img.body.size)) }      // com etapa na tela e os outros botões travados: a sondagem usa a serial
             else if (isSnes && chipChoice == null) actSnesAutoWiring(file, img)
             else if (isGb && chipChoice == null) actGbAutoVariant(file, img)
             else romReq = RomWriteRequest(file, chip, img)
@@ -866,28 +885,34 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         if (info?.writeRom != true) { say(t(S.ERR_PREFIX) + ": " + t(S.ROM_NO_FW)); return }
         run(S.STAGE_WRITING_ROM) {
             if (system == CartSystem.MD) {                       // mostra o chip que vai ser gravado antes de apagar
+                enter(S.STAGE_IDENT_CHIP)
                 val chip = withContext(Dispatchers.IO) { identifyMdFlash(c, info ?: return@withContext null) }
                 say(when {
                     chip == null -> t(S.MD_CHIP_NONE)
                     chip.known -> f(S.MD_CHIP_KNOWN, chip.chip ?: "", chip.sizeBytes / 1024, chip.codes)
                     else -> f(S.MD_CHIP_UNKNOWN, chip.ids)
                 })
+                enter(S.STAGE_WRITING_ROM)
             }
             if (req.chip.accessory) {                            // a flash do Gameshark e do Xplorer 64 não tem outra cópia: lê e guarda tudo ANTES de apagar (se falhar, nada foi apagado)
-                stage = S.BACKUP_FLASH
+                enter(S.BACKUP_FLASH)
                 val cur = withContext(Dispatchers.IO) { c.dumpRom(system, 0, req.chip.backupCode, req.chip.backupPrg, req.chip.backupChr, ticker()) }
                 val dir = File(System.getProperty("user.home"), "oscr_backups").also { it.mkdirs() }
                 val bf = File(dir, "${req.chip.key}_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.bin")
                 bf.writeBytes(cur.data)
                 say("${t(S.BACKUP_FLASH)}: $bf — CRC32 ${cur.crcHex}")
-                stage = S.STAGE_WRITING_ROM; progress = 0f
+                enter(S.STAGE_WRITING_ROM)
+            }
+            if (!req.chip.accessory) {                           // o jogo detectado antes deixa de valer: sem isto, a próxima leitura sairia com o nome (e, no N64, o tamanho e o save) do jogo antigo
+                detectedNames.remove(system)
+                if (isN64) { prgKb = "0"; mapper = "0" }
             }
             val crc = withContext(Dispatchers.IO) { c.writeRom(system, req.image.body, req.chip.code, if (req.image.flashKb > 0) req.image.flashKb else req.image.prgKb, req.image.chrKb, Proto.DEFAULT_BLOCK, ticker(), if (system == CartSystem.N64 || system == CartSystem.MD || system == CartSystem.GBA || system == CartSystem.SUPERCAN || system == CartSystem.CPS3 || system == CartSystem.PCE || system == CartSystem.WS) 600_000 else if (req.chip.snesAcc) 300_000 else 90_000) }
             say("${t(S.ROM_WRITTEN)}: ${req.chip.label}, " + (if (req.chip.md || req.chip.gba || req.chip.gb || req.chip.snesAcc || req.chip.acan || req.chip.cps3 || req.chip.pce || req.chip.ws) "${req.image.body.size} bytes" else if (req.image.flashKb > 0) "ROM ${req.image.prgKb} KB / flash ${req.image.flashKb} KB" else "PRG ${req.image.prgKb} KB, CHR ${req.image.chrKb} KB") + ", CRC32 ${(crc.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')}")
             val gbaSkip = (req.chip.gba && (req.image.block != 0 || req.image.body.size > RomImages.GBA_VERIFY_MAX_BYTES)) || req.chip == FlashChip.GB_CAM_SECOND
             if (verifyRom && !gbaSkip) {
-                stage = S.STAGE_VERIFYING_ROM; progress = 0f
-                val v = withContext(Dispatchers.IO) { verifyWritten(c, system, req.chip, req.image, ticker()) }
+                enter(S.STAGE_VERIFYING_ROM)
+                val v = withContext(Dispatchers.IO) { verifyWritten(c, system, req.chip, req.image, ticker(req.image.body.size)) }
                 fun hex(x: Int) = (x.toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')
                 say(if (v.ok) f(S.ROM_VERIFY_OK, v.readBytes, hex(v.readCrc)) else t(S.ERR_PREFIX) + ": " + f(S.ROM_VERIFY_BAD, v.firstDiff ?: 0, hex(v.readCrc), hex(v.expectedCrc)))
             } else say(t(S.ROM_VERIFY_HINT))
@@ -898,12 +923,13 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     fun actGbmErase() {
         val c = client ?: return
         if (system != CartSystem.GBMEM) return
-        run(S.STAGE_ERASING) {
+        run(S.STAGE_READING_ROM) {
             val saved = withContext(Dispatchers.IO) { c.dumpRom(system, 0, GbMem.MAPPER_ROM, 0, 0, ticker()) }
             val dir = File(System.getProperty("user.home"), "oscr_backups").also { it.mkdirs() }
             val bf = File(dir, "gbmem_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.gb")
             bf.writeBytes(saved.data)
             say("${t(S.BACKUP_SAVED)}: $bf — CRC32 ${saved.crcHex}")
+            enter(S.STAGE_ERASING); detectedNames.remove(system)
             withContext(Dispatchers.IO) { c.erase(system, GbMem.MAPPER_ROM, 0, 0, 150_000) }
             say(t(S.GBM_ERASED))
         }
@@ -984,7 +1010,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     }
 
     fun saveLog() {
-        val f = pickFile(t(S.SAVE_LOG), true, "oscr_log_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.txt") ?: return
+        val f = deps.pickSave(t(S.SAVE_LOG), "oscr_log_${SimpleDateFormat("yyyyMMdd-HHmmss").format(Date())}.txt") ?: return
         f.writeText(logText(info, log))
     }
 
@@ -1040,7 +1066,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
             Text(t(S.FW_HINT), style = MaterialTheme.typography.bodyMedium)
             Text(fwHex?.let { ".hex: ${it.name}" } ?: t(S.FW_HEX_AUTO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(enabled = !busy, onClick = { pickFile(t(S.FW_HEX_CHOOSE), false)?.let { fwHex = it } }) { Text(t(S.FW_HEX_CHOOSE)) }
+                OutlinedButton(enabled = !busy, onClick = { deps.pickOpen(t(S.FW_HEX_CHOOSE))?.let { fwHex = it } }) { Text(t(S.FW_HEX_CHOOSE)) }
                 if (fwHex != null) TextButton(enabled = !busy, onClick = { fwHex = null }) { Text(t(S.FW_HEX_CLEAR)) }
             }
             Button(enabled = !busy && port.isNotEmpty(), onClick = { actFwAsk() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(t(S.FW_FLASH)) }
@@ -1556,7 +1582,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         pending?.let { p ->
             SectionCard("${t(S.PENDING_TITLE)}: ${p.label}, ${p.data.size} ${t(S.BYTES)}", container = MaterialTheme.colorScheme.tertiaryContainer, titleColor = MaterialTheme.colorScheme.onTertiaryContainer) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { pickFile(t(S.CHOOSE_FILE), true, p.defaultName)?.let { savePending(it) } }) { Text(t(S.SAVE_AS)) }
+                    Button(onClick = { deps.pickSave(t(S.CHOOSE_FILE), p.defaultName)?.let { savePending(it) } }) { Text(t(S.SAVE_AS)) }
                     OutlinedButton(onClick = { pending = null }) { Text(t(S.DISCARD)) }
                 }
             }
@@ -1606,9 +1632,14 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(t(stage ?: S.STAGE_IDLE), style = MaterialTheme.typography.titleSmall)
+                    if (busy && elapsed > 0) Text(f(S.ELAPSED, "%d:%02d".format(Locale.ROOT, elapsed / 60, elapsed % 60)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
                     if (speed.isNotEmpty()) Text(speed, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
                 }
-                LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = t(stage ?: S.STAGE_IDLE); stateDescription = f(S.A11Y_PROGRESS, (progress * 100).toInt()) }, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
+                val pct = if (busy) progress else 0f
+                val barDesc = t(stage ?: S.STAGE_IDLE); val barState = if (pct == null) t(S.A11Y_WORKING) else f(S.A11Y_PROGRESS, (pct * 100).toInt())
+                val barMod = Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription = barDesc; stateDescription = barState }
+                if (pct == null) LinearProgressIndicator(modifier = barMod, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
+                else LinearProgressIndicator(progress = { pct }, modifier = barMod, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
                 if (slowNote && busy) Text("⏳ " + t(S.SLOW_NOTE), style = MaterialTheme.typography.bodyMedium)
                 if (busy && (stage == S.STAGE_WRITING_ROM || stage == S.STAGE_ERASING)) Callout(t(S.FLASH_ABORT_WARN), Tone.WARN)
                 if (lastMessage.isNotEmpty()) Text(lastMessage, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyLarge,
