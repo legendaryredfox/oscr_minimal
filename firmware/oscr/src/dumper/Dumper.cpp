@@ -2993,7 +2993,12 @@ namespace OSCR::Dumper
             rc = SnesFlash::check(code, prg, chr, size);
             if (rc) { err = rc; return false; }
             rc = oscr::E_CARTUCHO_IO;
-            ran = runCore([&rc, code, prg, chr, size] { rc = SnesFlash::prepare(code, prg, chr, size); SN::cartOff(); });
+            ran = runCore([&rc, code, prg, chr, size] {
+              SN::cartOn();
+              if (snesStuck()) snesRelease();                           // um cartucho preso não responde ao comando de ID (D320)
+              rc = SnesFlash::prepare(code, prg, chr, size);
+              SN::cartOff();
+            });
           }
         }
         else if (system == oscr::SYS_MD)

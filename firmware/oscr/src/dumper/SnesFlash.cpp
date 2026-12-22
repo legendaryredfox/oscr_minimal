@@ -4,6 +4,8 @@
 //  - Flash CFI com 1, 2 ou 4 chips e 1x 8 MB (menus "CFI LoROM / CFI HiROM" do SNES.cpp): o laço de apagar e gravar é daqui, porque o `writeCFI`
 //    do OSCR lê o SD, usa `seekSet` e `busyWait` sem limite; aqui toda espera tem limite e os dados vêm do fluxo, na ordem de SnesPlan.h.
 //    Reaproveitado: setup8, identifyCFIbyIds, sendCFICommand, writeByte, readByte, writeByteCompensated, readByteCompensated, mapping.
+//  - Macronix gravada por página (MX29L3211, MX29F1610, MX29F1601), que não responde ao CFI: se a consulta CFI falha, o mesmo modo tenta o ID dela (D322).
+//    Reaproveitado: idFlash29F1610, resetFlash29F1610, writeByteCommandShift. O laço é daqui: o do OSCR espera em passos de 100 ms por página e sem limite.
 //  - Menus "LoROM/HiROM (P0)" e "ExLoROM/ExHiROM (P1)" (kGeneric): chama direto as funções do `menuFlash8` do OSCR (eraseFlash*, writeFlash*, idFlash*),
 //    sem reescrever nada. O tipo do flash vem do PC (no OSCR vinha do banco CRDB do cartão SD). Os laços dessas funções do OSCR NÃO têm limite de tempo.
 // A conferência do `verifyFlash` (que relê o arquivo) é feita pelo PC, lendo o cartucho de volta.
@@ -71,6 +73,44 @@ namespace OSCR::Dumper::SnesFlash
       OSCR::Cores::SNES::cartOn();
       F::mapping = mappingFor(uint8_t(chip & 0xFF), isGeneric(chip), chipIdx);
       F::setup8();
+    }
+
+    // ---- Macronix gravada por página (D322)
+    uint16_t pageId = 0;                                                     // ID achado pelo `prepare`; 0 = o chip é CFI
+
+    uint32_t pageChipBytes(uint16_t id) { return id == 0xC2F9 ? 4UL << 20 : (id == 0xC2F1 || id == 0xC2F3) ? 2UL << 20 : 0; }
+
+    /// Espera o bit 7 (pronto) do registrador de status, que o chip mostra sozinho depois de apagar ou gravar. 0 = ok; E_CARTUCHO_IO se passar do limite ou se o chip
+    /// acusar falha ao apagar (bit 5) ou ao gravar (bit 4).
+    uint16_t pageWait(uint32_t limitMs)
+    {
+      uint32_t start = millis();
+      for (;;)
+      {
+        uint8_t st = F::readByte(0);
+        if (st & 0x80) return (st & 0x30) ? oscr::E_CARTUCHO_IO : 0;
+        if (millis() - start > limitMs) return oscr::E_CARTUCHO_IO;
+        delayMicroseconds(50);
+      }
+    }
+
+    /// Grava 512 bytes em páginas de 256 (MX29L3211) ou 128 bytes. Página toda em $FF já está assim depois de apagar.
+    uint16_t pageProgram(uint32_t addr, uint8_t const * buf)
+    {
+      uint16_t page = pageId == 0xC2F9 ? 256 : 128;
+      for (uint16_t p = 0; p < 512; p += page)
+      {
+        bool blank = true;
+        for (uint16_t i = 0; i < page && blank; i++) blank = buf[p + i] == 0xFF;
+        if (blank) continue;
+        F::writeByteCommandShift(0xA0);
+        for (uint16_t i = 0; i < page; i++) F::writeByte(addr + p + i, buf[p + i]);
+        if (pageId == 0xC2F3) F::writeByte(addr + p + page - 1, buf[p + page - 1]);     // o MX29F1601 só grava se o último byte for repetido (writeFlash29F1601 do OSCR)
+        delayMicroseconds(200);                                              // o chip começa a gravar sozinho 100 us depois do último byte
+        uint16_t rc = pageWait(500);
+        if (rc) return rc;
+      }
+      return 0;
     }
 
     uint32_t genericFlashBytes(uint16_t prgKb) { return uint32_t(prgKb) * 1024UL; }
@@ -152,7 +192,24 @@ namespace OSCR::Dumper::SnesFlash
     // Mesma identificação do `identifyCFI` do OSCR, sem a espera por botão quando falha.
     F::writeByteCompensated(0xAAA, 0xF0);
     delay(100);
-    if (!F::identifyCFIbyIds(false) && !F::identifyCFIbyIds(true)) return oscr::E_FLASH;
+    pageId = 0;
+    if (!F::identifyCFIbyIds(false) && !F::identifyCFIbyIds(true))
+    {
+      if (layout != kLayout1x) return oscr::E_FLASH;
+      F::resetFlash29F1610();
+      F::idFlash29F1610();
+      uint16_t id = F::flashid;
+      F::resetFlash29F1610();
+      if (perChip == 0 || pageChipBytes(id) < perChip) return oscr::E_FLASH;     // outro chip, ou menor que a capacidade pedida
+      pageId = id;
+      F::writeByteCommandShift(0x80);                                        // apagar o chip inteiro, como o `eraseFlash29F1610`
+      F::writeByteCommandShift(0x10);
+      delay(1);
+      uint16_t rc = pageWait(80000UL);                                       // o PC espera 90 s pelo primeiro ACK
+      F::writeByteCommandShift(0x50);                                        // limpa o registrador de status
+      F::resetFlash29F1610();
+      return rc;
+    }
 
     uint8_t sizeExp = F::readByteCompensated(0x4E);                       // CFI: tamanho do chip = 2^N bytes
     F::writeByteCompensated(0xAAA, 0xF0);                                  // reset, como no `identifyCFI`
@@ -240,6 +297,12 @@ namespace OSCR::Dumper::SnesFlash
       for (uint32_t off = 0; off < segs[s].len; off += 512)
       {
         if (!readFull(in, buf, 512)) return oscr::E_CARTUCHO_IO;
+        if (pageId)
+        {
+          uint16_t rc = pageProgram(segs[s].addr + off, buf);
+          if (rc) { F::writeByteCommandShift(0x50); F::resetFlash29F1610(); return rc; }
+          continue;
+        }
         for (uint16_t i = 0; i < 512; i++)
         {
           uint32_t a = segs[s].addr + off + i;
@@ -250,6 +313,7 @@ namespace OSCR::Dumper::SnesFlash
       }
     }
 
+    if (pageId) { F::resetFlash29F1610(); F::resetFlash29F1610(); return 0; }  // duas vezes, como no `menuFlash8`
     F::writeByteCompensated(0xAAA, 0xF0);                                    // reset, como no fim do `writeCFI`
     delay(100);
     return 0;
