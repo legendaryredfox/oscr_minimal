@@ -17,6 +17,7 @@ from .cmd_gbcamera import cmd_gbcamera
 from .cmd_gbrtc import cmd_gbrtc
 from .cmd_saveconv import cmd_saveconv
 from .cmd_romheader import cmd_romheader
+from .cmd_romfiles import cmd_db_add, cmd_db_remove, cmd_rom_cover, cmd_rom_rename
 from .cmd_detect import cmd_detect
 from .cmd_dump import cmd_dump
 from .cmd_board import cmd_board, cmd_boards
@@ -170,6 +171,17 @@ def build_parser() -> argparse.ArgumentParser:
     hp = add("rom-header", cmd_romheader, H("cmd_romheader"), system=False, out=True, inp=True)
     hp.add_argument("-s", "--system", choices=RH.SYSTEMS, help=H("romheader_system"))
     hp.add_argument("--field", action="append", metavar="KEY=VALUE", help=H("romheader_field"))
+    rn = add("rom-rename", cmd_rom_rename, H("cmd_romrename"), system=False, inp=True)
+    rn.add_argument("--name", help=H("romfile_name"))
+    rn.add_argument("--dry-run", action="store_true", help=H("romrename_dry"))
+    cv = add("rom-cover", cmd_rom_cover, H("cmd_romcover"), system=False, inp=True)
+    cv.add_argument("--image", metavar="FILE", help=H("romcover_image"))
+    cv.add_argument("--download", action="store_true", help=H("romcover_download"))
+    cv.add_argument("--name", help=H("romfile_name"))
+    cv.add_argument("--yes", action="store_true", help=H("romcover_yes"))
+    da = add("db-add", cmd_db_add, H("cmd_dbadd"), system=False, inp=True)
+    da.add_argument("--name", required=True, help=H("dbadd_name"))
+    add("db-remove", cmd_db_remove, H("cmd_dbremove"), system=False, inp=True)
     ip = add("identify", cmd_identify, H("cmd_identify"))
     ip.add_argument("files", nargs="+", help=H("identify_files"))
     sp_ = add("search", cmd_search, H("cmd_search"), system=False)

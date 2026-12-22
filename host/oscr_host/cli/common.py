@@ -7,6 +7,7 @@ import os
 import sys
 
 from .. import database as DB
+from .. import userdb as UD
 from .. import protocol as P
 from ..client import Client, TimeoutError_
 from ..transport import SerialTransport, Transport
@@ -210,16 +211,18 @@ def system_id(name: str) -> int:
 
 
 def load_db(args, required: bool = False) -> DB.Database | None:
-    """Base de dados do PC: a que vem no projeto (database/oscr/) mais as do usuário (--db, repetível, ou a variável OSCR_DB).
+    """Base de dados do PC: a que vem no projeto (database/oscr/) mais as do usuário (--db, repetível, ou a variável OSCR_DB)
+    e os jogos que ele acrescentou com db-add (userdb.py, sempre).
     None se não há nenhuma (--no-builtin-db e sem --db)."""
     paths = list(args.db or []) or DB.paths_from_env()
     builtin = not getattr(args, "no_builtin_db", False) and DB.BUILTIN_DIR.is_dir()
-    if not paths and not builtin:
+    user = UD.path()
+    if not paths and not builtin and not user.is_file():
         if required:
             raise CliError("no_database", tr("db.none"), EXIT_USAGE)
         return None
     try:
-        return DB.load_databases(paths, builtin=builtin)
+        return DB.load_databases(paths, builtin=builtin, user=user)
     except (ValueError, OSError) as e:
         raise CliError("database", str(e), EXIT_ERROR, tr("db.load_hint")) from e
 

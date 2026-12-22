@@ -21,11 +21,12 @@ internal fun matchJson(m: DbMatch): Map<String, Any?> = entryJson(m.entry).also 
 internal fun loadDb(a: Args, required: Boolean): Database? {
     val paths = a.opts["db"]?.split("\n").orEmpty().ifEmpty { DatabaseLoader.pathsFromEnv() }
     val builtin = "no-builtin-db" !in a.flags && DatabaseLoader::class.java.classLoader.getResource("oscr/INDEX.txt") != null
-    if (paths.isEmpty() && !builtin) {
+    val user = UserDb.file()
+    if (paths.isEmpty() && !builtin && !user.isFile) {
         if (required) throw CliError("no_database", Msg.t("db.none"), EXIT_USAGE)
         return null
     }
-    try { return DatabaseLoader.loadAll(paths, builtin) }
+    try { return DatabaseLoader.loadAll(paths, builtin, user) }
     catch (e: DatabaseError) { throw CliError("database", e.message ?: "database error", EXIT_ERROR, Msg.t("db.load_hint")) }
 }
 

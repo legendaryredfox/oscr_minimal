@@ -234,8 +234,9 @@ object DatabaseLoader {
         return n
     }
 
-    /** A base do projeto (se [builtin]) vem primeiro e vence em CRC32 repetido; depois as do usuário. */
-    fun loadAll(paths: List<String>, builtin: Boolean = true): Database = Database().also { db ->
+    /** A base do projeto (se [builtin]) vem primeiro e vence em CRC32 repetido; depois as do usuário. [user]: a base que ele mesmo monta ([UserDb]), se o arquivo existir; vem antes de todas. */
+    fun loadAll(paths: List<String>, builtin: Boolean = true, user: File? = null): Database = Database().also { db ->
+        if (user?.isFile == true) load(db, user.path)
         if (builtin) loadBuiltin(db)
         paths.forEach { load(db, it) }
     }

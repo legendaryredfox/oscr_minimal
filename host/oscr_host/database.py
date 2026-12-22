@@ -289,10 +289,13 @@ class Database:
         return out
 
 
-def load_databases(paths: Iterable[str | os.PathLike], builtin: bool = True) -> Database:
+def load_databases(paths: Iterable[str | os.PathLike], builtin: bool = True, user: Optional[Path] = None) -> Database:
     """Base que vem no projeto (se `builtin` e a pasta existir) mais as do usuário, nesta ordem: a do projeto vem
-    primeiro, então vence quando o mesmo CRC32 está nas duas (o nome do jogo muda de uma base para outra)."""
+    primeiro, então vence quando o mesmo CRC32 está nas duas (o nome do jogo muda de uma base para outra).
+    `user`: a base que o próprio usuário monta (userdb.py), se o arquivo existir; vem antes de todas."""
     db = Database()
+    if user is not None and user.is_file():
+        db.load(user)
     if builtin and BUILTIN_DIR.is_dir():
         db.load(BUILTIN_DIR)
     for p in paths:

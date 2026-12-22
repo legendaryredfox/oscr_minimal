@@ -3,7 +3,6 @@ package oscr
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
@@ -88,7 +87,7 @@ fun main() = application {
         val base = LocalDensity.current
         // zoom da interface: aumenta tudo (textos e espaços); a janela passa a ter menos dp e o layout cai para uma coluna sozinho
         CompositionLocalProvider(LocalDensity provides Density(base.density * fontPercent / 100f, base.fontScale)) {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) { App(fontPercent) { fontPercent = it; Prefs.fontPercent = it } }
+            OscrTheme { App(fontPercent) { fontPercent = it; Prefs.fontPercent = it } }
         }
     }
 }
@@ -189,7 +188,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         dbPaths = paths; Prefs.dbPaths = paths; dbError = null
         scope.launch {
             dbLoading = true
-            try { db = withContext(Dispatchers.IO) { DatabaseLoader.loadAll(paths) } }
+            try { db = withContext(Dispatchers.IO) { DatabaseLoader.loadAll(paths, user = UserDb.file()) } }
             catch (e: Exception) { db = null; dbError = e.message ?: e.toString() }
             finally { dbLoading = false }
         }
@@ -802,13 +801,12 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         writeReq = WriteRequest(file, file.readBytes())
     }
 
-    /** Abre um arquivo de ROM no editor de cabeçalho; não usa o dispositivo. */
+    /** Abre um arquivo de ROM no diálogo de dados (nome, capa, base e cabeçalho); não usa o dispositivo. */
     fun actHeaderOpen() {
         val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
         try {
             if (file.length() > HEADER_MAX_BYTES) throw HeaderError("no_header")
-            val data = file.readBytes(); RomHeader.read(data)
-            headerEdit = HeaderEdit(file, data)
+            headerEdit = HeaderEdit(file, file.readBytes())
         } catch (e: HeaderError) { say(t(S.ERR_PREFIX) + ": " + describeHeaderError(lang, e))
         } catch (e: java.io.IOException) { say(t(S.ERR_PREFIX) + ": " + (e.message ?: e.toString())) }
     }
@@ -1087,13 +1085,14 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         }
     }
 
-    // Cartão "Autoteste": só com o firmware que tem o SELFTEST (INFO bit6)
+    // Cartão "Arquivo de ROM": nome, capa, base e cabeçalho (F-22); não depende do dispositivo
     val headerCard: @Composable () -> Unit = {
         SectionCard(t(S.HDR_TITLE)) {
             Text(t(S.HDR_HINT), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = { actHeaderOpen() }) { Text(t(S.HDR_OPEN)) }
         }
     }
+    // Cartão "Autoteste": só com o firmware que tem o SELFTEST (INFO bit6)
     val selftestCard: @Composable () -> Unit = {
         SectionCard(t(S.ST_TITLE)) {
             Text(t(S.ST_HINT), style = MaterialTheme.typography.bodyMedium)
@@ -1756,7 +1755,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     }
 
     headerEdit?.let { h ->
-        RomHeaderDialog(lang, h, { name -> deps.pickSave(t(S.CHOOSE_FILE), name) }, { file, crc ->
+        RomHeaderDialog(lang, h, RomFileDeps(db, { deps.pickOpen(t(S.RF_COVER_PICK)) }, deps.fetch) { loadDatabases(dbPaths) }, { name -> deps.pickSave(t(S.CHOOSE_FILE), name) }, { file, crc ->
             headerEdit = null
             say("${t(S.SAVED_TO)} ${file.path}, CRC32 ${"%08X".format(crc)}")
         }) { headerEdit = null }

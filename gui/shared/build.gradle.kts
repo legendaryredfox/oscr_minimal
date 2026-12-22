@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 plugins { kotlin("multiplatform") }
 
+// Os testes nunca leem nem gravam a base de verdade do usuário (UserDb).
+tasks.withType<Test>().configureEach { systemProperty("oscr.user.db", layout.buildDirectory.file("testUserDb/my-games.dat").get().asFile.path) }
+
 kotlin {
     jvm()
     sourceSets {

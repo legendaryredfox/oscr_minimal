@@ -6,6 +6,7 @@ Este projeto deriva do Open Source Cartridge Reader (OSCR), de sanni e comunidad
 |---|---|---|
 | **Hardware** (`boards/`, `docs/`, esquemático, PCB, bibliotecas de símbolos e footprints) | **Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)** | `LICENSES/CC-BY-4.0.txt` |
 | **Software** (`firmware/`, `host/`, `gui/`, `tools/`) | **GNU GPL v3** (ou posterior) | `LICENSES/GPL-3.0.txt` |
+| **Fonte da GUI** (`gui/desktopApp/src/main/resources/fonts/`), de terceiros | **SIL Open Font License 1.1** | `OFL.txt` na mesma pasta |
 
 ## Atribuição (obrigatória, CC BY 4.0)
 

@@ -52,6 +52,7 @@ Outros adaptadores e pinagens consultados:
 
 - **No-Intro** (<https://no-intro.org>): referência dos CRC32 para conferir os dumps.
 - **NES 2.0 XML Database** (`nes20db.xml`, de NewRisingSun): mapper e tamanhos de jogos de NES e Famicom, quando o usuário carrega o arquivo.
+- **libretro-thumbnails** (<https://github.com/libretro-thumbnails>): capas dos jogos, baixadas só quando o usuário pede; nenhuma vem neste repositório.
 
 ## Programas e bibliotecas
 
@@ -61,6 +62,7 @@ Outros adaptadores e pinagens consultados:
 | pyserial | BSD 3 cláusulas | `host/` |
 | pytest | MIT | testes de `host/` |
 | Kotlin e Compose Multiplatform (JetBrains) | Apache 2.0 | `gui/` |
+| JetBrains Mono (The JetBrains Mono Project Authors, <https://github.com/JetBrains/JetBrainsMono>) | SIL OFL 1.1 (`gui/desktopApp/src/main/resources/fonts/OFL.txt`) | fonte de `gui/` |
 | jSerialComm (Fazecast) | Apache 2.0 ou LGPL 3 | porta serial de `gui/` |
 | KiCad | GPL 3 (ferramenta; os projetos são deste repositório) | `boards/` |
 | Freerouting | GPL 3 (ferramenta) | roteamento de parte das placas |

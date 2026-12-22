@@ -23,6 +23,7 @@ tasks.test {
     systemProperty("java.awt.headless", "true")
     systemProperty("oscr.prefs.node", "oscr_minimal_teste")
     systemProperty("java.util.prefs.userRoot", prefs.path)
+    systemProperty("oscr.user.db", prefs.resolve("my-games.dat").path)       // nunca a base de verdade do usuário
 }
 
 // H-7: o instalador leva as imagens do firmware (firmware/images, gerada por tools/build_images.py) e o avrdude. O avrdude não é baixado aqui:
