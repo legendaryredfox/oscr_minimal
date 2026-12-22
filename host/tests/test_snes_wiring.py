@@ -6,6 +6,7 @@ import types
 import pytest
 
 from oscr_host import protocol as P
+from oscr_host import romimage as RI
 from oscr_host import sneswiring as SW
 from oscr_host.cli import cmd_rom, main
 
@@ -83,3 +84,51 @@ def test_flash_type_sem_chip_continua_erro(tmp_path, capsys):
     f = tmp_path / "jogo.sfc"
     f.write_bytes(rom())
     assert main(["--simulate", "--json", "rom-write", "-s", "snes", "-i", str(f), "--flash-type", "29f032", "--flash-mb", "4", "--yes"]) == 64
+
+
+# ---- conferência depois de gravar (D324)
+
+def _rom_kb(kb, header=None):
+    d = bytearray(random.Random(3).randbytes(kb * 1024))
+    for p in (0x7FC0, 0xFFC0):
+        if len(d) >= p + 0x20:
+            d[p + 0x1C:p + 0x20] = bytes(4)
+    if header:
+        p = 0x7FC0 if header == "lorom" else 0xFFC0
+        d[p + 0x15] = 0x20 if header == "lorom" else 0x21
+        d[p + 0x1C:p + 0x20] = b"\xcb\xed\x34\x12"
+    return bytes(d)
+
+
+@pytest.mark.parametrize("chip,kb,header,want", [
+    ("snes-hirom", 512, None, (512, 2)), ("snes-lorom", 512, None, (512, 1)),                    # sem cabeçalho: o tipo é a fiação gravada
+    ("snes-hirom", 512, "hirom", (512, 0)), ("snes-lorom", 512, "lorom", (512, 0)),              # com cabeçalho: segue o cabeçalho
+    ("snes-lorom", 512, "hirom", (512, 0)),                                                      # fiação errada: a leitura pelo cabeçalho acusa
+    ("snes-lorom", 32, None, (128, 1)), ("snes-lorom", 32, "lorom", (128, 0)), ("snes-lorom", 300, None, (384, 1)),   # múltiplo de 128 KB
+    ("snes-hirom", 6144, None, (6144, 4)), ("snes-lorom", 6144, None, (6144, 1)),
+    ("snes-exlorom-p1", 1024, None, (1024, 1)), ("snes-exhirom-p1", 1024, None, (1024, 2)),
+])
+def test_conferencia_impoe_tipo_e_tamanho(chip, kb, header, want):
+    assert RI.snes_verify_params(chip, _rom_kb(kb, header)) == want
+
+
+def test_conferencia_compara_so_o_que_foi_gravado():
+    rom = _rom_kb(32)
+    img = RI.split_snes(rom)
+    calls = []
+
+    class C:
+        def __init__(self, data):
+            self.data = data
+
+        def dump_rom(self, *a):
+            calls.append(a)
+            return self
+
+    assert RI.verify_written(C(rom + b"\xff" * (96 * 1024)), 1, "snes-lorom", img).ok
+    assert calls == [(1, 0, None, 0, 128, 1)]
+    bad = bytearray(rom)
+    bad[77] ^= 1
+    v = RI.verify_written(C(bytes(bad)), 1, "snes-lorom", img)
+    assert not v.ok and v.first_diff == 77
+    assert not RI.verify_written(C(rom[:-10]), 1, "snes-lorom", img).ok

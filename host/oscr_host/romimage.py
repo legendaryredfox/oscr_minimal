@@ -515,6 +515,22 @@ def verify_save_written(client, system: int, data: bytes, progress=None, mapper:
     return VerifyResult(diff is None, zlib.crc32(got), zlib.crc32(data), diff, len(got))
 
 
+def snes_verify_params(chip: str, rom: bytes) -> tuple[int, int]:
+    """(prg_kb, chr_kb) do DUMP_ROM que confere uma gravação de SNES (D324). O tamanho sobe até um múltiplo de 128 KB (o firmware conta em Mbit).
+
+    Com um cabeçalho legível, a leitura segue por ele (tipo 0): assim a conferência também acusa uma ROM gravada com a fiação errada. Sem cabeçalho legível
+    (homebrew, imagem de teste) o firmware recusaria o cartucho, então o tipo vem da fiação que foi gravada."""
+    from . import protocol as P
+    from . import sneswiring as SW
+
+    kb = -(-len(rom) // (128 * 1024)) * 128
+    if SW.file_wiring(rom) is not None:
+        return kb, 0
+    if CHIPS[chip] in (1, 3):                            # LoROM e ExLoROM
+        return kb, P.SNES_TYPES["lorom"]
+    return kb, P.SNES_TYPES["exhirom" if kb > 4096 else "hirom"]
+
+
 def verify_written(client, system: int, chip: str, img: RomImage, progress=None) -> VerifyResult:
     """Confere a gravação: lê o cartucho de volta (DUMP_ROM com o mapper do chip e os tamanhos gravados) e compara com o que foi enviado.
 
@@ -541,11 +557,13 @@ def verify_written(client, system: int, chip: str, img: RomImage, progress=None)
     # Gameshark e Xplorer 64: o backup do próprio acessório (mapper com o bit 15), sem tamanho
     if chip in N64_ACCESSORY_CHIPS:
         res = client.dump_rom(system, 0, progress, n64_backup_code(chip), 0, 0)
+    elif chip in SNES_CHIPS:
+        res = client.dump_rom(system, 0, progress, 0, *snes_verify_params(chip, img.rom))
     else:
-        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else {"pce-flash": PCE_READ_KB, "ww-os": WW_READ_KB}.get(chip, img.prg_kb), img.chr_kb)     # SNES: prg_kb = tamanho da ROM; sem cabeçalho iNES
+        res = client.dump_rom(system, 0, progress, CHIP_MAPPER[chip], -(-len(img.body) // (1 << 20)) if n64 else {"pce-flash": PCE_READ_KB, "ww-os": WW_READ_KB}.get(chip, img.prg_kb), img.chr_kb)
     data = res.data[16:] if res.data[:4] == b"NES\x1a" else res.data      # o firmware acrescenta um cabeçalho iNES sintético
     exp = img.rom if img.rom is not None else img.body
-    if n64 or chip in CPS3_CHIPS or chip in ("pce-flash", "ww-os"):  # CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB; WonderWitch: o sistema e a BIOS
+    if n64 or chip in SNES_CHIPS or chip in CPS3_CHIPS or chip in ("pce-flash", "ww-os"):  # SNES: o tamanho lido é múltiplo de 128 KB; CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB; WonderWitch: o sistema e a BIOS
         data = data[:len(exp)]
     diff = None
     if data != exp:

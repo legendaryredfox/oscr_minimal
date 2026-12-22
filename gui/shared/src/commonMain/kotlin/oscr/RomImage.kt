@@ -528,18 +528,33 @@ fun verifySaveWritten(client: OscrClient, system: CartSystem, data: ByteArray, m
 }
 
 /**
+ * (prgKb, chrKb) do DUMP_ROM que confere uma gravação de SNES (D324). O tamanho sobe até um múltiplo de 128 KB (o firmware conta em Mbit).
+ * Com um cabeçalho legível, a leitura segue por ele (tipo 0): assim a conferência também acusa uma ROM gravada com a fiação errada. Sem cabeçalho legível
+ * (homebrew, imagem de teste) o firmware recusaria o cartucho, então o tipo vem da fiação que foi gravada. Igual a snes_verify_params em romimage.py.
+ */
+fun snesVerifyParams(chip: FlashChip, rom: ByteArray): Pair<Int, Int> {
+    val kb = (rom.size + 128 * 1024 - 1) / (128 * 1024) * 128
+    if (SnesWiring.ofFile(rom) != null) return kb to 0
+    val type = if (chip.code == 1 || chip.code == 3) "lorom" else if (kb > 4096) "exhirom" else "hirom"      // 1 e 3: LoROM e ExLoROM
+    return kb to SnesType.CODES.getValue(type)
+}
+
+/**
  * Confere a gravação: lê o cartucho de volta (DUMP_ROM com o mapper do chip e os tamanhos gravados) e compara com o que foi enviado.
  * O OSCR original só confere cada byte durante a gravação; esta leitura completa pega também o que mudou depois. Igual a verify_written em romimage.py.
  */
 fun verifyWritten(client: OscrClient, system: CartSystem, chip: FlashChip, img: RomImage, progress: Progress? = null): VerifyResult {
     // N64: prg_kb do DUMP_ROM é o tamanho em MB (1 a 64); a ROM tem sempre um número inteiro de setores de 128 KB, então lê-se o MB seguinte e compara-se o prefixo
-    val res = if (chip.accessory) client.dumpRom(system, 0, chip.backupCode, chip.backupPrg, chip.backupChr, progress)       // Gameshark e Xplorer 64: o backup do próprio acessório (mapper com o bit 15), sem tamanho
+    val snesGame = chip.snes && !chip.snesAcc
+    val snes = if (snesGame) snesVerifyParams(chip, img.rom ?: img.body) else null
+    val res = if (snes != null) client.dumpRom(system, 0, 0, snes.first, snes.second, progress)
+              else if (chip.accessory) client.dumpRom(system, 0, chip.backupCode, chip.backupPrg, chip.backupChr, progress)       // Gameshark e Xplorer 64: o backup do próprio acessório (mapper com o bit 15), sem tamanho
               else client.dumpRom(system, 0, chip.mapper, if (chip.n64) (img.body.size + (1 shl 20) - 1) shr 20 else if (chip.pce) RomImages.PCE_READ_KB else img.prgKb, img.chrKb, progress)
     val d = res.data
     val hasHeader = d.size >= 4 && d[0] == 'N'.code.toByte() && d[1] == 'E'.code.toByte() && d[2] == 'S'.code.toByte() && d[3] == 0x1A.toByte()
     val read0 = if (chip == FlashChip.GB_MEGAMEM && d.size >= 16384) d.copyOfRange(16384, d.size) else if (hasHeader) d.copyOfRange(16, d.size) else d       // GB Mega Memory: a ROM de 16 KB vem antes dos dados gravados; NES: cabeçalho iNES sintético
     val exp = img.rom ?: img.body
-    val read = if ((chip.n64 || chip.cps3 || chip.pce || chip.ws) && read0.size > exp.size) read0.copyOf(exp.size) else read0   // CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB
+    val read = if ((snesGame || chip.n64 || chip.cps3 || chip.pce || chip.ws) && read0.size > exp.size) read0.copyOf(exp.size) else read0   // SNES: o tamanho lido é múltiplo de 128 KB; CPS3: a leitura traz o chip inteiro; PC Engine: sempre 1 MB
     var diff: Int? = null
     if (!read.contentEquals(exp)) {
         val n = minOf(read.size, exp.size)

@@ -149,6 +149,8 @@ namespace OSCR::Cores::MSX { extern uint8_t msxmapper; }
 namespace OSCR::Cores::VIC20 { extern uint8_t vic20map; }
 // `mapper` (0 a 21) fica no .cpp do núcleo do C64, sem declaração no cabeçalho: o `readROM` do OSCR escolhe a leitura pelo campo (D257).
 namespace OSCR::Cores::Commodore64 { extern uint8_t mapper; }
+// `romChips` (byte do chip no cabeçalho) fica no .cpp do núcleo SNES, sem declaração no cabeçalho: o `readROM` do OSCR escolhe a leitura de S-DD1, SPC7110 e CX4 por ele (D324).
+namespace OSCR::Cores::SNES { extern uint16_t romChips; }
 namespace OSCR::Cores::AtariJaguar { extern uint8_t romSize; extern uint16_t tempDataLO; extern uint16_t tempDataHI; extern int eepSize; extern uint32_t flaSize; extern uint16_t flashID; }
 
 namespace OSCR::Dumper
@@ -1707,6 +1709,7 @@ namespace OSCR::Dumper
       if (abortHit && !forced) return (checksum == 0 || checksum == 0xFFFF) ? 1 : 4;
       if ((romSize == 0 || numBanks < 1) && !forced) return 1;
 
+      if (abortHit) SN::romChips = 0;                               // cabeçalho ilegível: o byte do chip é lixo e desviaria o `readROM` para S-DD1, SPC7110 ou CX4 (D324)
       if (forcedType)                                             // tipo imposto pelo PC
       {
         romType = OSCR::Dumper::SnesType::romType(forcedType);

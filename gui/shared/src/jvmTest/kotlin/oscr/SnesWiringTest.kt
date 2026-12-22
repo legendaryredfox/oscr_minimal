@@ -44,4 +44,16 @@ class SnesWiringTest {
     @Test fun mapeamentoDoArquivo() {
         assertEquals(listOf(SnesWiring.LOROM, SnesWiring.HIROM, null), listOf(SnesWiring.LOROM, SnesWiring.HIROM, null).map { SnesWiring.ofFile(rom(it)) })
     }
+
+    /** Conferência depois de gravar (D324). */
+    @Test fun conferenciaImpoeTipoETamanho() {
+        fun params(chip: FlashChip, kb: Int, h: SnesWiring? = null) = snesVerifyParams(chip, if (h != null || kb == 256) rom(h).copyOf(kb * 1024) else ByteArray(kb * 1024))
+        assertEquals(256 to 2, params(FlashChip.SNES_HIROM, 256)); assertEquals(256 to 1, params(FlashChip.SNES_LOROM, 256))      // sem cabeçalho: a fiação gravada
+        assertEquals(256 to 0, params(FlashChip.SNES_HIROM, 256, SnesWiring.HIROM))                                               // com cabeçalho: segue o cabeçalho
+        assertEquals(256 to 0, params(FlashChip.SNES_LOROM, 256, SnesWiring.HIROM))                                               // fiação errada: a leitura acusa
+        assertEquals(128 to 1, params(FlashChip.SNES_LOROM, 32)); assertEquals(384 to 1, params(FlashChip.SNES_LOROM, 300))
+        assertEquals(128 to 0, params(FlashChip.SNES_LOROM, 32, SnesWiring.LOROM))
+        assertEquals(6144 to 4, params(FlashChip.SNES_HIROM, 6144)); assertEquals(6144 to 1, params(FlashChip.SNES_LOROM, 6144))
+        assertEquals(1024 to 1, params(FlashChip.SNES_EXLOROM_P1, 1024)); assertEquals(1024 to 2, params(FlashChip.SNES_EXHIROM_P1, 1024))
+    }
 }
