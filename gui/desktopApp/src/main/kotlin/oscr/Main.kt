@@ -39,6 +39,7 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import oscr.cli.FlashIdReport
 import oscr.cli.autoCandidates
+import oscr.cli.describeHeaderError
 import oscr.cli.autoDetect
 import oscr.cli.supportedIds
 import java.io.File
@@ -47,6 +48,7 @@ import java.util.Date
 import java.util.Locale
 
 const val APP_VERSION = "0.1.0"
+private const val HEADER_MAX_BYTES = 64L * 1024 * 1024      // a maior ROM com cabeçalho editável (N64)
 
 internal fun pickFile(title: String, save: Boolean, name: String = ""): File? {
     val d = FileDialog(null as Frame?, title, if (save) FileDialog.SAVE else FileDialog.LOAD)
@@ -142,6 +144,7 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     var voltReq by remember { mutableStateOf(false) }                       // alerta de 3,3 V -> 5 V aberto (D138)
     var writeReq by remember { mutableStateOf<WriteRequest?>(null) }
     var ramTestAsk by remember { mutableStateOf(false) }
+    var headerEdit by remember { mutableStateOf<HeaderEdit?>(null) }              // editor do cabeçalho de um arquivo de ROM (F-22)
     var dumpAsk by remember { mutableStateOf<Int?>(null) }              // H-8: status do DETECT antes da leitura que pede confirmação               // confirmação do Test RAM do SNES (F-10, D178)
     var romReq by remember { mutableStateOf<RomWriteRequest?>(null) }
     var verifyRom by remember { mutableStateOf(Prefs.verifyRom) }
@@ -799,6 +802,17 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         writeReq = WriteRequest(file, file.readBytes())
     }
 
+    /** Abre um arquivo de ROM no editor de cabeçalho; não usa o dispositivo. */
+    fun actHeaderOpen() {
+        val file = deps.pickOpen(t(S.CHOOSE_FILE)) ?: return
+        try {
+            if (file.length() > HEADER_MAX_BYTES) throw HeaderError("no_header")
+            val data = file.readBytes(); RomHeader.read(data)
+            headerEdit = HeaderEdit(file, data)
+        } catch (e: HeaderError) { say(t(S.ERR_PREFIX) + ": " + describeHeaderError(lang, e))
+        } catch (e: java.io.IOException) { say(t(S.ERR_PREFIX) + ": " + (e.message ?: e.toString())) }
+    }
+
     fun actWriteConfirmed(req: WriteRequest) {
         val c = client ?: return
         slowNote = system == CartSystem.GBA || system == CartSystem.MD
@@ -1074,6 +1088,12 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
     }
 
     // Cartão "Autoteste": só com o firmware que tem o SELFTEST (INFO bit6)
+    val headerCard: @Composable () -> Unit = {
+        SectionCard(t(S.HDR_TITLE)) {
+            Text(t(S.HDR_HINT), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(onClick = { actHeaderOpen() }) { Text(t(S.HDR_OPEN)) }
+        }
+    }
     val selftestCard: @Composable () -> Unit = {
         SectionCard(t(S.ST_TITLE)) {
             Text(t(S.ST_HINT), style = MaterialTheme.typography.bodyMedium)
@@ -1620,9 +1640,9 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
                     if (showSettings) SettingsPanel(lang, { lang = it; Prefs.lang = it.tag }, fontPercent, onFontPercent, dbPaths, dbStatus, dbLoading, { addDatabase() }, { loadDatabases(emptyList()) })
                     if (firstRun) FirstRunCard(lang) { firstRun = false; Prefs.firstRunDone = true }
                     if (wide) Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(0.38f), verticalArrangement = Arrangement.spacedBy(16.dp)) { connectionCard(); if (connected && info?.selftest == true) selftestCard(); if (connected) clockCard(); firmwareCard() }
+                        Column(Modifier.weight(0.38f), verticalArrangement = Arrangement.spacedBy(16.dp)) { connectionCard(); if (connected && info?.selftest == true) selftestCard(); if (connected) clockCard(); firmwareCard(); headerCard() }
                         Column(Modifier.weight(0.62f), verticalArrangement = Arrangement.spacedBy(16.dp)) { pendingCard(); cartridgeCard(); readCard(); writeCard() }
-                    } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { connectionCard(); pendingCard(); cartridgeCard(); readCard(); writeCard(); if (connected && info?.selftest == true) selftestCard(); if (connected) clockCard(); firmwareCard() }
+                    } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { connectionCard(); pendingCard(); cartridgeCard(); readCard(); writeCard(); if (connected && info?.selftest == true) selftestCard(); if (connected) clockCard(); firmwareCard(); headerCard() }
                 }
             }
         }
@@ -1735,6 +1755,12 @@ fun App(fontPercent: Int = 100, deps: GuiDeps = GuiDeps(), onFontPercent: (Int) 
         )
     }
 
+    headerEdit?.let { h ->
+        RomHeaderDialog(lang, h, { name -> deps.pickSave(t(S.CHOOSE_FILE), name) }, { file, crc ->
+            headerEdit = null
+            say("${t(S.SAVED_TO)} ${file.path}, CRC32 ${"%08X".format(crc)}")
+        }) { headerEdit = null }
+    }
     if (ramTestAsk) {
         AlertDialog(
             onDismissRequest = { ramTestAsk = false },
@@ -1820,14 +1846,14 @@ private fun SettingsPanel(lang: Lang, onLang: (Lang) -> Unit, fontPercent: Int, 
     }
 }
 
-private enum class Tone { INFO, WARN, ERROR }
+internal enum class Tone { INFO, WARN, ERROR }
 
 /** Idioma atual, para componentes soltos (avisos) dizerem "Erro"/"Aviso" ao leitor de tela. */
 private object CurrentLang { var value by mutableStateOf(Lang.EN) }
 
 /** Cartão com título: agrupa o que é do mesmo assunto (proximidade) e dá um nível de hierarquia. */
 @Composable
-private fun SectionCard(title: String, container: Color = MaterialTheme.colorScheme.surfaceContainerLow, titleColor: Color = MaterialTheme.colorScheme.onSurface, content: @Composable ColumnScope.() -> Unit) {
+internal fun SectionCard(title: String, container: Color = MaterialTheme.colorScheme.surfaceContainerLow, titleColor: Color = MaterialTheme.colorScheme.onSurface, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = container)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)
@@ -1838,7 +1864,7 @@ private fun SectionCard(title: String, container: Color = MaterialTheme.colorSch
 
 /** Rótulo pequeno acima do campo (padrão único para todos os campos do formulário). */
 @Composable
-private fun LabeledField(label: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun LabeledField(label: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
         CompositionLocalProvider(LocalFieldLabel provides label) { content() }
@@ -1865,7 +1891,7 @@ private fun CheckRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Strin
 
 /** Aviso em linha, com cor por gravidade, no lugar de texto vermelho solto. */
 @Composable
-private fun Callout(text: String, tone: Tone) {
+internal fun Callout(text: String, tone: Tone) {
     val cs = MaterialTheme.colorScheme
     val (bg, fg, icon) = when (tone) {
         Tone.ERROR -> Triple(cs.errorContainer, cs.onErrorContainer, "⚠")
@@ -1894,7 +1920,7 @@ private fun StatusPill(connected: Boolean, text: String) {
 
 /** Combo box: botão com o valor atual e um menu; [content] recebe a função que fecha o menu. */
 @Composable
-private fun ComboBox(value: String, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
+internal fun ComboBox(value: String, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val label = LocalFieldLabel.current
     Box(modifier) {

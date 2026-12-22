@@ -7,6 +7,7 @@ import json
 import sys
 
 from .. import protocol as P
+from .. import romheader as RH
 from .. import romimage as RI
 from .. import saveconv as SC
 from .. import __version__
@@ -15,6 +16,7 @@ from .cmd_db import cmd_identify, cmd_search
 from .cmd_gbcamera import cmd_gbcamera
 from .cmd_gbrtc import cmd_gbrtc
 from .cmd_saveconv import cmd_saveconv
+from .cmd_romheader import cmd_romheader
 from .cmd_detect import cmd_detect
 from .cmd_dump import cmd_dump
 from .cmd_board import cmd_board, cmd_boards
@@ -165,6 +167,9 @@ def build_parser() -> argparse.ArgumentParser:
     cp = add("save-convert", cmd_saveconv, H("cmd_saveconv"), system=False, out=True, inp=True)
     cp.add_argument("--op", required=True, choices=SC.OPS, help=H("saveconv_op"))
     cp.add_argument("--fill", default="0xFF", metavar="BYTE", help=H("saveconv_fill"))
+    hp = add("rom-header", cmd_romheader, H("cmd_romheader"), system=False, out=True, inp=True)
+    hp.add_argument("-s", "--system", choices=RH.SYSTEMS, help=H("romheader_system"))
+    hp.add_argument("--field", action="append", metavar="KEY=VALUE", help=H("romheader_field"))
     ip = add("identify", cmd_identify, H("cmd_identify"))
     ip.add_argument("files", nargs="+", help=H("identify_files"))
     sp_ = add("search", cmd_search, H("cmd_search"), system=False)

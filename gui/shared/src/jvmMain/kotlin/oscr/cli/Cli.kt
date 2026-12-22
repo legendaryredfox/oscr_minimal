@@ -59,6 +59,7 @@ object Cli {
                 "gbcamera" -> cmdGbCamera(io, a)
                 "gb-rtc" -> cmdGbRtc(io, a)
                 "save-convert" -> cmdSaveConv(io, a)
+                "rom-header" -> cmdRomHeader(io, a)
                 "identify" -> cmdIdentify(io, a)
                 "search" -> cmdSearch(io, a)
                 "rom-write" -> cmdRomWrite(io, a)

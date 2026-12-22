@@ -17,6 +17,7 @@ commands:
   gb-rtc       reads or sets the Game Boy MBC3 clock (RTC): [--now | --set HH:MM[:SS]] [--day N] [--halt | --run] [--clear-carry] [-o FOOTER | -i FOOTER]
   gbcamera     extracts the photos of a Game Boy Camera save to PNG: -i SAVE.sav [-o FOLDER] [--palette gray|green|gbc] [--scale 1-8] [--all] (does not open the port)
   save-convert converts the byte order of a save for an emulator: -i SAVE -o OUT --op swap16|swap32|md-expand-odd|md-expand-even|md-compact-odd|md-compact-even [--fill 0xFF] (does not open the port)
+  rom-header   shows the header of a ROM file; with --field KEY=VALUE (repeatable) or -o, writes a copy with rebuilt checksums: -i ROM [-o OUT] [-s snes|nes|md|gba|gb|n64] (does not open the port)
   search       search games by name in the database (--db), without opening the port
   dump         read the ROM                    (-s SYSTEM [-o FILE])
   save-read    read the save                   (-s SYSTEM [-o FILE])
@@ -101,6 +102,7 @@ comandos:
   gb-rtc       lê ou acerta o relógio (RTC) do MBC3 do Game Boy: [--now | --set HH:MM[:SS]] [--day N] [--halt | --run] [--clear-carry] [-o RODAPÉ | -i RODAPÉ]
   gbcamera     extrai as fotos de um save do Game Boy Camera para PNG: -i SAVE.sav [-o PASTA] [--palette gray|green|gbc] [--scale 1-8] [--all] (não abre a porta)
   save-convert troca a ordem dos bytes de um save para emulador: -i SAVE -o SAÍDA --op swap16|swap32|md-expand-odd|md-expand-even|md-compact-odd|md-compact-even [--fill 0xFF] (não abre a porta)
+  rom-header   mostra o cabeçalho de um arquivo de ROM; com --field CAMPO=VALOR (pode repetir) ou -o, grava uma cópia com os checksums refeitos: -i ROM [-o SAÍDA] [-s snes|nes|md|gba|gb|n64] (não abre a porta)
   search       busca jogos pelo nome na base de dados (--db), sem abrir a porta
   dump         lê a ROM                        (-s SISTEMA [-o ARQ])
   save-read    lê o save                       (-s SISTEMA [-o ARQ])
@@ -185,6 +187,7 @@ _RU = """использование: dumper [опции] <команда> [оп�
   gb-rtc       читает или устанавливает часы (RTC) MBC3 Game Boy: [--now | --set HH:MM[:SS]] [--day N] [--halt | --run] [--clear-carry] [-o ХВОСТ | -i ХВОСТ]
   gbcamera     извлекает фотографии из сохранения Game Boy Camera в PNG: -i SAVE.sav [-o ПАПКА] [--palette gray|green|gbc] [--scale 1-8] [--all] (порт не открывается)
   save-convert меняет порядок байтов сохранения для эмулятора: -i SAVE -o ВЫХОД --op swap16|swap32|md-expand-odd|md-expand-even|md-compact-odd|md-compact-even [--fill 0xFF] (порт не открывается)
+  rom-header   показывает заголовок файла ROM; с --field ПОЛЕ=ЗНАЧЕНИЕ (можно повторять) или -o записывает копию с пересчитанными контрольными суммами: -i ROM [-o ВЫХОД] [-s snes|nes|md|gba|gb|n64] (не открывает порт)
   search       искать игры по названию в базе (--db), порт не открывается
   dump         прочитать ROM                   (-s СИСТЕМА [-o ФАЙЛ])
   save-read    прочитать сохранение            (-s СИСТЕМА [-o ФАЙЛ])
@@ -269,6 +272,7 @@ _ZH = """用法：dumper [选项] <命令> [选项]
   gb-rtc       读取或设置 Game Boy MBC3 的时钟（RTC）：[--now | --set HH:MM[:SS]] [--day N] [--halt | --run] [--clear-carry] [-o 尾部 | -i 尾部]
   gbcamera     把 Game Boy Camera 存档中的照片导出为 PNG：-i SAVE.sav [-o 文件夹] [--palette gray|green|gbc] [--scale 1-8] [--all]（不打开端口）
   save-convert 为模拟器转换存档的字节顺序：-i SAVE -o 输出 --op swap16|swap32|md-expand-odd|md-expand-even|md-compact-odd|md-compact-even [--fill 0xFF]（不打开端口）
+  rom-header   显示 ROM 文件的头部；使用 --field 字段=值（可重复）或 -o 时写入重新计算校验和的副本：-i ROM [-o 输出] [-s snes|nes|md|gba|gb|n64]（不打开端口）
   search       按名称在数据库（--db）中搜索游戏，不打开串口
   dump         读取 ROM                        (-s 系统 [-o 文件])
   save-read    读取存档                        (-s 系统 [-o 文件])

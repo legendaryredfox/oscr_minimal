@@ -48,3 +48,6 @@ firmware/images/
 
 # avrdude por sistema para o instalador (H-7): binários de terceiros, baixados à mão, ver docs/referencia/empacotamento.md
 gui/desktopApp/avrdude/
+
+# Arquivos pessoais e de consulta, só na máquina
+/local/
