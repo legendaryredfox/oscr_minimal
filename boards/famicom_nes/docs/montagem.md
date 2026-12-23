@@ -38,7 +38,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 
 ## 3. Ordem de solda (do mais baixo para o mais alto)
 
-1. **Resistor** R1 (deitado, na vertical entre C1 e D1, como no silkscreen; D251).
+1. **Resistor** R1 (deitado, na vertical à esquerda do D1, como no silkscreen; D251).
 2. **Capacitores cerâmicos de 100 nF**: C2, C3 e, na v1.0, C4 (na v1.1, também os da [`bom.md`](bom.md)).
 3. **LED (D1)**, respeitando a polaridade: o lado reto do LED é o cátodo e o quadrado do silkscreen marca o pino do cátodo (K, ligado ao resistor R1); o `+` do silk marca o anodo (D251).
 4. **Capacitores eletrolíticos**: 10 µF (C5 na v1.0) e depois 470 µF (C1), respeitando a polaridade (o `+` está no silkscreen).
@@ -126,7 +126,7 @@ Use um cartucho simples: NES ou Famicom mapper 0 (NROM), de pouco valor. Escolha
 
 <!-- d138 -->
 
-1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na v1.0 em pé na faixa da esquerda da placa, fora da área do Mega e do USB-B (D266; na v1.1, na faixa de 10 mm acrescentada à borda de baixo); solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
+1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na v1.0 deitado entre os dois slots, à esquerda, acima do C1 e fora das carcaças dos cartuchos (D328; na v1.1, na faixa de 10 mm acrescentada à borda de baixo); solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
 2. Teste antes de ligar, com o fusível encaixado: continuidade entre os dois clipes (menos de 2 Ω) e nenhuma entre 5 V e GND.
 3. **Seletor (v1.1)**: solde os resistores comuns, os capacitores, o Q5, o LDO e o Q4 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**).
 4. Gravar `pio run -e SerialASCII_Volt -t upload` (firmware com o seletor no D18). A placa sobe em 3,3 V (estado seguro) e os comandos de cartucho passam a **5 V** sozinhos (padrão); `dumper voltage 3v3` escolhe 3,3 V.

@@ -39,6 +39,7 @@ K6 = {                                                           # D312: peças 
     "16_bits-v1.3": {"Q5": (59.87, 8.93, 0), "C9": (70.45, 8.25, -90), "C8": (61.7, 37.0, -90)},
     "16_bits-v1.0-f1": {"F1": (68.87, 39.38, 0)},                # D313: a placa que a chave "16_bits-v1.0" (D309) já tinha mudado
     "famicom_nes-v1.0": {"U1": (64.76, 44.0, 90)},               # D315: o módulo Si5351, em pé, ficava sob a carcaça do cartucho de NES
+    "famicom_nes-v1.0-f1": {"F1": (-10.5, 52.0, 0), "C1": (-9.0, 44.0, -90)},      # D328: a placa que a chave "famicom_nes-v1.0" já tinha mudado; F1 estava sob a carcaça de Famicom
     "famicom_nes-v1.1": {"U1": (48.0, 47.2, 90)},                # D316: o mesmo nas outras placas com slot NES
     "8_bits-v1.0": {"U1": (66.0, 43.4, 90)},
     "8_bits-v1.1": {"U1": (46.0, 44.0, 90)},
@@ -51,12 +52,14 @@ TEXTO["megadrive-v1.2"] = {"F1": (87.2, 16.2, 0)}
 TEXTO["16_bits-v1.3"] = {"Q5": (63.53, 12.49, 0), "C9": (70.45, 10.99, 0), "C8": (61.7, 32.26, 0)}
 TEXTO["16_bits-v1.0-f1"] = {"F1": (70.0, 43.9, 0)}
 TEXTO["famicom_nes-v1.0"] = {"U1": (61.6, 44.0, 0)}
+TEXTO["famicom_nes-v1.0-f1"] = {"F1": (13.5, 52.0, 0), "C1": (-2.8, 42.0, 0)}
 TEXTO["famicom_nes-v1.1"] = {"U1": (44.8, 47.2, 0), "F1": (62.5, 41.2, 0)}
 TEXTO["8_bits-v1.0"] = {"U1": (62.8, 43.4, 0)}
 TEXTO["8_bits-v1.1"] = {"U1": (42.8, 44.0, 0)}
 TEXTO.update({f"{p}-{v}": {"U1": (128.0, 82.1, 0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")})
 DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy[, ângulo]) em mm, y para cima
     "famicom_nes-v1.0": {"Si5351": (-19.12, 2.1, 0)},
+    "famicom_nes-v1.0-f1": {"FUSIVEL 5x20 500 mA": (9.8, -8.0, 0)},
     "famicom_nes-v1.1": {"Si5351": (-23.5, 8.2, 0), "FUSIVEL 5x20 500 mA": (-1.0, -9.8)},
     "8_bits-v1.0": {"Si5351": (-17.88, 1.5, 0)},
     "8_bits-v1.1": {"Si5351": (-37.88, 2.1, 0)},
@@ -68,7 +71,7 @@ DESLOCA = {                                                      # textos da pla
 }
 LINHA = "Projeto original: github.com/sanni/cartreader"                 # nestas placas o texto passava onde o R1 ficou: (x, y) do centro
 LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (43.0, 48.1)}
-DATA = "2026-12-19" if sys.argv[1] in ("16_bits-v1.0", *K6) else "2026-12-18"     # data do silk, para distinguir dos gerbers com o defeito
+DATA = "2026-12-22" if sys.argv[1] == "famicom_nes-v1.0-f1" else "2026-12-19" if sys.argv[1] in ("16_bits-v1.0", *K6) else "2026-12-18"     # data do silk, para distinguir dos gerbers com o defeito
 PASSO, FOLGA, BORDA = 0.1, 0.27 if sys.argv[1] == "megadrive_sms-v1.1" else 0.23, 0.6      # a ponta fora da grade pode comer até 0,07 mm da folga
 FINO = 4                                                         # os obstáculos são desenhados numa grade FINO vezes mais fina e amostrados no centro da célula
 VIA_D, VIA_F = 0.6, 0.3
@@ -399,6 +402,9 @@ for ref, (xm, ym, rot) in MOVER[placa].items():
     gnd_velho += [pcbnew.VECTOR2I(p.GetPosition()) for p in f.Pads() if p.GetNetCode() == gnd]
     f.SetOrientationDegrees(rot)
     f.SetPosition(pcbnew.VECTOR2I(mm(OX + xm), mm(OY - ym)))
+    for g in f.GraphicalItems():                                 # o "+" dos polarizados continua em pé
+        if g.GetClass() == "PCB_TEXT" and g.GetText() == "+":
+            g.SetTextAngleDegrees(0)
     movidos += list(f.Pads())
 for p in movidos:
     redes[p.GetNetCode()] = p.GetNetname()

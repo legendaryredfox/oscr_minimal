@@ -1,6 +1,6 @@
 # Pedido da placa famicom_nes (JLCPCB)
 
-**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** Use só o zip com a data **2026-12-19** no silk: nos anteriores o módulo Si5351 ficava sob a carcaça do cartucho de NES (D315; na v1.1, D316). O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim.
+**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** Use só o zip da v1.0 com a data **2026-12-22** no silk: nos anteriores o fusível F1 ficava sob a ponta da carcaça do cartucho de Famicom (D328) e, antes de 2026-12-19, o módulo Si5351 sob a do NES (D315; na v1.1, D316). O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim.
 
 Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Silkscreen.gto`, `B_Silkscreen.gbo`, `Edge_Cuts.gm1`, `PTH.drl`, `NPTH.drl`.
 
@@ -22,7 +22,7 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
-| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `607310cc758e26a867cd7460363c77e55b0017d9b109c88034eefdd4479650c1` |
+| v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `0bbe7cf07744649322370ce4e7448eb3fd5a1c52514d9282f15e7d91f8845e2c` |
 | v1.1 | `dumper-v1.1-jlcpcb.zip` | 117,1 × 77,1 mm | `db8697c178c5d787b50f0b7458fcb58c9620a196d8e1ac734e691da5408d1d1c` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom_nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom_nes v1.1`.
