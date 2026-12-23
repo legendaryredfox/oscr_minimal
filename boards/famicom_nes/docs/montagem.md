@@ -47,7 +47,7 @@ Ver `boards/famicom_nes/docs/bom.md` (quantidades e referências). Resumo:
 > <!-- si5351-aviso -->
 > **Aviso do módulo Si5351 (P-13, C-15), antes de encaixar o módulo:** (1) a orientação importa: o pino VIN (quadrado) vai no pino 1 do header; **ligar ao contrário pode queimar o módulo**. (2) O header da placa tem 7 pinos (VIN, GND, SDA, SCL, 2, 1, 0); se o seu módulo tiver o pino "3V BAT" ou 8 pinos, não force: nada pode ligar nesse pino. (3) Módulos baratos variam: o da Adafruit tem regulador e conversor de nível no I²C; os genéricos podem não ter, e o Mega põe 5 V em SDA e SCL. Confira no esquema do seu módulo antes de encaixar; na dúvida, não encaixe. (Fonte: wiki do OSCR, `Build-Guide`; não conferido com o seu módulo.)
 
-6. **Slots NES1 e FC1.** Para cada um: solde os dois pinos das pontas, confira se o slot está reto e assentado, depois o resto. A direção da etiqueta está nas setas `v v ETIQUETA v v` do silk; ver a pendência abaixo.
+6. **Slots NES1 e FC1.** Para cada um: solde os dois pinos das pontas, confira se o slot está reto e assentado, depois o resto. A direção da etiqueta está nas setas `v v ETIQUETA v v` do silk (confirmada pelo usuário, D329).
     - **Corte rente as pernas por baixo** (no máximo ~1 mm de sobra) de todo pino que fica sobre o Mega: os do slot NES (64 dos 72), R1, D1, C1, C2, o header do Si5351 (U1) e, na v1.1, C4, Q4, U2, Q5 e J1. Na `16_bits` v1.0 montada, as pernas do slot SNES encostaram em peças do Mega e o autoteste acusou curtos que sumiram com fita isolante (D239). Depois de cortar, **cole fita Kapton (ou isolante) sobre o Mega** na faixa embaixo do slot NES e em cima da carcaça metálica do USB-B (D238, D251).
 7. **Pinos macho longos (85 posições) por último, com o shield encaixado no Mega**, que serve de gabarito de alinhamento:
     - Corte as tiras: header 1x7 (potência), 2 x 1x8 (analógicos), 1x10, 1x8 e 1x8 (digitais) e 2x18 (cantos).
@@ -116,7 +116,6 @@ Use um cartucho simples: NES ou Famicom mapper 0 (NROM), de pouco valor. Escolha
 
 ## Pendências (a conferir com as peças reais)
 
-- Direção real da etiqueta do slot e se o silk bate (`docs/decisoes.md` D27).
 - Medidas dos slots NES e Famicom e do módulo Si5351 (D17, D23).
 - Altura dos espaçadores M3 dos cantos (D25): o USB-C e o jack do Mega têm que passar por baixo do shield.
 - Posição do módulo Si5351 sobre o header (sem furos de fixação): confira que ele não encosta em peças.

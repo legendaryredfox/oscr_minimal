@@ -1,6 +1,6 @@
 # Pedido da placa famicom_nes (JLCPCB)
 
-**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** Use só o zip da v1.0 com a data **2026-12-22** no silk: nos anteriores o fusível F1 ficava sob a ponta da carcaça do cartucho de Famicom (D328) e, antes de 2026-12-19, o módulo Si5351 sob a do NES (D315; na v1.1, D316). O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim.
+**Versão a encomendar: v1.0** (decisão do usuário, 2026-11-28, D251): envie `dumper-v1.0-jlcpcb.zip` (gerbers em `gerbers-v1.0/`). A v1.1 (seletor 3,3 V/5 V) fica pronta ao lado, sem pedido. **Nada encomendado ainda.** Use só o zip da v1.0 com a data **2026-12-22** no silk: nos anteriores o fusível F1 ficava sob a ponta da carcaça do cartucho de Famicom (D328) e, antes de 2026-12-19, o módulo Si5351 sob a do NES (D315; na v1.1, D316). O layout foi roteado por autoroteador e não foi revisado à mão no KiCad; os footprints dos slots NES e Famicom são idênticos aos do OSCR (D251), e o usuário aceitou encomendar assim. Layout de 2026-12-22 (D328) e direção da etiqueta aprovados pelo usuário (D329): **liberada para encomenda**.
 
 Conteúdo do zip (9 arquivos): `dumper-F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Silkscreen.gto`, `B_Silkscreen.gbo`, `Edge_Cuts.gm1`, `PTH.drl`, `NPTH.drl`.
 
