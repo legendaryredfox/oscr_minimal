@@ -11,9 +11,14 @@ from oscr_host import romimage as RI
 from oscr_host.cli import main
 
 
+def ramp(n: int, step: int, start: int = 0) -> bytes:
+    """`n` bytes de (i * step + start) & 0xFF. O padrão se repete a cada 256 bytes: repetir é muito mais rápido que calcular ROMs de vários MB."""
+    return (bytes((i * step + start) & 0xFF for i in range(256)) * (n // 256 + 1))[:n]
+
+
 def ines(prg_kb: int, chr_kb: int, mapper: int, trainer: bool = False) -> bytes:
     hdr = bytes([0x4E, 0x45, 0x53, 0x1A, prg_kb // 16, chr_kb // 8, ((mapper & 0xF) << 4) | (4 if trainer else 0), mapper & 0xF0]) + bytes(8)
-    return hdr + bytes((i * 7) & 0xFF for i in range((prg_kb + chr_kb) * 1024))
+    return hdr + ramp((prg_kb + chr_kb) * 1024, 7)
 
 
 def run(capsys, *argv):
@@ -135,7 +140,7 @@ def test_rom_write_no_simulador_pula_a_conferencia(tmp_path, capsys):
 
 # ---------------------------------------------------------------- SNES (flash CFI)
 def snes_rom(kb: int, copier: bool = False) -> bytes:
-    body = bytes((i * 5 + 3) & 0xFF for i in range(kb * 1024))
+    body = ramp(kb * 1024, 5, 3)
     return (bytes(512) if copier else b"") + body
 
 
@@ -172,7 +177,7 @@ def test_snes_plan_vetores():
 
 def test_split_snes_reordena_como_o_oscr():
     M = 1 << 20
-    rom = bytes((i // 4096) & 0xFF for i in range(8 * M))            # cada 4 KB tem o número do trecho: dá para ver a troca
+    rom = b"".join(bytes([i & 0xFF]) * 4096 for i in range(8 * M // 4096))            # cada 4 KB tem o número do trecho: dá para ver a troca
     img = RI.split_snes(rom, layout="1x8mb")
     assert (img.layout, img.flash_kb, img.prg_kb) == (4, 8192, 8192) and img.rom == rom
     assert img.body == rom[4 * M:] + rom[:4 * M]                      # metades trocadas
@@ -246,7 +251,7 @@ def test_rom_write_chip_de_nes_no_snes(tmp_path, capsys):
 
 # ---------------------------------------------------------------- Mega Drive (MX29F1610 / S29GL064N)
 def md_rom(n: int) -> bytes:
-    return bytes((i * 11 + 5) & 0xFF for i in range(n))
+    return ramp(n, 11, 5)
 
 
 def test_split_md():
@@ -302,7 +307,7 @@ def test_rom_write_snes_layout_invalido(tmp_path, capsys):
 
 # ---------------------------------------------------------------- GBA (Intel, MX29GL128E, MSP55LV128, 369-in-1)
 def gba_rom(kb: int) -> bytes:
-    return bytes((i * 13 + 7) & 0xFF for i in range(kb * 1024))
+    return ramp(kb * 1024, 13, 7)
 
 
 def test_split_gba_e_codigo():
@@ -334,7 +339,7 @@ def test_rom_write_gba_simulado(tmp_path, capsys):
 
 # ---------------------------------------------------------------- N64 (flash repro, F-19, D176)
 def n64_z64(kb: int) -> bytes:
-    return b"\x80\x37\x12\x40" + bytes((i * 11 + 3) & 0xFF for i in range(kb * 1024 - 4))
+    return b"\x80\x37\x12\x40" + ramp(kb * 1024 - 4, 11, 3)
 
 
 def _n64_swap_v64(z: bytes) -> bytes:
@@ -389,6 +394,16 @@ def _n64_cli(monkeypatch, capsys, fake, *argv):
     return code, json.loads(capsys.readouterr().out.strip().splitlines()[-1])
 
 
+def test_split_n64_cortada_no_fim():
+    """D327: v64 de tamanho ímpar terminava com um erro interno do Python; na versão Kotlin, com os últimos bytes na ordem errada."""
+    z = n64_z64(1024)
+    for data in (_n64_swap_v64(z)[:-1], _n64_swap_n64(z)[:-1], _n64_swap_n64(z)[:-2]):
+        with pytest.raises(RI.ImageError) as e:
+            RI.split_n64(data)
+        assert e.value.key == "n64_size"
+    assert RI.split_n64(_n64_swap_v64(z)[:-2]).body == RI.split_n64(z[:-2]).body == z[:-2] + b"\xff\xff"
+
+
 def test_rom_write_n64_envia_o_codigo_e_confere_pelo_prefixo(monkeypatch, capsys, tmp_path):
     f = tmp_path / "jogo.v64"
     z = n64_z64(1024 + 128)                                       # 1,125 MB: a conferência lê 2 MB e compara só o que foi gravado
@@ -420,7 +435,7 @@ def test_rom_write_n64_recusas(monkeypatch, capsys, tmp_path):
 
 # ---------------------------------------------------------------- N64: Gameshark e Xplorer 64 (F-19, D177)
 def _gs_image(kb: int) -> bytes:
-    return bytes((i * 7 + 1) & 0xFF for i in range(kb * 1024))
+    return ramp(kb * 1024, 7, 1)
 
 
 def test_xplorer_unscramble_e_uma_permutacao_dentro_de_blocos_de_4096_meias_palavras():
@@ -436,7 +451,7 @@ def test_xplorer_unscramble_igual_ao_do_oscr():
     from pathlib import Path
     src = (Path(__file__).resolve().parents[2] / "firmware" / "oscr" / "src" / "cores" / "N64.cpp").read_text()
     expr = re.search(r"uint32_t unscramble\(uint32_t addr\)\s*\{\s*uint32_t result = (.*?);", src, re.S).group(1)
-    expr = expr.replace("~addr", "(~addr & 0xFFFFFFFF)")
+    expr = compile(expr.strip().replace("~addr", "(~addr & 0xFFFFFFFF)"), "N64.cpp", "eval")
     for a in range(1 << 17):
         assert eval(expr, {"addr": a}) & 0xFFFFFFFF == RI.xplorer_unscramble(a), a
 
@@ -524,7 +539,7 @@ def test_rom_write_acessorio_recusas(monkeypatch, capsys, tmp_path):
 
 # ---------------------------------------------------------------- Game Boy (29F, 39SF, CFI)
 def gb_rom(kb: int) -> bytes:
-    return bytes((i * 17 + 9) & 0xFF for i in range(kb * 1024))
+    return ramp(kb * 1024, 17, 9)
 
 
 def test_split_gb_e_codigos():
@@ -550,7 +565,7 @@ def test_gb_acessorios_f17():
             self.calls.append((system, mapper))
             class R: pass
             r = R(); r.data = self.data; return r
-    body = bytes((i * 7) & 0xFF for i in range(524288))
+    body = ramp(524288, 7)
     img = RI.split_gb(body, "gb-megamem")
     c = Client(bytes(16384) + body)                       # a leitura traz a ROM de 16 KB antes dos dados
     assert RI.verify_written(c, 6, "gb-megamem", img).ok and c.calls == [(6, 2)]
@@ -800,8 +815,8 @@ def test_rom_write_md_a_medida_do_firmware_vale_no_lugar_da_regra_pelo_chip(monk
 # ---------------------------------------------------------------- dump --raw (NES: PRG e CHR em arquivos separados)
 class _FakeNes:
     def __init__(self, prg_kb, chr_kb):
-        self.prg = bytes((i * 5) & 0xFF for i in range(prg_kb * 1024))
-        self.chr = bytes((i * 11) & 0xFF for i in range(chr_kb * 1024))
+        self.prg = ramp(prg_kb * 1024, 5)
+        self.chr = ramp(chr_kb * 1024, 11)
         hdr = b"NES\x1a" + bytes([prg_kb // 16, chr_kb // 8, 0x10, 0]) + bytes(8)
         self.ines = hdr + self.prg + self.chr
 
@@ -1018,3 +1033,18 @@ def test_flash_id_rotulo_no_idioma_escolhido(monkeypatch, capsys):
         monkeypatch.setattr(cli.common, "connect", lambda a, f=fake: (f, _FakeT(), {"flash_prog": True}))
         assert cli.main(["--lang", lang, "flash-id", "--bus", "16", "--flash-kb", "2048"]) == 2
         assert capsys.readouterr().out.startswith(start)
+
+
+def test_setor_ou_buffer_zero_nao_vira_o_padrao():
+    """D327: `--sector-kb 0` e `--buffer 0` são erro também no e28fxxxj3a, o único tipo com valores padrão (128 KB e 32 bytes)."""
+    assert RI.flashprog_params("8", 1024, "e28fxxxj3a").chr_word == RI.flashprog_params("8", 1024, "e28fxxxj3a", 128, 32).chr_word
+    for sector, buf in ((0, None), (None, 0), (0, 32), (128, 0)):
+        with pytest.raises(RI.ImageError) as e:
+            RI.flashprog_params("8", 1024, "e28fxxxj3a", sector, buf)
+        assert e.value.key == "gen_needs_sector"
+
+
+def test_tamanho_do_acessorio_do_gb_sem_palavra_em_portugues():
+    with pytest.raises(RI.ImageError) as e:
+        RI.split_gb(bytes(100), "gb-pelican")
+    assert e.value.kw["sizes"] == "256 KB / 512 KB"

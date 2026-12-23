@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from . import protocol as P
+from . import romheader as RH
 
 
 @dataclass
@@ -29,14 +29,11 @@ class Check:
 
 
 def _md(data: bytes) -> Check:
-    if len(data) < 0x200 or data[0x100:0x104] != b"SEGA":
+    """Vale a soma até o fim da ROM que o cabeçalho declara, a que o console confere (uma flash maior que o jogo sobra com $FF), ou a do arquivo todo."""
+    if len(data) < 0x200 or b"SEGA" not in data[0x100:0x105]:
         return Check("na")
-    exp = int.from_bytes(data[0x18E:0x190], "big")
-    body = data[0x200:]
-    if len(body) % 2:
-        body += b"\x00"
-    total = sum(int.from_bytes(body[i:i + 2], "big") for i in range(0, len(body), 2)) & 0xFFFF
-    return Check("ok" if total == exp else "mismatch", "Mega Drive", exp, total)
+    exp, total = int.from_bytes(data[0x18E:0x190], "big"), RH.md_sum(data)
+    return Check("ok" if exp in (total, RH.md_sum(data, whole=True)) else "mismatch", "Mega Drive", exp, total)
 
 
 def _gba(data: bytes) -> Check:
@@ -47,24 +44,11 @@ def _gba(data: bytes) -> Check:
 
 
 def _snes(data: bytes) -> Check:
-    for pos in (0x7FC0, 0xFFC0):
-        if len(data) < pos + 0x20:
-            continue
-        comp = int.from_bytes(data[pos + 0x1C:pos + 0x1E], "little")
-        chk = int.from_bytes(data[pos + 0x1E:pos + 0x20], "little")
-        if comp ^ chk != 0xFFFF or data[pos + 0x1C:pos + 0x20] == bytes(4):
-            continue
-        n = len(data)
-        p = 1 << (n.bit_length() - 1)               # maior potência de 2 <= n
-        if p == n:
-            total = sum(data) & 0xFFFF
-        else:
-            rest = n - p
-            if p % rest:
-                return Check("na")
-            total = (sum(data[:p]) + sum(data[p:]) * (p // rest)) & 0xFFFF
-        return Check("ok" if total == chk else "mismatch", "SNES", chk, total)
-    return Check("na")
+    pos = RH.snes_base(data)
+    if pos is None or not RH.snes_valid(data, pos):
+        return Check("na")
+    chk, total = int.from_bytes(data[pos + 0x1E:pos + 0x20], "little"), RH.snes_sum(data)
+    return Check("na") if total is None else Check("ok" if total == chk else "mismatch", "SNES", chk, total)
 
 
 def _gb(data: bytes) -> Check:

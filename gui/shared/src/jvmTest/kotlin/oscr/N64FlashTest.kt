@@ -32,6 +32,14 @@ class N64FlashTest {
         assertEquals(64 * 1024 * 1024, RomImages.splitN64(z64(64 * 1024)).body.size)
     }
 
+    /** D327: a GUI e a CLI gravavam os últimos bytes de um v64 ou n64 cortado na ordem errada, sem avisar. */
+    @Test fun arquivoCortadoNoFim() {
+        val z = z64(1024)
+        for (d in listOf(v64(z).copyOf(z.size - 1), n64(z).copyOf(z.size - 1), n64(z).copyOf(z.size - 2)))
+            assertEquals(RomImageProblem.N64_SIZE, assertFailsWith<RomImageException> { RomImages.splitN64(d) }.problem)
+        assertContentEquals(RomImages.splitN64(z.copyOf(z.size - 2)).body, RomImages.splitN64(v64(z).copyOf(z.size - 2)).body)
+    }
+
     @Test fun chipsDoSistema() {
         assertEquals(listOf(FlashChip.N64_FLASH, FlashChip.GAMESHARK, FlashChip.XPLORER64), FlashChip.forSystem(CartSystem.N64).sortedBy { it.code })
         assertFalse(FlashChip.N64_FLASH in FlashChip.forSystem(CartSystem.GBA))

@@ -382,4 +382,21 @@ class RomWriteTest {
         c.erase(CartSystem.MOCK, 3, 1024, 0); assertEquals(Triple(3, 1024, 0), dev.lastErase)
         assertEquals(11, assertFailsWith<DeviceError> { c.erase(CartSystem.MOCK, 9, 1024, 0) }.code)
     }
+
+    /** D327: `--sector-kb 0` e `--buffer 0` são erro também no e28fxxxj3a, o único tipo com valores padrão (128 KB e 32 bytes). */
+    @Test fun setorOuBufferZeroNaoViraOPadrao() {
+        assertEquals(FlashProg.params("8", 1024, "e28fxxxj3a", 128, 32).chrWord, FlashProg.params("8", 1024, "e28fxxxj3a").chrWord)
+        for ((sector, buf) in listOf(0 to null, null to 0, 0 to 32, 128 to 0))
+            assertEquals(RomImageProblem.GEN_NEEDS_SECTOR, assertFailsWith<RomImageException> { FlashProg.params("8", 1024, "e28fxxxj3a", sector, buf) }.problem)
+    }
+
+    /** D327: a GUI mostrava "(ou 0 KB, no Pelican)" nos acessórios de um tamanho só e "0 KB" no mapeamento de 512 bytes do SF Memory. */
+    @Test fun textoDoTamanhoDoAcessorio() {
+        fun text(f: () -> Unit) = oscr.cli.describeAccessorySize(Lang.EN, assertFailsWith<RomImageException> { f() })
+        assertTrue("256 KB / 512 KB;" in text { RomImages.splitGb(ByteArray(100), FlashChip.GB_PELICAN) })
+        assertTrue("is 512 KB;" in text { RomImages.splitGb(ByteArray(100), FlashChip.GB_MEGAMEM) })
+        assertTrue("is 128 bytes;" in text { RomImages.splitGb(ByteArray(100), FlashChip.GB_MEMORY_MAP) })
+        assertTrue("is 512 bytes;" in text { RomImages.splitSnesAccessory(ByteArray(100), FlashChip.SFM_MAP) })
+        assertTrue("is 1024 KB;" in text { RomImages.splitSnesAccessory(ByteArray(100), FlashChip.BSX_PACK) })
+    }
 }

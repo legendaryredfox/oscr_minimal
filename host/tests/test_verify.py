@@ -21,6 +21,20 @@ def test_mega_drive_ok_e_mismatch():
     assert c.status == "mismatch" and "NÃO confere" in str(c)
 
 
+def test_mega_drive_flash_maior_que_o_jogo():
+    """Repro lido inteiro: depois do fim declarado sobra $FF, que o console não soma. Um erro dentro do jogo continua sendo acusado."""
+    d = _rom(0x40000)
+    d[0x100:0x105] = b" SEGA"
+    d[0x1A4:0x1A8] = (len(d) - 1).to_bytes(4, "big")
+    d[0x18E:0x190] = (sum(int.from_bytes(d[i:i + 2], "big") for i in range(0x200, len(d), 2)) & 0xFFFF).to_bytes(2, "big")
+    big = bytes(d) + b"\xff" * 0x3FE00
+    assert verify_rom(4, big).status == "ok"
+    assert verify_rom(4, big[:0x301] + bytes([big[0x301] ^ 1]) + big[0x302:]).status == "mismatch"
+    d[0x1A4:0x1A8] = (0xFFFF).to_bytes(4, "big")                # fim declarado errado, soma do arquivo todo certa
+    d[0x18E:0x190] = (sum(int.from_bytes(d[i:i + 2], "big") for i in range(0x200, len(d), 2)) & 0xFFFF).to_bytes(2, "big")
+    assert verify_rom(4, bytes(d)).status == "ok"
+
+
 def test_gba_complemento_do_cabecalho():
     d = _rom(0x1000, 2)
     d[4:8] = bytes([0x24, 0xFF, 0xAE, 0x51])
@@ -54,6 +68,18 @@ def test_snes_tamanho_nao_potencia_de_2():
     total = (sum(d[:0x100000]) + sum(d[0x100000:]) * 2) & 0xFFFF
     d[pos + 0x1E:pos + 0x20] = total.to_bytes(2, "little"); d[pos + 0x1C:pos + 0x1E] = (total ^ 0xFFFF).to_bytes(2, "little")
     assert verify_rom(1, bytes(d)).status == "ok"
+
+
+def test_snes_exhirom():
+    """Só o cabeçalho de $40FFC0 vale; 6 MB: os 2 MB do fim contam duas vezes."""
+    d = bytearray(random.Random(7).randbytes(0x600000)); pos = 0x40FFC0
+    d[pos + 0x15] = 0x35
+    d[pos + 0x1C:pos + 0x20] = bytes([0xFF, 0xFF, 0, 0])
+    total = (sum(d[:0x400000]) + sum(d[0x400000:]) * 2) & 0xFFFF
+    d[pos + 0x1E:pos + 0x20] = total.to_bytes(2, "little"); d[pos + 0x1C:pos + 0x1E] = (total ^ 0xFFFF).to_bytes(2, "little")
+    assert verify_rom(1, bytes(d)).status == "ok"
+    d[0x500000] ^= 1
+    assert verify_rom(1, bytes(d)).status == "mismatch"
 
 
 def test_sem_cabecalho_ou_sistema_sem_checksum():

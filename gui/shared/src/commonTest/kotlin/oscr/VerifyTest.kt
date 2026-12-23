@@ -17,6 +17,33 @@ class VerifyTest {
         assertEquals(CheckStatus.MISMATCH, verifyRom(CartSystem.MD, d).status)
     }
 
+    private fun wordSum(d: ByteArray): Int { var t = 0; for (i in 0x200 until d.size step 2) t += (d.u8(i) shl 8) or d.u8(i + 1); return t and 0xFFFF }
+    private fun putBe(d: ByteArray, at: Int, size: Int, v: Int) { for (i in 0 until size) d[at + i] = (v shr (8 * (size - 1 - i))).toByte() }
+
+    /** Repro lido inteiro: depois do fim declarado sobra $FF, que o console não soma. Um erro dentro do jogo continua sendo acusado. */
+    @Test fun megaDriveFlashMaiorQueOJogo() {
+        val d = rom(0x40000); " SEGA".encodeToByteArray().copyInto(d, 0x100)
+        putBe(d, 0x1A4, 4, d.size - 1); putBe(d, 0x18E, 2, wordSum(d))
+        val big = d + ByteArray(0x3FE00) { -1 }
+        assertEquals(CheckStatus.OK, verifyRom(CartSystem.MD, big).status)
+        big[0x301] = (big[0x301].toInt() xor 1).toByte()
+        assertEquals(CheckStatus.MISMATCH, verifyRom(CartSystem.MD, big).status)
+        putBe(d, 0x1A4, 4, 0xFFFF); putBe(d, 0x18E, 2, wordSum(d))              // fim declarado errado, soma do arquivo todo certa
+        assertEquals(CheckStatus.OK, verifyRom(CartSystem.MD, d).status)
+    }
+
+    /** Só o cabeçalho de $40FFC0 vale; 6 MB: os 2 MB do fim contam duas vezes. */
+    @Test fun snesExHiRom() {
+        val d = rom(0x600000, 7); val pos = 0x40FFC0
+        d[pos + 0x15] = 0x35; byteArrayOf(-1, -1, 0, 0).copyInto(d, pos + 0x1C)
+        var s = 0L; for (i in d.indices) s += d.u8(i).toLong() * (if (i < 0x400000) 1 else 2)
+        val t = (s and 0xFFFF).toInt()
+        le16(t).copyInto(d, pos + 0x1E); le16(t xor 0xFFFF).copyInto(d, pos + 0x1C)
+        assertEquals(CheckStatus.OK, verifyRom(CartSystem.SNES, d).status)
+        d[0x500000] = (d[0x500000].toInt() xor 1).toByte()
+        assertEquals(CheckStatus.MISMATCH, verifyRom(CartSystem.SNES, d).status)
+    }
+
     @Test fun gbaComplemento() {
         val d = rom(0x1000, 2); byteArrayOf(0x24, 0xFF.toByte(), 0xAE.toByte(), 0x51).copyInto(d, 4)
         var s = 0x19; for (i in 0xA0 until 0xBD) s += d.u8(i)

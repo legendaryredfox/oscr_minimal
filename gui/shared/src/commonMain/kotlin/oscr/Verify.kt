@@ -10,14 +10,11 @@ data class Check(val status: CheckStatus, val name: String = "", val expected: I
 
 private fun ByteArray.sumRange(from: Int, to: Int): Long { var s = 0L; for (i in from until to) s += this[i].toLong() and 0xFF; return s }
 
+/** Vale a soma até o fim da ROM que o cabeçalho declara, a que o console confere (uma flash maior que o jogo sobra com $FF), ou a do arquivo todo. */
 private fun md(d: ByteArray): Check {
-    if (d.size < 0x200 || !(d[0x100] == 'S'.code.toByte() && d[0x101] == 'E'.code.toByte() && d[0x102] == 'G'.code.toByte() && d[0x103] == 'A'.code.toByte())) return Check(CheckStatus.NA)
-    val exp = (d.u8(0x18E) shl 8) or d.u8(0x18F)
-    var total = 0
-    var i = 0x200
-    while (i < d.size) { total += (d.u8(i) shl 8) or (if (i + 1 < d.size) d.u8(i + 1) else 0); i += 2 }
-    total = total and 0xFFFF
-    return Check(if (total == exp) CheckStatus.OK else CheckStatus.MISMATCH, "Mega Drive", exp, total)
+    if (d.size < 0x200 || !RomHeader.hasSega(d)) return Check(CheckStatus.NA)
+    val exp = (d.u8(0x18E) shl 8) or d.u8(0x18F); val total = RomHeader.mdSum(d)
+    return Check(if (exp == total || exp == RomHeader.mdSum(d, whole = true)) CheckStatus.OK else CheckStatus.MISMATCH, "Mega Drive", exp, total)
 }
 
 private fun gba(d: ByteArray): Check {
@@ -34,21 +31,10 @@ private fun gb(d: ByteArray): Check {
 }
 
 private fun snes(d: ByteArray): Check {
-    for (pos in intArrayOf(0x7FC0, 0xFFC0)) {
-        if (d.size < pos + 0x20) continue
-        val comp = d.u16(pos + 0x1C); val chk = d.u16(pos + 0x1E)
-        if (comp xor chk != 0xFFFF || (comp == 0 && chk == 0)) continue
-        val n = d.size
-        val p = Integer.highestOneBit(n)
-        val total: Long = if (p == n) d.sumRange(0, n) else {
-            val rest = n - p
-            if (p % rest != 0) return Check(CheckStatus.NA)
-            d.sumRange(0, p) + d.sumRange(p, n) * (p / rest)
-        }
-        val t = (total and 0xFFFF).toInt()
-        return Check(if (t == chk) CheckStatus.OK else CheckStatus.MISMATCH, "SNES", chk, t)
-    }
-    return Check(CheckStatus.NA)
+    val pos = RomHeader.snesBase(d)?.takeIf { RomHeader.snesValid(d, it) } ?: return Check(CheckStatus.NA)
+    val total = RomHeader.snesSum(d) ?: return Check(CheckStatus.NA)
+    val chk = d.u16(pos + 0x1E)
+    return Check(if (total == chk) CheckStatus.OK else CheckStatus.MISMATCH, "SNES", chk, total)
 }
 
 fun verifyRom(system: CartSystem, data: ByteArray): Check = when (system) {

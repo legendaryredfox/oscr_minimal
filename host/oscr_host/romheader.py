@@ -166,7 +166,7 @@ _N64 = (
 
 # ---------------------------------------------------------------- SNES
 
-def _snes_valid(b: bytes, h: int) -> bool:
+def snes_valid(b: bytes, h: int) -> bool:
     if len(b) < h + 0x20:
         return False
     comp, chk = int.from_bytes(b[h + 0x1C:h + 0x1E], "little"), int.from_bytes(b[h + 0x1E:h + 0x20], "little")
@@ -182,17 +182,17 @@ def _snes_map_fits(b: bytes, h: int) -> bool:
     return b[h + 0x15] & 1 == (0 if h == 0x7FC0 else 1)         # LoROM em $7FC0; HiROM em $FFC0; ExHiROM em $40FFC0
 
 
-def _snes_base(b: bytes) -> Optional[int]:
+def snes_base(b: bytes) -> Optional[int]:
     places = (0x40FFC0, 0x7FC0, 0xFFC0)
-    valid = [h for h in places if _snes_valid(b, h)]
+    valid = [h for h in places if snes_valid(b, h)]
     fits = [h for h in valid if _snes_map_fits(b, h)]
     if fits or valid:
         return (fits or valid)[0]
     return next((h for h in places if _snes_plausible(b, h) and _snes_map_fits(b, h)), None)
 
 
-def _snes_sum(b: bytes) -> Optional[int]:
-    """Soma com o resto espelhado até a potência de 2, a mesma conta de verify.py; None se o resto não divide a parte maior."""
+def snes_sum(b: bytes) -> Optional[int]:
+    """Soma com o resto espelhado até a potência de 2, a conta que verify.py também usa; None se o resto não divide a parte maior."""
     n = len(b)
     p = 1 << (n.bit_length() - 1)
     rest = n - p
@@ -203,10 +203,10 @@ def _snes_sum(b: bytes) -> Optional[int]:
 
 # ---------------------------------------------------------------- Mega Drive
 
-def _md_sum(b: bytes) -> int:
-    """Soma até o fim da ROM que o cabeçalho declara ($1A4), a faixa que o código de partida da Sega confere; fim inválido: o arquivo todo."""
+def md_sum(b: bytes, whole: bool = False) -> int:
+    """Soma até o fim da ROM que o cabeçalho declara ($1A4), a faixa que o código de partida da Sega confere; fim inválido ou `whole`: o arquivo todo."""
     end = int.from_bytes(b[0x1A4:0x1A8], "big") + 1
-    if not 0x200 < end <= len(b):
+    if whole or not 0x200 < end <= len(b):
         end = len(b)
     return ((sum(b[0x200:end:2]) << 8) + sum(b[0x201:end:2])) & 0xFFFF
 
@@ -379,7 +379,7 @@ def detect_system(data: bytes) -> Optional[str]:
         return "md"
     if len(data) >= _MIN["gb"] and data[0x104:0x108] == bytes([0xCE, 0xED, 0x66, 0x66]):
         return "gb"
-    return "snes" if _snes_base(data[_copier(data):]) is not None else None
+    return "snes" if snes_base(data[_copier(data):]) is not None else None
 
 
 def _copier(data: bytes) -> int:
@@ -398,7 +398,7 @@ def _open(data: bytes, system: Optional[str]) -> tuple[str, int, int]:
         raise HeaderError("no_header")
     if found == "nes" and data[:4] != b"NES\x1a" or found == "n64" and bytes(data[:4]) not in _N64_ORDERS:
         raise HeaderError("no_header")
-    base = _snes_base(data[skip:]) if found == "snes" else 0
+    base = snes_base(data[skip:]) if found == "snes" else 0
     if base is None:
         raise HeaderError("no_header")
     return found, skip, base
@@ -428,12 +428,12 @@ def checksums(data: bytes, system: Optional[str] = None) -> list[Checksum]:
     system, skip, h = _open(data, system)
     b = data[skip:]
     if system == "snes":
-        chk, total = int.from_bytes(b[h + 0x1E:h + 0x20], "little"), _snes_sum(b)
-        if total is not None and not _snes_valid(b, h):         # o par gravado não soma 0x1FE: conta como se já estivesse certo
-            total = _snes_sum(b[:h + 0x1C] + b"\xff\xff\0\0" + b[h + 0x20:])
-        return [Checksum("checksum", chk, total, 4, total == chk and _snes_valid(b, h))]
+        chk, total = int.from_bytes(b[h + 0x1E:h + 0x20], "little"), snes_sum(b)
+        if total is not None and not snes_valid(b, h):         # o par gravado não soma 0x1FE: conta como se já estivesse certo
+            total = snes_sum(b[:h + 0x1C] + b"\xff\xff\0\0" + b[h + 0x20:])
+        return [Checksum("checksum", chk, total, 4, total == chk and snes_valid(b, h))]
     if system == "md":
-        return [_sum("checksum", int.from_bytes(b[0x18E:0x190], "big"), _md_sum(b), 4)]
+        return [_sum("checksum", int.from_bytes(b[0x18E:0x190], "big"), md_sum(b), 4)]
     if system == "gb":
         return [_sum("header", b[0x14D], _gb_header_sum(b), 2), _sum("global", int.from_bytes(b[0x14E:0x150], "big"), _gb_global_sum(b), 4)]
     if system == "gba":
@@ -491,12 +491,12 @@ def _apply(b: bytearray, base: int, specs: tuple[_Spec, ...], changes: dict[str,
 def _fix(b: bytearray, system: str, h: int) -> None:
     if system == "snes":
         b[h + 0x1C:h + 0x20] = b"\xff\xff\0\0"
-        total = _snes_sum(b)
+        total = snes_sum(b)
         if total is None:
             raise HeaderError("checksum_size", size=len(b))
         b[h + 0x1C:h + 0x20] = (total ^ 0xFFFF).to_bytes(2, "little") + total.to_bytes(2, "little")
     elif system == "md":
-        b[0x18E:0x190] = _md_sum(b).to_bytes(2, "big")
+        b[0x18E:0x190] = md_sum(b).to_bytes(2, "big")
     elif system == "gb":
         b[0x14D] = _gb_header_sum(b)
         b[0x14E:0x150] = _gb_global_sum(b).to_bytes(2, "big")

@@ -145,7 +145,7 @@ object RomHeader {
 
     // ---------------------------------------------------------------- SNES
 
-    private fun snesValid(b: ByteArray, h: Int): Boolean {
+    internal fun snesValid(b: ByteArray, h: Int): Boolean {
         if (b.size < h + 0x20) return false
         val comp = b.u16(h + 0x1C); val chk = b.u16(h + 0x1E)
         return comp xor chk == 0xFFFF
@@ -157,14 +157,14 @@ object RomHeader {
 
     private fun snesMapFits(b: ByteArray, h: Int) = (b.u8(h + 0x15) and 1) == (if (h == 0x7FC0) 0 else 1)      // LoROM em $7FC0; HiROM em $FFC0; ExHiROM em $40FFC0
 
-    private fun snesBase(b: ByteArray): Int? {
+    internal fun snesBase(b: ByteArray): Int? {
         val places = listOf(0x40FFC0, 0x7FC0, 0xFFC0)
         val valid = places.filter { snesValid(b, it) }
         return valid.firstOrNull { snesMapFits(b, it) } ?: valid.firstOrNull() ?: places.firstOrNull { snesPlausible(b, it) && snesMapFits(b, it) }
     }
 
-    /** Soma com o resto espelhado até a potência de 2, a mesma conta de Verify.kt; null se o resto não divide a parte maior. */
-    private fun snesSum(b: ByteArray): Int? {
+    /** Soma com o resto espelhado até a potência de 2, a conta que Verify.kt também usa; null se o resto não divide a parte maior. */
+    internal fun snesSum(b: ByteArray): Int? {
         val p = b.size.takeHighestOneBit(); val rest = b.size - p
         if (rest == 0) return (sum(b, 0, p) and 0xFFFF).toInt()
         return if (p % rest != 0) null else ((sum(b, 0, p) + sum(b, p, b.size) * (p / rest)) and 0xFFFF).toInt()
@@ -174,12 +174,13 @@ object RomHeader {
 
     // ---------------------------------------------------------------- Mega Drive
 
-    /** Soma até o fim da ROM que o cabeçalho declara ($1A4), a faixa que o código de partida da Sega confere; fim inválido: o arquivo todo. */
-    private fun mdSum(b: ByteArray): Int {
-        val end = (be32(b, 0x1A4) + 1).takeIf { it > 0x200 && it <= b.size }?.toInt() ?: b.size
+    /** Soma até o fim da ROM que o cabeçalho declara ($1A4), a faixa que o código de partida da Sega confere; fim inválido ou [whole]: o arquivo todo. */
+    internal fun mdSum(b: ByteArray, whole: Boolean = false): Int {
+        val end = (be32(b, 0x1A4) + 1).takeIf { !whole && it > 0x200 && it <= b.size }?.toInt() ?: b.size
         return (((sum(b, 0x200, end, 2) shl 8) + sum(b, 0x201, end, 2)) and 0xFFFF).toInt()
     }
 
+    internal fun hasSega(b: ByteArray) = ascii(b, 0x100, "SEGA") || ascii(b, 0x101, "SEGA")
     private fun hex6(v: Long) = v.toString(16).uppercase().padStart(6, '0')
     private fun mdSramGet(b: ByteArray) = if (!ascii(b, 0x1B0, "RA")) "none" else hex6(be32(b, 0x1B4)) + "-" + hex6(be32(b, 0x1B8))
 
@@ -306,7 +307,7 @@ object RomHeader {
         isNes(d) && d.size >= 16 -> "nes"
         n64Order(d) != null && d.size >= MIN.getValue("n64") -> "n64"
         d.size >= MIN.getValue("gba") && starts(d, 4, 0x24, 0xFF, 0xAE, 0x51) && d.u8(0xB2) == 0x96 -> "gba"
-        d.size >= MIN.getValue("md") && (ascii(d, 0x100, "SEGA") || ascii(d, 0x101, "SEGA")) -> "md"
+        d.size >= MIN.getValue("md") && hasSega(d) -> "md"
         d.size >= MIN.getValue("gb") && starts(d, 0x104, 0xCE, 0xED, 0x66, 0x66) -> "gb"
         else -> if (snesBase(body(d, copier(d))) != null) "snes" else null
     }

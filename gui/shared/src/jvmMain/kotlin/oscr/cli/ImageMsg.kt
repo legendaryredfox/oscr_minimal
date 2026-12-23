@@ -3,6 +3,11 @@ package oscr.cli
 
 import oscr.*
 
+/** Arquivo que não tem o tamanho exato da flash de um acessório do SNES ou do Game Boy, no idioma [lang]. Também na GUI. */
+fun describeAccessorySize(lang: Lang, e: RomImageException): String =
+    if (e.problem == RomImageProblem.SNES_ACC_SIZE) Msg.tIn(lang, "img.snes_acc_size", "size" to (if (e.a >= 1024) "${e.a / 1024} KB" else "${e.a} bytes"))
+    else Msg.tIn(lang, "img.gb_acc_size", "sizes" to (if (e.a == 0) "128 bytes" else if (e.b != 0) "${e.a} KB / ${e.b} KB" else "${e.a} KB"))
+
 /** Texto de um problema de imagem de ROM no idioma da CLI (catálogo `img.*`, o mesmo de `romimage.py`; D133). */
 internal fun imageMessage(e: RomImageException, a: Args): String {
     val types = SnesLayouts.FLASH_TYPES.keys.joinToString(", ")
@@ -34,11 +39,10 @@ internal fun imageMessage(e: RomImageException, a: Args): String {
         RomImageProblem.MIRROR_CHIP -> Msg.t("img.mirror_chip")
         RomImageProblem.MIRROR_FILL -> Msg.t("img.mirror_fill", "sizes" to RomImages.NES_FILL_KB.joinToString(", "))
         RomImageProblem.MIRROR_SIZE -> Msg.t("img.mirror_size", "kb" to e.a, "fill" to e.b)
-        RomImageProblem.SNES_ACC_SIZE -> Msg.t("img.snes_acc_size", "size" to (if (e.a >= 1024) "${e.a / 1024} KB" else "${e.a} bytes"))
+        RomImageProblem.SNES_ACC_SIZE, RomImageProblem.GB_ACC_SIZE -> describeAccessorySize(Msg.lang, e)
         RomImageProblem.GB_SIZE -> Msg.t("img.gb_size")
         RomImageProblem.GB_TOO_BIG -> Msg.t("img.gb_too_big", "kb" to kb)
         RomImageProblem.GB_ORANGE -> Msg.t("img.gb_orange")
-        RomImageProblem.GB_ACC_SIZE -> Msg.t("img.gb_acc_size", "sizes" to (if (e.a == 0) "128 bytes" else if (e.b != 0) "${e.a} KB ou ${e.b} KB" else "${e.a} KB"))
         RomImageProblem.GB_NEEDS_CHIP -> Msg.t("rom.usage.gb_chip", "chips" to FlashChip.forSystem(CartSystem.GB).joinToString(", ") { it.key })
         RomImageProblem.GBA_BLOCK -> Msg.t("img.gba_block")
         RomImageProblem.GBA_SIZE -> Msg.t("img.gba_size")

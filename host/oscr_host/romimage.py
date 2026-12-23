@@ -188,8 +188,8 @@ def _type_word(flash_type: str, sector_kb: Optional[int], buffer: Optional[int])
     if flash_type not in FLASH_TYPES:
         raise ImageError("gen_type", type=flash_type, types=", ".join(FLASH_TYPES))
     if flash_type == "e28fxxxj3a":
-        sector_kb = sector_kb or 128
-        buffer = buffer or 32
+        sector_kb = 128 if sector_kb is None else sector_kb
+        buffer = 32 if buffer is None else buffer
     sec_exp = buf_exp = 0
     if flash_type in FLASH_TYPES_NEED_SECTOR:
         if not sector_kb or not buffer:
@@ -333,6 +333,8 @@ def n64_to_z64(data: bytes) -> bytes:
     order = N64_ORDERS.get(data[:4])
     if order is None:
         raise ImageError("n64_header")
+    if len(data) % {"z64": 1, "v64": 2, "n64": 4}[order]:      # arquivo cortado: não dá para saber a ordem dos últimos bytes
+        raise ImageError("n64_size")
     if order == "v64":                     # pares de bytes trocados
         b = bytearray(data)
         b[0::2], b[1::2] = data[1::2], data[0::2]
@@ -435,7 +437,7 @@ def split_gb(data: bytes, chip: str) -> RomImage:
     O número de bancos o firmware tira do tamanho. Levanta ValueError."""
     if chip in GB_ACCESSORY_CHIPS:
         if len(data) not in GB_ACCESSORY_SIZES[chip]:
-            raise ImageError("gb_acc_size", sizes=" ou ".join(f"{n // 1024} KB" if n >= 1024 else f"{n} bytes" for n in GB_ACCESSORY_SIZES[chip]))
+            raise ImageError("gb_acc_size", sizes=" / ".join(f"{n // 1024} KB" if n >= 1024 else f"{n} bytes" for n in GB_ACCESSORY_SIZES[chip]))
         return RomImage(data, len(data) // 1024, 0, None)
     if len(data) < 32768 or len(data) % 16384:
         raise ImageError("gb_size")
@@ -596,7 +598,7 @@ def flashprog_params(bus: str, flash_kb: Optional[int], flash_type: Optional[str
     if bus in DETECT_ONLY_BUS:
         if not detect:
             raise ImageError("fp_detect_only")
-        if flash_kb or flash_type or sector_kb or buffer:
+        if flash_kb or any(v is not None for v in (flash_type, sector_kb, buffer)):
             raise ImageError("fp_md_options")
         return FlashJob(FLASHPROG_BUS[bus], 0, 0)
     if bus == "eprom":

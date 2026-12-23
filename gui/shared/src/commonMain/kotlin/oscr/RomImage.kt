@@ -293,10 +293,11 @@ object RomImages {
     fun n64ToZ64(d: ByteArray): ByteArray {
         if (d.size < 4) throw RomImageException(RomImageProblem.N64_HEADER)
         val h = (0 until 4).map { d[it].toInt() and 0xFF }
+        fun whole(group: Int) { if (d.size % group != 0) throw RomImageException(RomImageProblem.N64_SIZE) }      // arquivo cortado: não dá para saber a ordem dos últimos bytes
         return when (h) {
             listOf(0x80, 0x37, 0x12, 0x40) -> d
-            listOf(0x37, 0x80, 0x40, 0x12) -> ByteArray(d.size) { i -> if (i % 2 == 0) (if (i + 1 < d.size) d[i + 1] else d[i]) else d[i - 1] }     // pares de bytes trocados
-            listOf(0x40, 0x12, 0x37, 0x80) -> ByteArray(d.size) { i -> val j = i - i % 4 + (3 - i % 4); if (j < d.size) d[j] else d[i] }          // palavras de 4 bytes invertidas
+            listOf(0x37, 0x80, 0x40, 0x12) -> { whole(2); ByteArray(d.size) { i -> d[i xor 1] } }          // pares de bytes trocados
+            listOf(0x40, 0x12, 0x37, 0x80) -> { whole(4); ByteArray(d.size) { i -> d[i xor 3] } }          // palavras de 4 bytes invertidas
             else -> throw RomImageException(RomImageProblem.N64_HEADER)
         }
     }
