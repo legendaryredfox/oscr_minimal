@@ -14776,7 +14776,7 @@
 		(uuid "6e57550a-bcc7-474c-b5ce-1bb7cb1cf9ca")
 	)
 	(gr_text "TRAVA 3,3 V"
-		(at 88.5 42.25 0)
+		(at 95.7 70.7 0)
 		(layer "F.SilkS")
 		(uuid "799c734f-f870-46d5-a5ea-e321bf9be6f1")
 		(effects

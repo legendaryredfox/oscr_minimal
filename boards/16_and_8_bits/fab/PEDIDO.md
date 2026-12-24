@@ -23,6 +23,6 @@ Mudam a cada exportação; confira com `sha256sum`.
 | Versão | Arquivo | SHA-256 |
 |---|---|---|
 | v1.0 | `dumper-v1.0-jlcpcb.zip` | `18076d24c51394ab24ceb39175c4d0301d98147932626c020a141c30ea89965b` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | `12868c2984836b53c503c3ed7ce15b0b3abc43bf3660d79722e73c86b7e63569` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | `0bcb51ca8f7a0a422243a5cbb55d1b18e7f90fb40b9d9b2afdfb567c9e406455` |
 
 Verificação: `python3 tools/check_netlist.py --board 16_and_8_bits` (v1.1) e `python3 tools/check_netlist.py --board 16_and_8_bits boards/16_and_8_bits/hardware-v1.0/dumper.kicad_sch` (v1.0); ERC e DRC com `kicad-cli` (ver `README.md` da placa).
