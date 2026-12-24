@@ -7,6 +7,7 @@ Para cada boards/<placa>/hardware-<versão>/:
   - falha se houver ligação aberta, curto, folga, trilhas cruzadas, via solta, furo, borda ou peça faltando;
   - silk obrigatório (CLAUDE.md seção 5): atribuição CC BY 4.0, versão da placa, lado da etiqueta do slot;
   - nenhum pad de furo passante sobre o USB-B do Mega (K-5) nem sob a cabeça de um parafuso M3 nos furos do Mega (K-6): tools/check_usb_mega.py.
+  - nenhuma peça alta sob a carcaça de um cartucho de SNES, NES ou Famicom (K-9): tools/check_carcacas.py.
 Para a versão atual de cada placa (boards/versoes.json):
   - tools/check_netlist.py --board <placa> (netlist x pinmap.md);
   - existência de README.md, renders, gerbers, BOM e zip da fab;
@@ -146,6 +147,17 @@ def usb_mega(hw):
     return (["pad sobre o USB-B do Mega (K-5): " + "; ".join(k5)] if k5 else []) + msg, []
 
 
+def carcacas(hw):
+    """peças altas sob a carcaça de um cartucho encaixado (tools/check_carcacas.py)"""
+    r = run([PY_PCBNEW, "-I", str(ROOT / "tools/check_carcacas.py"), str(hw / "dumper.kicad_pcb")])
+    if r.returncode == 0:
+        return [], []
+    achados = [l for l in r.stdout.splitlines() if l.strip()]
+    if not achados:
+        return [], [f"check_carcacas.py falhou: {(r.stderr.strip().splitlines() or ['?'])[-1]}"]
+    return ["peça alta sob a carcaça de um cartucho (K-9): " + "; ".join(achados)], []
+
+
 def netlist(board):
     r = run([sys.executable, str(ROOT / "tools/check_netlist.py"), "--board", board])
     if r.returncode != 0:
@@ -162,9 +174,10 @@ def one(args):
             res["errors"].append(f"falta {need}")
             return res
     res["errors"] += silk(hw, ver)
-    e, w = usb_mega(hw)
-    res["errors"] += e
-    res["warnings"] += w
+    for confere in (usb_mega, carcacas):
+        e, w = confere(hw)
+        res["errors"] += e
+        res["warnings"] += w
     if do_drc:
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)

@@ -11,6 +11,7 @@
 | `check_netlist.py` | 将原理图网表与 `boards/<板子>/docs/pinmap.md` 核对（`--board <板子>`：`16_bits`、`megadrive`、`snes`、`nes`、`famicom`、`famicom_nes`、`gb_gba`；`16_bits` v1.2 包括 C5、C6、测试点和 D50）（网络、VCC 接 5V、GND）。**在第 3 和第 5 阶段结束时运行。** 有不一致时以代码 1 退出。 | PATH 中的 `kicad-cli` 10、Python 3.11 |
 | `check_all_boards.py` | 一次检查**所有板子和版本**（K-1，D161）：通过 `kicad-cli` 做 ERC 和带一致性检查的 DRC（未连接、短路、间距、悬空过孔、缺失元件都会报错）、必需的丝印（CC BY 4.0、版本、标签朝向、“UM CARTUCHO POR VEZ”——一次一张卡带），以及每块板子当前版本的网表（`check_netlist.py`）、README、渲染图、Gerber、BOM 和压缩包与 `PEDIDO.md` 对照的 SHA-256。`--board <板子>`、`--no-drc`（快速）、`--json`、`-j N`。22 个版本约 90 秒。 | `kicad-cli` 10、Python 3.11 |
 | `check_usb_mega.py` | 检查是否有元件位于 Mega 的 USB-B 接口上方（K-5，D238、D307）：任何板子都报错。由 `check_all_boards.py` 调用。 | Python 3.11 |
+| `check_carcacas.py` | 检查 SNES、NES 或 Famicom 卡带外壳下方是否有较高的元件（K-9，D330）；使用 `--vagas REF` 可列出该元件的可用位置。由 `check_all_boards.py` 调用。 | Python 3.11 |
 | `gui_smoke.sh` | 在虚拟显示器（Xvfb `:97`）上打开图形界面，检查窗口在正常和窄宽度下都出现且不是空白，并保存截图（H-0b，D161）。无需板子和屏幕。 | Xvfb、xdotool、ImageMagick、Java |
 | `flash_budget.py` | 固件的闪存和 RAM 预算（D162）。`check`：编译 `SerialASCII` 和 `SerialASCII_Volt`，闪存超过 95 % 或 RAM 超过 80 % 时失败。`measure`：按命名空间（OSCR 核心、基础设施、dumper 层）汇总 `firmware.elf` 的符号大小；表格见 `docs/referencia/fork-oscr.md` 第 6 节。 | `pio`（PlatformIO）、`firmware/oscr/toolchain` 中的 `avr-nm` |
 | `gen_perfis.py` | 根据每个版本的 `pinmap.md`（卡槽）和 “TRAVA 3,3 V” 丝印（电压选择器）生成板子配置（`boards/perfis.json`、`host/oscr_host/perfis.json` 中的副本和 Kotlin 的 `perfis.tsv`）。`--check` 在有过期内容时失败（pytest 中有测试会运行它）。 | Python 3.11 |

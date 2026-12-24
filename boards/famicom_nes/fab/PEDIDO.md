@@ -23,6 +23,6 @@ O suporte do fusível F1 está em todas as versões (opcional; troca sem solda).
 | Versão | Arquivo | Tamanho | SHA-256 |
 |---|---|---|---|
 | v1.0 | `dumper-v1.0-jlcpcb.zip` | 117,1 × 79,1 mm | `0bbe7cf07744649322370ce4e7448eb3fd5a1c52514d9282f15e7d91f8845e2c` |
-| v1.1 | `dumper-v1.1-jlcpcb.zip` | 117,1 × 77,1 mm | `db8697c178c5d787b50f0b7458fcb58c9620a196d8e1ac734e691da5408d1d1c` |
+| v1.1 | `dumper-v1.1-jlcpcb.zip` | 117,1 × 77,1 mm | `17b86aad6c88c898923bfc32a5c619d3995ed2bdf1fd3e764c5f2f624097ed1a` |
 
 Verificação: `python3 tools/check_netlist.py --board famicom_nes` (versão mais nova); ERC e DRC com `tools/troca/verifica.sh famicom_nes v1.1`.

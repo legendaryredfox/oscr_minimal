@@ -129,7 +129,7 @@ Use um cartucho simples: NES ou Famicom mapper 0 (NROM), ou um Master System peq
 
 ## F1, J1 e seletor de tensão (D138)
 
-1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, junto à borda de baixo, à esquerda do slot SMS; solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
+1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na v1.0 deitado entre os slots NES e Famicom, à esquerda, acima do C1 e fora das carcaças dos cartuchos (D330), e na v1.1 entre os slots NES e SMS; solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
 2. Teste antes de ligar, com o fusível encaixado: continuidade entre os dois clipes (menos de 2 Ω) e nenhuma entre 5 V e GND.
 3. **Só na v1.1, seletor:** solde R2, R3 e R4, os capacitores C5 e C6 (o eletrolítico com a polaridade do silk), o Q2 (TO-92), o LDO U2 e o Q1 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**).
 4. Gravar `pio run -e SerialASCII_Volt -t upload` (firmware com o seletor no D18). A placa sobe em 3,3 V (estado seguro) e os comandos de cartucho passam a **5 V** sozinhos (padrão); `dumper voltage 3v3` escolhe 3,3 V.

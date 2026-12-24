@@ -7,6 +7,7 @@ religa cada rede atingida, no ponto mais perto do cobre que ficou, com um rotead
 Os lugares novos ficam a mais de 4 mm dos furos de fixação do Mega (cabeça do parafuso M3). O GND volta pelas zonas, preenchidas no fim.
 Uso: /usr/bin/python3 tools/boards/k5_local.py <placa> <placa.kicad_pcb>      ex.: ... megadrive boards/megadrive/hardware-v1.1/dumper.kicad_pcb
 (a 16_bits v1.0 tem chave própria, "16_bits-v1.0")
+K-9 (D330): as chaves com -k9 tiram peças altas de baixo da carcaça de um cartucho; confira com tools/check_carcacas.py.
 K-6 (D312): as chaves com versão de K6 tiram peças de perto dos furos de fixação do Mega, do mesmo jeito; depois, tools/check_usb_mega.py confere os dois defeitos.
 Sai com 1 se alguma rede não fechar (a placa não é salva). Depois: DRC, tools/check_usb_mega.py e tools/silk_mais.py."""
 import heapq
@@ -45,6 +46,21 @@ K6 = {                                                           # D312: peças 
     "8_bits-v1.1": {"U1": (46.0, 44.0, 90)},
     **{f"{p}-{v}": {"U1": (128.0, 79.0, 0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")},      # também estava sob a do SNES
 }
+_F1U3 = {"F1": (118.47, 57.97, 0), "U3": (102.47, 48.97, -90), "D1": (102.5, 10.5, 0)}
+K9 = {                                                           # D330: peças altas que ficavam sob a carcaça de um cartucho (tools/check_carcacas.py)
+    "8_bits-v1.0-k9": {"F1": (-10.5, 52.0, 0), "C1": (-9.0, 44.0, -90)},           # como na famicom_nes v1.0 (D328)
+    "8_bits-v1.1-k9": {"U2": (72.29, 10.44, 0), "C6": (84.5, 7.45, -90)},
+    "famicom_nes-v1.1-k9": {"U2": (72.29, 10.44, 0), "C5": (83.25, 7.45, -90)},
+    "16_and_8_bits-v1.0-k9": {**_F1U3, "U3": (113.47, 51.47, 0)},                # no lugar das outras, a /CIC_DATA_1 não fecha
+    "16_and_8_bits-v1.1-k9": {**_F1U3, "Q2": (70.45, 31.95, 90)},
+    "completa-v1.0-k9": _F1U3,
+    "completa-v1.1-k9": _F1U3,
+    "nes-v1.0-k9": {"C4": (10.15, 11.95, -90)},
+    "nes-v1.2-k9": {"Q2": (84.45, 36.95, 0)},
+    "famicom-v1.0-k9": {"C4": (4.15, 15.95, -90)},
+    "famicom-v1.2-k9": {"J1": (64.45, 46.45, -90), "Q5": (79.03, 37.55, 0)},
+}
+K6.update(K9)
 MOVER.update(K6)
 TEXTO["megadrive_sms-v1.1"] = {"Q2": (67.0, 35.3, 0), "R2": (80.0, 38.3, 0), "R4": (60.7, 34.5, 0)}
 TEXTO["gb_gba-v1.0"] = TEXTO["gb_gba-v1.1"] = {"F1": (66.55, 35.91, 90)}
@@ -57,6 +73,9 @@ TEXTO["famicom_nes-v1.1"] = {"U1": (44.8, 47.2, 0), "F1": (62.5, 41.2, 0)}
 TEXTO["8_bits-v1.0"] = {"U1": (62.8, 43.4, 0)}
 TEXTO["8_bits-v1.1"] = {"U1": (42.8, 44.0, 0)}
 TEXTO.update({f"{p}-{v}": {"U1": (128.0, 82.1, 0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")})
+TEXTO.update({k: {} for k in K9})                                # as referências andam com a peça; o que encostar sai com tools/boards/silk_refs.py
+TEXTO["8_bits-v1.0-k9"] = {"F1": (13.5, 52.0, 0), "C1": (-2.8, 42.0, 0)}
+TEXTO["famicom-v1.2-k9"] = {"J1": (58.8, 46.45, 0)}
 DESLOCA = {                                                      # textos da placa que saem do lugar novo das peças: (dx, dy[, ângulo]) em mm, y para cima
     "famicom_nes-v1.0": {"Si5351": (-19.12, 2.1, 0)},
     "famicom_nes-v1.0-f1": {"FUSIVEL 5x20 500 mA": (9.8, -8.0, 0)},
@@ -69,9 +88,12 @@ DESLOCA = {                                                      # textos da pla
     "megadrive-v1.2": {"FUSIVEL 5x20 500 mA": (3.3, 2.0), "Adaptado por: github.com/legendaryredfox/oscr_minimal": (-10, 0),
                        "Baseado no Open Source Cartridge Reader de sanni — CC BY 4.0": (-10, 0), "Projeto original: github.com/sanni/cartreader": (-10, 0)},
 }
+DESLOCA["8_bits-v1.0-k9"] = {"FUSIVEL 5x20 500 mA": (0.2, 18.2)}
+DESLOCA["famicom-v1.2-k9"] = {"TRAVA 3,3 V": (-6.0, 11.35)}
+DESLOCA.update({f"{p}-{v}-k9": {"Si5351  pino 1 = VIN": (0, 26.0), "FUSIVEL 5x20 500 mA": (1.28, -23.0)} for p in ("16_and_8_bits", "completa") for v in ("v1.0", "v1.1")})
 LINHA = "Projeto original: github.com/sanni/cartreader"                 # nestas placas o texto passava onde o R1 ficou: (x, y) do centro
 LINHA_XY = {"8_bits": (32.0, 31.9), "nes": (32.0, 31.9), "n64": (43.0, 48.1)}
-DATA = "2026-12-22" if sys.argv[1] == "famicom_nes-v1.0-f1" else "2026-12-19" if sys.argv[1] in ("16_bits-v1.0", *K6) else "2026-12-18"     # data do silk, para distinguir dos gerbers com o defeito
+DATA = "2026-12-23" if sys.argv[1] in K9 else "2026-12-22" if sys.argv[1] == "famicom_nes-v1.0-f1" else "2026-12-19" if sys.argv[1] in ("16_bits-v1.0", *K6) else "2026-12-18"     # data do silk, para distinguir dos gerbers com o defeito
 PASSO, FOLGA, BORDA = 0.1, 0.27 if sys.argv[1] == "megadrive_sms-v1.1" else 0.23, 0.6      # a ponta fora da grade pode comer até 0,07 mm da folga
 FINO = 4                                                         # os obstáculos são desenhados numa grade FINO vezes mais fina e amostrados no centro da célula
 VIA_D, VIA_F = 0.6, 0.3
@@ -217,14 +239,20 @@ VIZ = [(dx, dy, math.hypot(dx, dy) * PASSO) for dx in (-1, 0, 1) for dy in (-1, 
 
 
 def corta(net, p):
-    """Divide em duas a trilha da rede que passa por `p` no meio, para a poda poder tirar só o pedaço que sobrou."""
+    """Divide em duas a trilha da rede que passa por `p` no meio, para a poda poder tirar só o pedaço que sobrou.
+    O corte é no eixo da trilha: cortar em `p` fora do eixo entortaria uma trilha larga e comeria a folga (D330)."""
     for t in list(b.GetTracks()):
         if t.GetClass() == "PCB_TRACK" and t.GetNetCode() == net and t.HitTest(p) and min(
                 math.hypot(p.x - q.x, p.y - q.y) for q in (t.GetStart(), t.GetEnd())) > mm(0.15):
-            fim = pcbnew.VECTOR2I(t.GetEnd())                     # cópia: o GetEnd devolve uma referência, que o SetEnd muda
-            t.SetEnd(p)
+            ini, fim = pcbnew.VECTOR2I(t.GetStart()), pcbnew.VECTOR2I(t.GetEnd())      # cópia: o GetEnd devolve uma referência, que o SetEnd muda
+            c2 = (fim.x - ini.x) ** 2 + (fim.y - ini.y) ** 2
+            k = ((p.x - ini.x) * (fim.x - ini.x) + (p.y - ini.y) * (fim.y - ini.y)) / c2 if c2 else 0
+            if not 0 < k < 1:
+                continue
+            q = pcbnew.VECTOR2I(round(ini.x + (fim.x - ini.x) * k), round(ini.y + (fim.y - ini.y) * k))
+            t.SetEnd(q)
             n = pcbnew.PCB_TRACK(b)
-            n.SetStart(p); n.SetEnd(fim); n.SetLayer(t.GetLayer()); n.SetWidth(t.GetWidth()); n.SetNetCode(net); b.Add(n)
+            n.SetStart(q); n.SetEnd(fim); n.SetLayer(t.GetLayer()); n.SetWidth(t.GetWidth()); n.SetNetCode(net); b.Add(n)
 
 
 def liga(net, larg):

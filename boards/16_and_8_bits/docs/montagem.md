@@ -132,7 +132,7 @@ Use um cartucho simples: SNES LoROM ou NES mapper 0. Escolha o sistema, faça `d
 
 <!-- d138 -->
 
-1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, na faixa de 10 mm acrescentada à borda de baixo da placa; solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
+1. **Suporte do F1** (clipes para fusível 5×20 mm, furo passante) entra com os componentes baixos, deitado à direita do slot NES, entre o Si5351 (U1) e o slot GBA, fora das carcaças dos cartuchos (D330); solde os 4 furos (as duas pernas de cada clipe). O fusível **não vai soldado**: encaixe um fusível de vidro 5×20 mm de 500 mA (ação rápida) nos clipes depois dos testes, e troque-o assim quando queimar.
 2. Teste antes de ligar, com o fusível encaixado: continuidade entre os dois clipes (menos de 2 Ω) e nenhuma entre 5 V e GND.
 3. **Só na v1.1, seletor:** solde R3, R4 e R5, C10 e C11 (o eletrolítico C11 com a polaridade do silk), o Q2 (TO-92), o LDO U4 e o Q1 (TO-220 em pé) e o J1 (cabeçalho de 2 pinos, **sem o jumper**), na fileira da faixa de 16 mm acrescentada à borda de baixo.
 4. Gravar `pio run -e SerialASCII_Volt -t upload` (firmware com o seletor no D18). A placa sobe em 3,3 V e os comandos de cartucho passam a **5 V** sozinhos; `dumper voltage 3v3` escolhe 3,3 V.
